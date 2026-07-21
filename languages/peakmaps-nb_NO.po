@@ -1,0 +1,1143 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PeakMaps\n"
+"POT-Creation-Date: 2026-06-05 05:59\n"
+"Language: nb_NO\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Peak database"
+msgstr "Topper"
+
+msgid "Settings"
+msgstr "Innstillinger"
+
+msgid "Shortcode help"
+msgstr "Shortcode-hjelp"
+
+msgid "Map width"
+msgstr "Kartbredde"
+
+msgid "Map height"
+msgstr "Karthøyde"
+
+msgid "Start zoom"
+msgstr "Startzoom"
+
+msgid "Track colour"
+msgstr "Sporfarge"
+
+msgid "Line width"
+msgstr "Strekbredde"
+
+msgid "Background maps (tile servers)"
+msgstr "Bakgrunnskart (tile-servere)"
+
+msgid "Show / hide"
+msgstr "Vis / skjul"
+
+msgid ""
+"Default values for shortcodes in older posts. Gutenberg blocks have their "
+"own settings."
+msgstr ""
+"Standardverdier for shortcodes i gamle artikler. Gutenberg-blokker har egne "
+"innstillinger."
+
+msgid "Default zoom"
+msgstr "Standard zoom"
+
+msgid "e.g. %1$s or %2$s"
+msgstr "f.eks. %1$s eller %2$s"
+
+msgid "1–18. Recommended 7–10."
+msgstr "1–18. Anbefalt 7–10."
+
+msgid "Thickness of the GPX track line (1–12). Default: 3."
+msgstr "Tykkelse på GPX-sporlinjen (1–12). Standard: 3."
+
+msgid "Cluster mode — group nearby markers"
+msgstr "Cluster-modus — gruppér nærliggende markører"
+
+msgid "Cluster button — show «Show all/Cluster» button"
+msgstr "Cluster-knapp — vis «Vis alle/Cluster»-knapp"
+
+msgid "GPX tracks — show routes on the map"
+msgstr "GPX-spor — vis ruter på kartet"
+
+msgid "Markers — show place markers"
+msgstr "Markører — vis sted-markører"
+
+msgid "Elevation profile — show below the map"
+msgstr "Høydeprofil — vis under kartet"
+
+msgid "Fullscreen button"
+msgstr "Fullskjerm-knapp"
+
+msgid "Save settings"
+msgstr "Lagre innstillinger"
+
+msgid "Map with peaks from the database — filters and settings built in."
+msgstr "Kart med topper fra databasen — filter og innstillinger innebygd."
+
+msgid "— All municipalities —"
+msgstr "— Alle kommuner —"
+
+msgid "— All counties —"
+msgstr "— Alle fylke —"
+
+msgid "— No centering —"
+msgstr "— Ingen sentrering —"
+
+msgid "Visited only"
+msgstr "Bare besøkte"
+
+msgid "Not visited only"
+msgstr "Bare ikke-besøkte"
+
+msgid "All peaks"
+msgstr "Alle topper"
+
+msgid "Set filters in the side panel to choose which peaks the map shows."
+msgstr "Sett filter i sidepanelet for å velge hva topper kartet skal vise."
+
+msgid "Map filter"
+msgstr "Kartfilter"
+
+msgid "Municipality"
+msgstr "Kommune"
+
+msgid "Several municipalities (comma-separated)"
+msgstr "Flere kommuner (kommaseparer)"
+
+msgid "Overrides the dropdown above for several municipalities."
+msgstr "Overskriv dropdown ovenfor for flere kommuner."
+
+msgid "County"
+msgstr "Fylke"
+
+msgid "Min. height (m)"
+msgstr "Min. høyde (m)"
+
+msgid "Max. height (m)"
+msgstr "Maks. høyde (m)"
+
+msgid "Visited peaks"
+msgstr "Besøkte topper"
+
+msgid "No peaks match the filter."
+msgstr "Ingen topper matcher filteret."
+
+msgid "Set a filter to load the center-peak list."
+msgstr "Sett et filter for å laste sentertopp-lista."
+
+msgid "Center the map on peak"
+msgstr "Sentrér kartet på topp"
+
+msgid "Map settings"
+msgstr "Kartinnstillinger"
+
+msgid "Width"
+msgstr "Bredde"
+
+msgid "Height"
+msgstr "Høyde"
+
+msgid "Default zoom (1–18)"
+msgstr "Standard zoom (1–18)"
+
+msgid "Track colour (hex)"
+msgstr "Sporfarge (hex)"
+
+msgid "Line width (px)"
+msgstr "Strekbredde (px)"
+
+msgid "Cluster mode"
+msgstr "Cluster-modus"
+
+msgid "Cluster button"
+msgstr "Cluster-knapp"
+
+msgid "Show «Show all / Cluster» button"
+msgstr "Vis «Vis alle / Cluster»-knapp"
+
+msgid "Elevation profile"
+msgstr "Høydeprofil"
+
+msgid "Shown below the map for the active peak"
+msgstr "Vises under kartet for aktiv topp"
+
+msgid "Markers"
+msgstr "Markører"
+
+msgid "Loading…"
+msgstr "Laster…"
+
+msgid "Updating peak list…"
+msgstr "Oppdaterer toppeliste…"
+
+msgid "Municipality: "
+msgstr "Kommune: "
+
+msgid "County: "
+msgstr "Fylke: "
+
+msgid "Min: "
+msgstr "Min: "
+
+msgid "Max: "
+msgstr "Maks: "
+
+msgid "Bergen, Voss, …"
+msgstr "Bergen, Voss, …"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Visited"
+msgstr "Besøkt"
+
+msgid "Sorting and display"
+msgstr "Sortering og visning"
+
+msgid "Sort by"
+msgstr "Sorter etter"
+
+msgid "Name A–Å"
+msgstr "Navn A–Å"
+
+msgid "Height (number)"
+msgstr "Høyde (tall)"
+
+msgid "Sort direction"
+msgstr "Sorteringsretning"
+
+msgid "Highest / latest first"
+msgstr "Høyeste / siste først"
+
+msgid "Lowest / earliest first"
+msgstr "Laveste / første først"
+
+msgid "Columns"
+msgstr "Kolonner"
+
+msgid "Check which columns to show in the table."
+msgstr "Kryss av hva kolonner som skal vises i tabellen."
+
+msgid "Name"
+msgstr "Navn"
+
+msgid "Height (text)"
+msgstr "Høyde (tekst)"
+
+msgid "Position (UTM)"
+msgstr "Posisjon (UTM)"
+
+msgid "Max. number of peaks"
+msgstr "Maks. antall topper"
+
+msgid "Peaks per page (1–1000)"
+msgstr "Topper per side (1–1000)"
+
+msgid "The table is shown on the front end"
+msgstr "Tabellen vises på forsiden"
+
+msgid "All peaks — set filters in the side panel"
+msgstr "Alle topper — sett filter i sidepanelet"
+
+msgid "Shortcode (generated)"
+msgstr "Shortcode (generert)"
+
+msgid "Used automatically — you do not need to copy this."
+msgstr "Brukes automatisk — du trenger ikke kopiere dette."
+
+msgid "Link (URL)"
+msgstr "Lenke (URL)"
+
+msgid "Add new peak"
+msgstr "Legg til ny topp"
+
+msgid "Edit peak"
+msgstr "Rediger topp"
+
+msgid "Saving…"
+msgstr "Lagrer…"
+
+msgid "Updating…"
+msgstr "Oppdaterer…"
+
+msgid "Network error"
+msgstr "Nettverksfeil"
+
+msgid "Unknown error"
+msgstr "Ukjent feil"
+
+msgid "Error: "
+msgstr "Feil: "
+
+msgid "Error ("
+msgstr "Feil ("
+
+msgid "No peaks selected"
+msgstr "Ingen topper valgt"
+
+msgid "Choose an action from the dropdown"
+msgstr "Velg en handling fra nedtrekkslista"
+
+msgid "Enter a value (municipality or county name)"
+msgstr "Skriv inn en verdi (kommune- eller fylkesnavn)"
+
+msgid "Height (m)"
+msgstr "Høyde (m)"
+
+msgid "Position"
+msgstr "Posisjon"
+
+msgid "GPX track"
+msgstr "GPX-spor"
+
+#: assets/js/nu-topper-block.js
+msgid "Read more (link)"
+msgstr "Les mer (lenke)"
+
+msgid "Read more"
+msgstr "Les mer"
+
+msgid "No peaks found with these filters."
+msgstr "Ingen topper funnet med disse filtrene."
+
+msgid "Page %1$d of %2$d"
+msgstr "Side %1$d av %2$d"
+
+msgid "Page %d"
+msgstr "Side %d"
+
+msgid "Peaks per page"
+msgstr "Topper per side"
+
+msgid "— No municipality —"
+msgstr "— Uten kommune —"
+
+msgid "— No county —"
+msgstr "— Uten fylke —"
+
+msgid "Search peak (name, municipality, county, ID)…"
+msgstr "Søk topp (navn, kommune, fylke, ID)…"
+
+msgid "or click"
+msgstr "eller klikk"
+
+msgid "in a column"
+msgstr "i en kolonne"
+
+msgid "Clear all filters"
+msgstr "Nullstill alle filter"
+
+msgid "New peak"
+msgstr "Ny topp"
+
+msgid "Showing %1$d of %2$d peaks."
+msgstr "Viser %1$d av %2$d topper."
+
+msgid "– Choose action –"
+msgstr "– Velg handling –"
+
+msgid "Delete selected"
+msgstr "Slett valgte"
+
+msgid "Set municipality"
+msgstr "Sett kommune"
+
+msgid "Set county"
+msgstr "Sett fylke"
+
+msgid "Municipality or county name"
+msgstr "Kommune- eller fylkesnavn"
+
+msgid "Apply"
+msgstr "Bruk"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Select all"
+msgstr "Merk alle"
+
+msgid "Visible"
+msgstr "Synlig"
+
+msgid "Filter %s"
+msgstr "Filtrer %s"
+
+msgid "Parameter"
+msgstr "Parameter"
+
+msgid "Default"
+msgstr "Standard"
+
+msgid "Description"
+msgstr "Beskriving"
+
+msgid "Setting"
+msgstr "Innstilling"
+
+msgid "Explanation"
+msgstr "Forklaring"
+
+msgid "Filters"
+msgstr "Filter"
+
+msgid "Display"
+msgstr "Vising"
+
+msgid "Slug or name of the center peak. Only its GPX is loaded automatically."
+msgstr "Slug eller navn på sentertopp. Bare denne sin GPX lastes automatisk."
+
+msgid "Comma-separated list of markers to show. Each can be a slug or a name."
+msgstr ""
+"Kommaseparert liste over markører som vises. Hver kan være slug eller navn."
+
+msgid ""
+"<code>\"yes\"</code> or <code>\"no\"</code> — overrides the elevation "
+"profile setting."
+msgstr ""
+"<code>\"yes\"</code> eller <code>\"no\"</code> — overstyrer høydeprofil-"
+"innstilling."
+
+msgid "The start zoom (1–18)."
+msgstr "Startzoomen (1–18)."
+
+msgid "Line width of the GPX track in pixels (1–12)."
+msgstr "Strekbredde på GPX-sporet i piksler (1–12)."
+
+msgid "Only peaks above X metres"
+msgstr "Bare topper over X meter"
+
+msgid "Only peaks below X metres"
+msgstr "Bare topper under X meter"
+
+msgid "Free-text search in name"
+msgstr "Fritekst-søk i navn"
+
+msgid "Max rows per page (1–1000)"
+msgstr "Maks rader per side (1–1000)"
+
+msgid "Extra CSS class added to the table wrapper, for custom styling."
+msgstr "Ekstra CSS-klasse lagt til tabellens omslag, for egendefinert styling."
+
+msgid "Zoom level when the map opens (1–18, recommended 7–10)."
+msgstr "Zoomnivå når kartet åpner (1–18, anbefalt 7–10)."
+
+msgid "The colour of the GPX track line."
+msgstr "Fargen på GPX-sporlinjen."
+
+msgid ""
+"These options set defaults for all maps. The map block can override most of "
+"them per map."
+msgstr ""
+"Disse valgene setter standarder for alle kart. Kart-blokka kan overstyre de "
+"fleste per kart."
+
+msgid ""
+"Click a column heading in the table to sort. The filter row lets visitors "
+"filter further."
+msgstr ""
+"Klikk på kolonneoverskrift i tabellen for å sortere. Filterraden lar "
+"besøkende filtrere videre."
+
+msgid ""
+"International background maps are free and require no API key. Choose "
+"several layers to let visitors switch between them."
+msgstr ""
+"Internasjonale bakgrunnskart er gratis og krever ingen API-nøkkel. Velg "
+"flere lag for å la besøkende bytte mellom dem."
+
+msgid "No access"
+msgstr "Ingen tilgang"
+
+msgid "Invalid ID"
+msgstr "Ugyldig ID"
+
+msgid "Peak not found"
+msgstr "Topp ikke funnet"
+
+msgid "Name is required"
+msgstr "Navn er påkrevd"
+
+msgid "Slug is required"
+msgstr "Slug er påkrevd"
+
+msgid "Could not save"
+msgstr "Kunne ikke lagre"
+
+msgid "DB error: "
+msgstr "DB-feil: "
+
+msgid "Unknown action: "
+msgstr "Ukjent handling: "
+
+#: assets/src/nu_script.js
+msgid "Zoom in"
+msgstr "Zoom inn"
+
+#: assets/src/nu_script.js
+msgid "Zoom out"
+msgstr "Zoom ut"
+
+msgid "Fullscreen"
+msgstr "Fullskjerm"
+
+msgid "peaks"
+msgstr "topper"
+
+msgid "PeakMaps — Map settings"
+msgstr "PeakMaps — Kartinnstillinger"
+
+msgid "PeakMaps — Shortcode help"
+msgstr "PeakMaps — Shortcode-hjelp"
+
+msgid "Show a filtered overview of peaks from the database."
+msgstr "Vis en filtrert oversikt over topper fra databasen."
+
+msgid "PeakMaps — Peaks"
+msgstr "PeakMaps — Topper"
+
+msgid "Settings (PeakMaps → Settings)"
+msgstr "Innstillinger (PeakMaps → Innstillinger)"
+
+msgid "— All —"
+msgstr "— Alle —"
+
+msgid "Search (wildcard: * and ?)"
+msgstr "Søk (wildcard: * og ?)"
+
+msgid "Partial match"
+msgstr "Delvis treff"
+
+msgid "Visited status"
+msgstr "Besøkt-status"
+
+msgid "Visible status"
+msgstr "Synlig-status"
+
+msgid "Visible only"
+msgstr "Bare synlige"
+
+msgid "Hidden only"
+msgstr "Bare skjulte"
+
+msgid "Clear"
+msgstr "Fjern"
+
+msgid "Group nearby markers"
+msgstr "Gruppér nærliggende markører"
+
+msgid "Slug (ID)"
+msgstr "Slug (ID)"
+
+msgid "East, North"
+msgstr "Øst, Nord"
+
+msgid "GPX file (URL)"
+msgstr "GPX-fil (URL)"
+
+msgid "Yes / date"
+msgstr "Ja / dato"
+
+msgid "Show on front end"
+msgstr "Vis på frontend"
+
+msgid "Save"
+msgstr "Lagre"
+
+msgid "Delete peak"
+msgstr "Slett topp"
+
+msgid "peaks in the database."
+msgstr "topper i databasen."
+
+msgid "No peaks found (total: %d)."
+msgstr "Ingen topper funnet (totalt: %d)."
+
+msgid "Show"
+msgstr "Vis"
+
+msgid "all"
+msgstr "alle"
+
+msgid "Width / Height"
+msgstr "Bredde / Høyde"
+
+msgid "Background maps"
+msgstr "Bakgrunnskart"
+
+msgid "empty = all"
+msgstr "tom = alle"
+
+msgid "from settings (3)"
+msgstr "fra innstillinger (3)"
+
+msgid "from settings"
+msgstr "fra innstillinger"
+
+msgid "empty"
+msgstr "tom"
+
+msgid "Showing %1$s–%2$s of %3$d peaks"
+msgstr "Viser %1$s–%2$s av %3$d topper"
+
+msgid "Previous page"
+msgstr "Forrige side"
+
+msgid "Next page"
+msgstr "Neste side"
+
+msgid "Page navigation"
+msgstr "Sidenavigasjon"
+
+msgid "Min. height"
+msgstr "Min. høyde"
+
+msgid "Max. height"
+msgstr "Maks. høyde"
+
+msgid "Search"
+msgstr "Søk"
+
+msgid "e.g. 1000"
+msgstr "f.eks. 1000"
+
+msgid "e.g. 2000"
+msgstr "f.eks. 2000"
+
+msgid "Name…"
+msgstr "Navn…"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "per page"
+msgstr "per side"
+
+msgid "Map size, e.g. <code>100%</code> and <code>500px</code>."
+msgstr "Størrelse på kartet, f.eks. <code>100%</code> og <code>500px</code>."
+
+msgid "Download GPX"
+msgstr "Last ned GPX"
+
+msgid "Return to cluster mode"
+msgstr "Gå tilbake til cluster-modus"
+
+msgid "Show all peaks and GPX tracks"
+msgstr "Vis alle topper og GPX-spor"
+
+msgid "Find position"
+msgstr "Finn posisjon"
+
+msgid "Use Ctrl + scroll to zoom"
+msgstr "Bruk Ctrl + scroll for å zoome"
+
+msgid "Use two fingers to move the map"
+msgstr "Bruk to fingre for å flytte kartet"
+
+msgid "Satellite"
+msgstr "Satellitt"
+
+msgid "Esri Topographic"
+msgstr "Esri Topografisk"
+
+msgid "Light (CARTO)"
+msgstr "Lyst (CARTO)"
+
+msgid "Dark (CARTO)"
+msgstr "Mørkt (CARTO)"
+
+msgid "OpenTopoMap"
+msgstr "OpenTopoMap"
+
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"
+
+msgid " peaks"
+msgstr " topper"
+
+msgid " · Center: "
+msgstr " · Senter: "
+
+msgid " peaks available."
+msgstr " topper tilgjengelige."
+
+msgid "GPX tracks"
+msgstr "GPX-spor"
+
+msgid "GPX track (download)"
+msgstr "GPX-spor (nedlasting)"
+
+msgid "map"
+msgstr "kart"
+
+msgid "peak"
+msgstr "topp"
+
+msgid "mountain"
+msgstr "fjell"
+
+msgid "table"
+msgstr "tabell"
+
+msgid "Exit fullscreen"
+msgstr "Avslutt fullskjerm"
+
+msgid " m a.s.l."
+msgstr " moh"
+
+msgid ""
+"Map data: &copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-"
+"BY-SA)"
+msgstr ""
+"Kartdata: &copy; OpenStreetMap-bidragsytere, SRTM | &copy; OpenTopoMap (CC-"
+"BY-SA)"
+
+msgid ""
+"&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+" contributors"
+msgstr ""
+"&copy; <a "
+"href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>-bidragsytere"
+
+msgid "Hidden"
+msgstr "Skjult"
+
+msgid "[peakmaps_map] — Map display"
+msgstr "[peakmaps_map] — Kartvisning"
+
+msgid "[peakmaps_table] — Peak overview"
+msgstr "[peakmaps_table] — Toppoversikt"
+
+msgid ""
+"<code>visited=\"yes\"</code> visited only, <code>visited=\"no\"</code> not "
+"visited only"
+msgstr ""
+"<code>visited=\"yes\"</code> bare besøkte, <code>visited=\"no\"</code> bare "
+"ikke-besøkte"
+
+msgid ""
+"Comma-separate for several: <code>municipality=\"Bergen,Voss\"</code>. "
+"Prefix with <code>!</code> to exclude: "
+"<code>municipality=\"!Bergen\"</code>."
+msgstr ""
+"Kommaseparer for flere: <code>municipality=\"Bergen,Voss\"</code>. Sett "
+"<code>!</code> foran for å ekskludere: "
+"<code>municipality=\"!Bergen\"</code>."
+
+msgid ""
+"Comma-separate for several; prefix with <code>!</code> to exclude: "
+"<code>county=\"!Vestland\"</code>."
+msgstr ""
+"Kommaseparer for flere; sett <code>!</code> foran for å ekskludere: "
+"<code>county=\"!Vestland\"</code>."
+
+msgid ""
+"Combine several municipalities with a comma in a single value: "
+"<code>municipality=\"Vindafjord,Etne\"</code> shows peaks from both. "
+"Repeating the attribute does not work (the last one wins). This works the "
+"same way in the map block and the map shortcode. Prefix a value with "
+"<code>!</code> to exclude, e.g. <code>municipality=\"!Bergen\"</code>. "
+"<code>county</code> works the same way."
+msgstr ""
+"Kombiner flere kommuner med komma i én verdi: "
+"<code>municipality=\"Vindafjord,Etne\"</code> viser topper fra begge. Å "
+"gjenta attributtet fungerer ikke (den siste vinner). Det fungerer på samme "
+"måte i kart-blokka og kart-shortcoden. Sett <code>!</code> foran en verdi "
+"for å ekskludere, f.eks. <code>municipality=\"!Bergen\"</code>. "
+"<code>county</code> fungerer på samme måte."
+
+msgid ""
+"Thickness of the GPX track line in pixels (1–12, default 3). Overridden per "
+"map in the block, or in a shortcode with <code>line=\"5\"</code>."
+msgstr ""
+"Tykkelse på GPX-sporlinjen i piksler (1–12, standard 3). Overstyres per kart"
+" i blokka, eller i shortcode med <code>line=\"5\"</code>."
+
+msgid ""
+"High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track "
+"maps"
+msgstr ""
+"Høyoppløst GPX — bruk «F»-varianten (f.eks. sporF.gpx) på kart med ett spor"
+
+msgid "Downloads"
+msgstr "Nedlastinger"
+
+msgid "GPX downloads"
+msgstr "GPX-nedlastinger"
+
+msgid "PeakMaps Map"
+msgstr "PeakMaps Kart"
+
+msgid "PeakMaps Peaks"
+msgstr "PeakMaps Topper"
+
+msgid "Hidden peaks"
+msgstr "Skjulte topper"
+
+msgid "Show hidden peaks on maps (default: on)"
+msgstr "Vis skjulte topper på kart (standard: på)"
+
+msgid "Show hidden peaks in tables (default: off)"
+msgstr "Vis skjulte topper i tabeller (standard: av)"
+
+msgid "Branding"
+msgstr "Merkevare"
+
+msgid ""
+"Show a small «Powered by PeakMaps» credit link below maps and peak tables "
+"(off by default)"
+msgstr ""
+"Vis en liten «Levert av PeakMaps»-kreditering under kart og topplister (av "
+"som standard)"
+
+msgid "Powered by %s."
+msgstr "Levert av %s."
+
+msgid "PeakMaps WordPress plugin"
+msgstr "PeakMaps WordPress-plugin"
+
+msgid "Copy selected"
+msgstr "Kopier valgte"
+
+msgid "Automatic (follow WordPress)"
+msgstr "Automatisk (følg WordPress)"
+
+msgid "English"
+msgstr "Engelsk"
+
+msgid "Language"
+msgstr "Språk"
+
+msgid ""
+"Language for this plugin. «Automatic» uses the WordPress site language."
+msgstr ""
+"Språk for denne utvidelsen. «Automatisk» bruker WordPress sitt "
+"nettstedsspråk."
+
+msgid "Norwegian (Bokmål)"
+msgstr "Norsk (bokmål)"
+
+msgid "Unique. Used as the <code>loc</code> parameter."
+msgstr "Unik. Brukes som <code>loc</code>-parameter."
+
+msgid "e.g. 1022 m"
+msgstr "f.eks. 1022 m"
+
+msgid "e.g. gaustatoppen"
+msgstr "f.eks. gaustatoppen"
+
+msgid "Scale units"
+msgstr "Målestokk-enhet"
+
+msgid "Metric (m / km)"
+msgstr "Metrisk (m / km)"
+
+msgid "Imperial (ft / mi)"
+msgstr "Imperisk (ft / mi)"
+
+msgid "Both"
+msgstr "Begge"
+
+msgid "Unit shown on the scale bar at the bottom-left of the map."
+msgstr "Enheten som vises på målestokken nede til venstre i kartet."
+
+msgid "Hide"
+msgstr "Skjul"
+
+msgid "Date format (Visited field)"
+msgstr "Datoformat (Besøkt-feltet)"
+
+msgid "Day first — dd.mm.yyyy"
+msgstr "Dag først — dd.mm.åååå"
+
+msgid "Day first, 2-digit year — dd.mm.yy"
+msgstr "Dag først, tosifret år — dd.mm.åå"
+
+msgid "Day first, slash — dd/mm/yyyy"
+msgstr "Dag først, skråstrek — dd/mm/åååå"
+
+msgid "Month first — mm/dd/yyyy"
+msgstr "Måned først — mm/dd/åååå"
+
+msgid "ISO — yyyy-mm-dd"
+msgstr "ISO — åååå-mm-dd"
+
+msgid ""
+"Controls how the Visited field is sorted by date. Use one consistent format "
+"in all fields. The field may also contain other text — then date sorting is "
+"not meaningful, which is fine."
+msgstr ""
+"Styrer hvordan Besøkt-feltet sorteres etter dato. Bruk ett konsekvent format"
+" i alle felt. Feltet kan også inneholde annen tekst — da blir datosortering "
+"meningsløs, noe som er greit."
+
+msgid "Elevation graph colour"
+msgstr "Farge på høydegraf"
+
+msgid ""
+"Main colour of the elevation profile — the line and the gradient area under "
+"it."
+msgstr "Hovedfarge for høydeprofilen — linja og gradient-arealet under."
+
+msgid "Leave blank to use the global default zoom from settings."
+msgstr "La stå tom for å bruke standard zoom fra innstillingene."
+
+msgid "Default UTM zone"
+msgstr "Standard UTM-sone"
+
+msgid ""
+"Zone for positions stored as «East, North» (Norway: 32–35; the rest of the "
+"country uses 33). Individual peaks can override this by prefixing the "
+"position with a zone, e.g. «32V 355200 6631132»."
+msgstr ""
+"Sone for posisjoner lagret som «østing, nordring» (Norge: 32–35; resten av "
+"landet bruker 33). Enkelt-topper kan overstyre dette ved å sette sone-"
+"prefiks foran posisjonen, f.eks. «32V 355200 6631132»."
+
+msgid ""
+"Order: East (E) first, then North (N), e.g. «423456, 6732886» — in the "
+"global default UTM zone. Override per peak with a zone prefix, e.g. «32V "
+"355200 6631132»."
+msgstr ""
+"Rekkefølge: østing (E) først, så nordring (N), f.eks. «423456, 6732886» — i "
+"den globale standard-sonen. Overstyr per topp med sone-prefiks, f.eks. «32V "
+"355200 6631132»."
+
+msgid "Several counties (comma-separated)"
+msgstr "Flere fylker (komma-separert)"
+
+msgid "Overrides the dropdown above for several counties."
+msgstr "Overstyrer nedtrekkslista over for flere fylker."
+
+msgid "Sort by this column"
+msgstr "Sorter på denne kolonnen"
+
+msgid "Cluster radius (px)"
+msgstr "Klynge-radius (px)"
+
+msgid ""
+"How close markers must be (in screen pixels) to be grouped into a cluster. "
+"Higher = peaks cluster together from farther apart, so fewer end up as lone "
+"markers. 0 = automatic (adapts to zoom level). Try 80–120 if single markers "
+"appear next to clusters."
+msgstr ""
+"Hvor nær markører må være (i skjermpiksler) for å slås sammen i en klynge. "
+"Høyere = topper klynges sammen fra lengre unna, slik at færre blir stående "
+"som enslige markører. 0 = automatisk (tilpasses zoomnivået). Prøv 80–120 "
+"hvis enkeltmarkører dukker opp ved siden av klynger."
+
+msgid "How peaks are matched: slug vs. name"
+msgstr "Hvordan topper matches: slug vs. navn"
+
+msgid ""
+"Both <code>loc</code> and <code>view</code> look a peak up by either its "
+"<strong>slug</strong> or its <strong>name</strong> (case is ignored). The "
+"lookup follows a fixed order:"
+msgstr ""
+"Både <code>loc</code> og <code>view</code> slår opp en topp på enten "
+"<strong>slug</strong> eller <strong>navn</strong> (uavhengig av store/små "
+"bokstaver). Oppslaget følger en fast rekkefølge:"
+
+msgid ""
+"An exact <strong>slug</strong> match always wins. A slug is unique, so it "
+"points to exactly one peak."
+msgstr ""
+"Et eksakt treff på <strong>slug</strong> vinner alltid. En slug er unik, så "
+"den peker på nøyaktig én topp."
+
+msgid "Otherwise an exact <strong>name</strong> match is used."
+msgstr "Ellers brukes et eksakt treff på <strong>navn</strong>."
+
+msgid "Show row numbers"
+msgstr "Vis radnummer"
+
+msgid "Continuous numbering on the far left, regardless of sorting"
+msgstr "Fortløpende nummerering helt til venstre, uavhengig av sortering"
+
+msgid ""
+"<code>\"yes\"</code> shows a column of continuous row numbers on the far "
+"left, independent of sorting"
+msgstr ""
+"<code>\"yes\"</code> viser en kolonne med fortløpende radnummer helt til "
+"venstre, uavhengig av sortering"
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Edit"
+msgstr "Rediger"
+
+#: assets/js/nu-admin.js
+msgid "Delete «%s»?"
+msgstr "Slett «%s»?"
+
+#: assets/js/nu-admin.js
+msgid "Delete %d peaks? This cannot be undone."
+msgstr "Slett %d topper? Dette kan ikke angres."
+
+#: includes/admin/nu_peaks_admin.php
+msgid "%d selected"
+msgstr "%d valgt"
+
+#: assets/js/nu-combobox.js
+msgid "No matches"
+msgstr "Ingen treff"
+
+#: assets/js/nu-admin.js
+msgid "Copy %d peak?"
+msgstr "Kopier %d topp?"
+
+#: assets/js/nu-admin.js
+msgid "Copy %d peaks?"
+msgstr "Kopier %d topper?"
+
+#: assets/js/nu-admin.js
+msgid "AJAX error (%s): %s"
+msgstr "AJAX-feil (%s): %s"
+
+#: assets/js/nu-admin.js
+msgid "Error: %s"
+msgstr "Feil: %s"
+
+#: assets/js/nu-admin.js
+msgid "(empty)"
+msgstr "(tom)"
+
+msgid ""
+"<strong>When several peaks share the same name:</strong> a name on its own "
+"is ambiguous. If the value matches no slug, the oldest peak (the lowest "
+"internal ID) with that name is chosen. In a <code>view</code> list the same "
+"name repeated picks the next not-yet-used peak with that name — but you "
+"cannot choose <em>which</em> one by name. To target a specific peak "
+"reliably, use its <strong>slug</strong>, shown on the peak's edit page. It "
+"is unique and is exactly what the <code>loc</code> parameter expects."
+msgstr ""
+"<strong>Når flere topper deler samme navn:</strong> et navn alene er "
+"tvetydig. Hvis verdien ikke matcher noen slug, velges den eldste toppen "
+"(lavest intern ID) med det navnet. I en <code>view</code>-liste velger samme"
+" navn gjentatt den neste, ikke-brukte toppen med det navnet — men du kan "
+"ikke velge <em>hvilken</em> ut fra navn alene. For å treffe en bestemt topp "
+"pålitelig, bruk dens <strong>slug</strong>, vist på toppens redigeringsside."
+" Den er unik og er nøyaktig det <code>loc</code>-parameteren forventer."
+
+msgid "Click to hide"
+msgstr "Klikk for å skjule"
+
+msgid "Click to show"
+msgstr "Klikk for å vise"
+
+msgid "Marker"
+msgstr "Markør"
+
+msgid "Peak overview"
+msgstr "Toppoversikt"
+
+msgid "PeakMaps map"
+msgstr "PeakMaps-kart"
+
+msgid ""
+"Possible: name, elevation, municipality, county, visited, id, position, gpx,"
+" link"
+msgstr ""
+"Mulige: name, elevation, municipality, county, visited, id, position, gpx, "
+"link"
+
+msgid ""
+"The free version always offers OpenTopoMap and OpenStreetMap, with a layer "
+"switcher in the top-right of the map. Norwegian Kartverket maps are a Pro "
+"feature."
+msgstr ""
+"Gratisversjonen tilbyr alltid OpenTopoMap og OpenStreetMap, med en lagvelger"
+" øverst til høyre på kartet. Kartverkets norske kart er en Pro-funksjon."
+
+msgid ""
+"The free version uses a single standard marker (green pin). Choosing a "
+"marker style, colour, or custom image is a Pro feature."
+msgstr ""
+"Gratisversjonen bruker én enkelt standardmarkør (grønn nål). Å velge "
+"markørstil, farge eller eget bilde er en Pro-funksjon."
+
+msgid "Toggle cluster, GPX tracks, markers, elevation profile and fullscreen."
+msgstr "Skru av/på klynging, GPX-spor, markører, høydeprofil og fullskjerm."
+
+msgid "total"
+msgstr "totalt"
+
+msgid "Legs"
+msgstr "Etapper"
+
+msgid "Total"
+msgstr "Totalt"
+
+msgid "Click = point · Drag = move · Right-click = delete"
+msgstr "Klikk = punkt · Dra = flytt · Høyreklikk = slett"
+
+msgid "Undo"
+msgstr "Angre"
+
+msgid "Reset"
+msgstr "Nullstill"
+
+msgid "Save GPX"
+msgstr "Lagre GPX"
+
+msgid "No legs yet"
+msgstr "Ingen etapper ennå"
+
+msgid "point"
+msgstr "punkt"
+
+msgid "points"
+msgstr "punkter"
+
+msgid "Point"
+msgstr "Punkt"
+
+msgid "Remove point"
+msgstr "Fjern punkt"
+
+msgid "Drawn track"
+msgstr "Tegnet spor"
+
+msgid "Draw / measure distance"
+msgstr "Tegn / mål avstand"
+
+msgid "Extra fields (Pro)"
+msgstr "Ekstrafelt (Pro)"
+
+msgid "Requires PeakMaps Pro."
+msgstr "Krever PeakMaps Pro."
+
+msgid "Security check failed — please reload the page."
+msgstr "Sikkerhetskontroll feilet — last siden på nytt."
+
+msgid "Min./max. height"
+msgstr "Min./maks. høyde"
+
+msgid "Which fields to show in the filter row"
+msgstr "Hvilke felt som vises i filterraden"
+
+msgid ""
+"Which individual fields show in the filter row — comma-separated, any subset"
+" of: search, municipality, county, height. The filter row itself only "
+"appears when at least one is set."
+msgstr ""
+"Hvilke enkeltfelt som vises i filterraden — kommaseparert, en hvilken som "
+"helst delmengde av: search, municipality, county, height. Selve filterraden "
+"vises kun når minst ett felt er satt."
+
+msgid ""
+"The filter row itself only appears once at least one field below is checked."
+msgstr ""
+"Selve filterraden vises kun når minst ett av feltene under er huket av."
+
+msgid "Filter: "
+msgstr "Filter: "
+
+msgid "All peaks (no filter set)"
+msgstr "Alle topper (ingen filter satt)"

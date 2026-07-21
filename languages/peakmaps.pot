@@ -1,0 +1,1071 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PeakMaps\n"
+"POT-Creation-Date: 2026-06-05 05:59\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Peak database"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Shortcode help"
+msgstr ""
+
+msgid "Map width"
+msgstr ""
+
+msgid "Map height"
+msgstr ""
+
+msgid "Start zoom"
+msgstr ""
+
+msgid "Track colour"
+msgstr ""
+
+msgid "Line width"
+msgstr ""
+
+msgid "Background maps (tile servers)"
+msgstr ""
+
+msgid "Show / hide"
+msgstr ""
+
+msgid ""
+"Default values for shortcodes in older posts. Gutenberg blocks have their "
+"own settings."
+msgstr ""
+
+msgid "Default zoom"
+msgstr ""
+
+msgid "e.g. %1$s or %2$s"
+msgstr ""
+
+msgid "1–18. Recommended 7–10."
+msgstr ""
+
+msgid "Thickness of the GPX track line (1–12). Default: 3."
+msgstr ""
+
+msgid "Cluster mode — group nearby markers"
+msgstr ""
+
+msgid "Cluster button — show «Show all/Cluster» button"
+msgstr ""
+
+msgid "GPX tracks — show routes on the map"
+msgstr ""
+
+msgid "Markers — show place markers"
+msgstr ""
+
+msgid "Elevation profile — show below the map"
+msgstr ""
+
+msgid "Fullscreen button"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Map with peaks from the database — filters and settings built in."
+msgstr ""
+
+msgid "— All municipalities —"
+msgstr ""
+
+msgid "— All counties —"
+msgstr ""
+
+msgid "— No centering —"
+msgstr ""
+
+msgid "Visited only"
+msgstr ""
+
+msgid "Not visited only"
+msgstr ""
+
+msgid "All peaks"
+msgstr ""
+
+msgid "Set filters in the side panel to choose which peaks the map shows."
+msgstr ""
+
+msgid "Map filter"
+msgstr ""
+
+msgid "Municipality"
+msgstr ""
+
+msgid "Several municipalities (comma-separated)"
+msgstr ""
+
+msgid "Overrides the dropdown above for several municipalities."
+msgstr ""
+
+msgid "County"
+msgstr ""
+
+msgid "Min. height (m)"
+msgstr ""
+
+msgid "Max. height (m)"
+msgstr ""
+
+msgid "Visited peaks"
+msgstr ""
+
+msgid "No peaks match the filter."
+msgstr ""
+
+msgid "Set a filter to load the center-peak list."
+msgstr ""
+
+msgid "Center the map on peak"
+msgstr ""
+
+msgid "Map settings"
+msgstr ""
+
+msgid "Width"
+msgstr ""
+
+msgid "Height"
+msgstr ""
+
+msgid "Default zoom (1–18)"
+msgstr ""
+
+msgid "Track colour (hex)"
+msgstr ""
+
+msgid "Line width (px)"
+msgstr ""
+
+msgid "Cluster mode"
+msgstr ""
+
+msgid "Cluster button"
+msgstr ""
+
+msgid "Show «Show all / Cluster» button"
+msgstr ""
+
+msgid "Elevation profile"
+msgstr ""
+
+msgid "Shown below the map for the active peak"
+msgstr ""
+
+msgid "Markers"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Updating peak list…"
+msgstr ""
+
+msgid "Municipality: "
+msgstr ""
+
+msgid "County: "
+msgstr ""
+
+msgid "Min: "
+msgstr ""
+
+msgid "Max: "
+msgstr ""
+
+msgid "Bergen, Voss, …"
+msgstr ""
+
+msgid "Filter"
+msgstr ""
+
+msgid "Visited"
+msgstr ""
+
+msgid "Sorting and display"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "Name A–Å"
+msgstr ""
+
+msgid "Height (number)"
+msgstr ""
+
+msgid "Sort direction"
+msgstr ""
+
+msgid "Highest / latest first"
+msgstr ""
+
+msgid "Lowest / earliest first"
+msgstr ""
+
+msgid "Columns"
+msgstr ""
+
+msgid "Check which columns to show in the table."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Height (text)"
+msgstr ""
+
+msgid "Position (UTM)"
+msgstr ""
+
+msgid "Max. number of peaks"
+msgstr ""
+
+msgid "Peaks per page (1–1000)"
+msgstr ""
+
+msgid "The table is shown on the front end"
+msgstr ""
+
+msgid "All peaks — set filters in the side panel"
+msgstr ""
+
+msgid "Shortcode (generated)"
+msgstr ""
+
+msgid "Used automatically — you do not need to copy this."
+msgstr ""
+
+msgid "Link (URL)"
+msgstr ""
+
+msgid "Add new peak"
+msgstr ""
+
+msgid "Edit peak"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Updating…"
+msgstr ""
+
+msgid "Network error"
+msgstr ""
+
+msgid "Unknown error"
+msgstr ""
+
+msgid "Error: "
+msgstr ""
+
+msgid "Error ("
+msgstr ""
+
+msgid "No peaks selected"
+msgstr ""
+
+msgid "Choose an action from the dropdown"
+msgstr ""
+
+msgid "Enter a value (municipality or county name)"
+msgstr ""
+
+msgid "Height (m)"
+msgstr ""
+
+msgid "Position"
+msgstr ""
+
+msgid "GPX track"
+msgstr ""
+
+#: assets/js/nu-topper-block.js
+msgid "Read more (link)"
+msgstr ""
+
+msgid "Read more"
+msgstr ""
+
+msgid "No peaks found with these filters."
+msgstr ""
+
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+msgid "Page %d"
+msgstr ""
+
+msgid "Peaks per page"
+msgstr ""
+
+msgid "— No municipality —"
+msgstr ""
+
+msgid "— No county —"
+msgstr ""
+
+msgid "Search peak (name, municipality, county, ID)…"
+msgstr ""
+
+msgid "or click"
+msgstr ""
+
+msgid "in a column"
+msgstr ""
+
+msgid "Clear all filters"
+msgstr ""
+
+msgid "New peak"
+msgstr ""
+
+msgid "Showing %1$d of %2$d peaks."
+msgstr ""
+
+msgid "– Choose action –"
+msgstr ""
+
+msgid "Delete selected"
+msgstr ""
+
+msgid "Set municipality"
+msgstr ""
+
+msgid "Set county"
+msgstr ""
+
+msgid "Municipality or county name"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Select all"
+msgstr ""
+
+msgid "Visible"
+msgstr ""
+
+msgid "Filter %s"
+msgstr ""
+
+msgid "Parameter"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Setting"
+msgstr ""
+
+msgid "Explanation"
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "Display"
+msgstr ""
+
+msgid "Slug or name of the center peak. Only its GPX is loaded automatically."
+msgstr ""
+
+msgid "Comma-separated list of markers to show. Each can be a slug or a name."
+msgstr ""
+
+msgid ""
+"<code>\"yes\"</code> or <code>\"no\"</code> — overrides the elevation "
+"profile setting."
+msgstr ""
+
+msgid "The start zoom (1–18)."
+msgstr ""
+
+msgid "Line width of the GPX track in pixels (1–12)."
+msgstr ""
+
+msgid "Only peaks above X metres"
+msgstr ""
+
+msgid "Only peaks below X metres"
+msgstr ""
+
+msgid "Free-text search in name"
+msgstr ""
+
+msgid "Max rows per page (1–1000)"
+msgstr ""
+
+msgid "Extra CSS class added to the table wrapper, for custom styling."
+msgstr ""
+
+msgid "Zoom level when the map opens (1–18, recommended 7–10)."
+msgstr ""
+
+msgid "The colour of the GPX track line."
+msgstr ""
+
+msgid ""
+"These options set defaults for all maps. The map block can override most of "
+"them per map."
+msgstr ""
+
+msgid ""
+"Click a column heading in the table to sort. The filter row lets visitors "
+"filter further."
+msgstr ""
+
+msgid ""
+"International background maps are free and require no API key. Choose "
+"several layers to let visitors switch between them."
+msgstr ""
+
+msgid "No access"
+msgstr ""
+
+msgid "Invalid ID"
+msgstr ""
+
+msgid "Peak not found"
+msgstr ""
+
+msgid "Name is required"
+msgstr ""
+
+msgid "Slug is required"
+msgstr ""
+
+msgid "Could not save"
+msgstr ""
+
+msgid "DB error: "
+msgstr ""
+
+msgid "Unknown action: "
+msgstr ""
+
+#: assets/src/nu_script.js
+msgid "Zoom in"
+msgstr ""
+
+#: assets/src/nu_script.js
+msgid "Zoom out"
+msgstr ""
+
+msgid "Fullscreen"
+msgstr ""
+
+msgid "peaks"
+msgstr ""
+
+msgid "PeakMaps — Map settings"
+msgstr ""
+
+msgid "PeakMaps — Shortcode help"
+msgstr ""
+
+msgid "Show a filtered overview of peaks from the database."
+msgstr ""
+
+msgid "PeakMaps — Peaks"
+msgstr ""
+
+msgid "Settings (PeakMaps → Settings)"
+msgstr ""
+
+msgid "— All —"
+msgstr ""
+
+msgid "Search (wildcard: * and ?)"
+msgstr ""
+
+msgid "Partial match"
+msgstr ""
+
+msgid "Visited status"
+msgstr ""
+
+msgid "Visible status"
+msgstr ""
+
+msgid "Visible only"
+msgstr ""
+
+msgid "Hidden only"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Group nearby markers"
+msgstr ""
+
+msgid "Slug (ID)"
+msgstr ""
+
+msgid "East, North"
+msgstr ""
+
+msgid "GPX file (URL)"
+msgstr ""
+
+msgid "Yes / date"
+msgstr ""
+
+msgid "Show on front end"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Delete peak"
+msgstr ""
+
+msgid "peaks in the database."
+msgstr ""
+
+msgid "No peaks found (total: %d)."
+msgstr ""
+
+msgid "Show"
+msgstr ""
+
+msgid "all"
+msgstr ""
+
+msgid "Width / Height"
+msgstr ""
+
+msgid "Background maps"
+msgstr ""
+
+msgid "empty = all"
+msgstr ""
+
+msgid "from settings (3)"
+msgstr ""
+
+msgid "from settings"
+msgstr ""
+
+msgid "empty"
+msgstr ""
+
+msgid "Showing %1$s–%2$s of %3$d peaks"
+msgstr ""
+
+msgid "Previous page"
+msgstr ""
+
+msgid "Next page"
+msgstr ""
+
+msgid "Page navigation"
+msgstr ""
+
+msgid "Min. height"
+msgstr ""
+
+msgid "Max. height"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "e.g. 1000"
+msgstr ""
+
+msgid "e.g. 2000"
+msgstr ""
+
+msgid "Name…"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "per page"
+msgstr ""
+
+msgid "Map size, e.g. <code>100%</code> and <code>500px</code>."
+msgstr ""
+
+msgid "Download GPX"
+msgstr ""
+
+msgid "Return to cluster mode"
+msgstr ""
+
+msgid "Show all peaks and GPX tracks"
+msgstr ""
+
+msgid "Find position"
+msgstr ""
+
+msgid "Use Ctrl + scroll to zoom"
+msgstr ""
+
+msgid "Use two fingers to move the map"
+msgstr ""
+
+msgid "Satellite"
+msgstr ""
+
+msgid "Esri Topographic"
+msgstr ""
+
+msgid "Light (CARTO)"
+msgstr ""
+
+msgid "Dark (CARTO)"
+msgstr ""
+
+msgid "OpenTopoMap"
+msgstr ""
+
+msgid "OpenStreetMap"
+msgstr ""
+
+msgid " peaks"
+msgstr ""
+
+msgid " · Center: "
+msgstr ""
+
+msgid " peaks available."
+msgstr ""
+
+msgid "GPX tracks"
+msgstr ""
+
+msgid "GPX track (download)"
+msgstr ""
+
+msgid "map"
+msgstr ""
+
+msgid "peak"
+msgstr ""
+
+msgid "mountain"
+msgstr ""
+
+msgid "table"
+msgstr ""
+
+msgid "Exit fullscreen"
+msgstr ""
+
+msgid " m a.s.l."
+msgstr ""
+
+msgid ""
+"Map data: &copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-"
+"BY-SA)"
+msgstr ""
+
+msgid ""
+"&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+" contributors"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
+msgid "[peakmaps_map] — Map display"
+msgstr ""
+
+msgid "[peakmaps_table] — Peak overview"
+msgstr ""
+
+msgid ""
+"<code>visited=\"yes\"</code> visited only, <code>visited=\"no\"</code> not "
+"visited only"
+msgstr ""
+
+msgid ""
+"Comma-separate for several: <code>municipality=\"Bergen,Voss\"</code>. "
+"Prefix with <code>!</code> to exclude: "
+"<code>municipality=\"!Bergen\"</code>."
+msgstr ""
+
+msgid ""
+"Comma-separate for several; prefix with <code>!</code> to exclude: "
+"<code>county=\"!Vestland\"</code>."
+msgstr ""
+
+msgid ""
+"Combine several municipalities with a comma in a single value: "
+"<code>municipality=\"Vindafjord,Etne\"</code> shows peaks from both. "
+"Repeating the attribute does not work (the last one wins). This works the "
+"same way in the map block and the map shortcode. Prefix a value with "
+"<code>!</code> to exclude, e.g. <code>municipality=\"!Bergen\"</code>. "
+"<code>county</code> works the same way."
+msgstr ""
+
+msgid ""
+"Thickness of the GPX track line in pixels (1–12, default 3). Overridden per "
+"map in the block, or in a shortcode with <code>line=\"5\"</code>."
+msgstr ""
+
+msgid ""
+"High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track "
+"maps"
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "GPX downloads"
+msgstr ""
+
+msgid "PeakMaps Map"
+msgstr ""
+
+msgid "PeakMaps Peaks"
+msgstr ""
+
+msgid "Hidden peaks"
+msgstr ""
+
+msgid "Show hidden peaks on maps (default: on)"
+msgstr ""
+
+msgid "Show hidden peaks in tables (default: off)"
+msgstr ""
+
+msgid "Branding"
+msgstr ""
+
+msgid ""
+"Show a small «Powered by PeakMaps» credit link below maps and peak tables "
+"(off by default)"
+msgstr ""
+
+msgid "Powered by %s."
+msgstr ""
+
+msgid "PeakMaps WordPress plugin"
+msgstr ""
+
+msgid "Copy selected"
+msgstr ""
+
+msgid "Automatic (follow WordPress)"
+msgstr ""
+
+msgid "English"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid ""
+"Language for this plugin. «Automatic» uses the WordPress site language."
+msgstr ""
+
+msgid "Norwegian (Bokmål)"
+msgstr ""
+
+msgid "Unique. Used as the <code>loc</code> parameter."
+msgstr ""
+
+msgid "e.g. 1022 m"
+msgstr ""
+
+msgid "e.g. gaustatoppen"
+msgstr ""
+
+msgid "Scale units"
+msgstr ""
+
+msgid "Metric (m / km)"
+msgstr ""
+
+msgid "Imperial (ft / mi)"
+msgstr ""
+
+msgid "Both"
+msgstr ""
+
+msgid "Unit shown on the scale bar at the bottom-left of the map."
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "Date format (Visited field)"
+msgstr ""
+
+msgid "Day first — dd.mm.yyyy"
+msgstr ""
+
+msgid "Day first, 2-digit year — dd.mm.yy"
+msgstr ""
+
+msgid "Day first, slash — dd/mm/yyyy"
+msgstr ""
+
+msgid "Month first — mm/dd/yyyy"
+msgstr ""
+
+msgid "ISO — yyyy-mm-dd"
+msgstr ""
+
+msgid ""
+"Controls how the Visited field is sorted by date. Use one consistent format "
+"in all fields. The field may also contain other text — then date sorting is "
+"not meaningful, which is fine."
+msgstr ""
+
+msgid "Elevation graph colour"
+msgstr ""
+
+msgid ""
+"Main colour of the elevation profile — the line and the gradient area under "
+"it."
+msgstr ""
+
+msgid "Leave blank to use the global default zoom from settings."
+msgstr ""
+
+msgid "Default UTM zone"
+msgstr ""
+
+msgid ""
+"Zone for positions stored as «East, North» (Norway: 32–35; the rest of the "
+"country uses 33). Individual peaks can override this by prefixing the "
+"position with a zone, e.g. «32V 355200 6631132»."
+msgstr ""
+
+msgid ""
+"Order: East (E) first, then North (N), e.g. «423456, 6732886» — in the "
+"global default UTM zone. Override per peak with a zone prefix, e.g. «32V "
+"355200 6631132»."
+msgstr ""
+
+msgid "Several counties (comma-separated)"
+msgstr ""
+
+msgid "Overrides the dropdown above for several counties."
+msgstr ""
+
+msgid "Sort by this column"
+msgstr ""
+
+msgid "Cluster radius (px)"
+msgstr ""
+
+msgid ""
+"How close markers must be (in screen pixels) to be grouped into a cluster. "
+"Higher = peaks cluster together from farther apart, so fewer end up as lone "
+"markers. 0 = automatic (adapts to zoom level). Try 80–120 if single markers "
+"appear next to clusters."
+msgstr ""
+
+msgid "How peaks are matched: slug vs. name"
+msgstr ""
+
+msgid ""
+"Both <code>loc</code> and <code>view</code> look a peak up by either its "
+"<strong>slug</strong> or its <strong>name</strong> (case is ignored). The "
+"lookup follows a fixed order:"
+msgstr ""
+
+msgid ""
+"An exact <strong>slug</strong> match always wins. A slug is unique, so it "
+"points to exactly one peak."
+msgstr ""
+
+msgid "Otherwise an exact <strong>name</strong> match is used."
+msgstr ""
+
+msgid "Show row numbers"
+msgstr ""
+
+msgid "Continuous numbering on the far left, regardless of sorting"
+msgstr ""
+
+msgid ""
+"<code>\"yes\"</code> shows a column of continuous row numbers on the far "
+"left, independent of sorting"
+msgstr ""
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Edit"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "Delete «%s»?"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "Delete %d peaks? This cannot be undone."
+msgstr ""
+
+#: includes/admin/nu_peaks_admin.php
+msgid "%d selected"
+msgstr ""
+
+#: assets/js/nu-combobox.js
+msgid "No matches"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "Copy %d peak?"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "Copy %d peaks?"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "AJAX error (%s): %s"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "Error: %s"
+msgstr ""
+
+#: assets/js/nu-admin.js
+msgid "(empty)"
+msgstr ""
+
+msgid ""
+"<strong>When several peaks share the same name:</strong> a name on its own "
+"is ambiguous. If the value matches no slug, the oldest peak (the lowest "
+"internal ID) with that name is chosen. In a <code>view</code> list the same "
+"name repeated picks the next not-yet-used peak with that name — but you "
+"cannot choose <em>which</em> one by name. To target a specific peak "
+"reliably, use its <strong>slug</strong>, shown on the peak's edit page. It "
+"is unique and is exactly what the <code>loc</code> parameter expects."
+msgstr ""
+
+msgid "Click to hide"
+msgstr ""
+
+msgid "Click to show"
+msgstr ""
+
+msgid "Marker"
+msgstr ""
+
+msgid "Peak overview"
+msgstr ""
+
+msgid "PeakMaps map"
+msgstr ""
+
+msgid ""
+"Possible: name, elevation, municipality, county, visited, id, position, gpx,"
+" link"
+msgstr ""
+
+msgid ""
+"The free version always offers OpenTopoMap and OpenStreetMap, with a layer "
+"switcher in the top-right of the map. Norwegian Kartverket maps are a Pro "
+"feature."
+msgstr ""
+
+msgid ""
+"The free version uses a single standard marker (green pin). Choosing a "
+"marker style, colour, or custom image is a Pro feature."
+msgstr ""
+
+msgid "Toggle cluster, GPX tracks, markers, elevation profile and fullscreen."
+msgstr ""
+
+msgid "total"
+msgstr ""
+
+msgid "Legs"
+msgstr ""
+
+msgid "Total"
+msgstr ""
+
+msgid "Click = point · Drag = move · Right-click = delete"
+msgstr ""
+
+msgid "Undo"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Save GPX"
+msgstr ""
+
+msgid "No legs yet"
+msgstr ""
+
+msgid "point"
+msgstr ""
+
+msgid "points"
+msgstr ""
+
+msgid "Point"
+msgstr ""
+
+msgid "Remove point"
+msgstr ""
+
+msgid "Drawn track"
+msgstr ""
+
+msgid "Draw / measure distance"
+msgstr ""
+
+msgid "Extra fields (Pro)"
+msgstr ""
+
+msgid "Requires PeakMaps Pro."
+msgstr ""
+
+msgid "Security check failed — please reload the page."
+msgstr ""
+
+msgid "Min./max. height"
+msgstr ""
+
+msgid "Which fields to show in the filter row"
+msgstr ""
+
+msgid ""
+"Which individual fields show in the filter row — comma-separated, any subset"
+" of: search, municipality, county, height. The filter row itself only "
+"appears when at least one is set."
+msgstr ""
+
+msgid ""
+"The filter row itself only appears once at least one field below is checked."
+msgstr ""
+
+msgid "Filter: "
+msgstr ""
+
+msgid "All peaks (no filter set)"
+msgstr ""

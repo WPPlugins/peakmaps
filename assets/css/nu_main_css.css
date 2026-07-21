@@ -1,0 +1,250 @@
+#nu_statistic .select2 {
+    width: 50% !important;
+  }
+  .nu_preview_panel table {
+    width: 100%;
+  }
+  .nu_preview_panel table thead th {
+    padding: 10px 10px;
+  }
+  .nu_preview_panel table {
+    font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  .nu_preview_panel table td, .nu_preview_panel table th {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  .nu_preview_panel table tr:nth-child(even) {
+    background-color: #f2f2f2;
+  }
+  
+  .nu_preview_panel table tr:hover {
+    background-color: #ddd;
+  }
+  
+  .nu_preview_panel table th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    text-align: left;
+    background-color: #fff;
+    color: #000;
+  }
+  
+.nu-map-container .nu-map {
+    -min-width: 100%;
+    -min-height: 400px;
+	min-height: 1px !important;
+	display: block;
+}
+
+.l-popup {
+	text-align: center;
+}
+
+.nu-map:-webkit-full-screen.map-scroll:before,
+.nu-map:-webkit-full-screen.map-scroll:after,
+.nu-map:-ms-fullscreen.map-scroll:before,
+.nu-map:-ms-fullscreen.map-scroll:after,
+.nu-map:full-screen.map-scroll:before,
+.nu-map:full-screen.map-scroll:after  {
+	display: none !important;
+	z-index: -1 !important;
+}
+
+/* .map-scroll CSS er fjernet — JS-hint-div med pointer-events:none
+   brukes nå i stedet (se nu_script.js) */
+.nu-map-container .leaflet-top a {
+	text-decoration: none !important;
+}
+/* one selector per rule as explained here : http://www.sitepoint.com/html5-full-screen-api/ */
+.nu-map-container .nu-map:-webkit-full-screen { 
+	width: 100% !important; 
+	height: 100% !important; 
+	z-index: 99999; 
+}
+.nu-map-container .nu-map:-ms-fullscreen { 
+	width: 100% !important; 
+	height: 100% !important; 
+	z-index: 99999; 
+}
+.nu-map-container .nu-map:full-screen { 
+	width: 100% !important; 
+	height: 100% !important; 
+	z-index: 99999; 
+}
+.nu-map-container .nu-map:fullscreen { 
+	width: 100% !important; 
+	height: 100% !important; 
+	z-index: 99999; 
+}
+.leaflet-pseudo-fullscreen { 
+	position: fixed !important; 
+	width: 100% !important; 
+	height: 100% !important; 
+	top: 0px !important; 
+	left: 0px !important; 
+	z-index: 99999; 
+}
+.leaflet-control-zoom-fullscreen { 
+	background-image: url(../img/icon-fullscreen.png); 
+}
+.leaflet-retina .leaflet-control-zoom-fullscreen { 
+	background-image: url(../img/icon-fullscreen-2x.png); 
+	background-size: 26px 26px; 
+}
+
+/* ---------------------------------------------------------------
+   Vis-alle-ikon-knapp (cluster-modus) — kvadratisk, ikon-only
+   Tooltip kommer fra title-attributtet (nettleser-native)
+--------------------------------------------------------------- */
+.nu-showall-btn {
+    display:         flex !important;
+    align-items:     center !important;
+    justify-content: center !important;
+    width:           30px;
+    height:          30px;
+    padding:         0 !important;
+    color:           #333 !important;
+    text-decoration: none !important;
+    line-height:     1;
+    box-sizing:      border-box;
+}
+.nu-showall-btn svg {
+    display: block;
+    flex-shrink: 0;
+}
+.nu-showall-btn:hover {
+    background: #f4f4f4;
+    color:      #000 !important;
+}
+.nu-showall-btn.nu-showall-active {
+    background: #2d7dd2;
+    color:      #fff !important;
+}
+.nu-showall-btn.nu-showall-active:hover {
+    background: #1a5fa8;
+}
+
+
+/* ---------------------------------------------------------------
+   Høydeprofil — mørkt Canvas-panel (lik consigno.no)
+--------------------------------------------------------------- */
+.nu-graph {
+    background:     #fff;
+    border-top:     1px solid #ddd;
+    height:         200px;
+    display:        flex;
+    flex-direction: column;
+    overflow:       hidden;
+    margin:         0;
+    box-shadow:     0 -1px 6px rgba(0,0,0,.06);
+}
+.nu-elev-header {
+    background:    #f7f7f7;
+    border-bottom: 1px solid #e8e8e8;
+    padding:       7px 14px;
+    display:       flex;
+    align-items:   center;
+    gap:           10px;
+    flex-wrap:     wrap;
+    flex-shrink:   0;
+    min-height:    34px;
+}
+.nu-elev-stats {
+    display:     flex;
+    gap:         10px;
+    flex-wrap:   nowrap;
+    font-size:   0.68rem;
+    color:       #888;
+    flex:        1;
+    min-width:   0;
+    font-family: system-ui, -apple-system, sans-serif;
+}
+.nu-elev-stats span {
+    white-space: nowrap;
+}
+.nu-elev-stats b {
+    color:       #333;
+    font-weight: 600;
+}
+.nu-gpx-dl {
+    padding:      6px 14px 8px;
+    white-space:  nowrap;
+    font-size:    0.78rem;
+    font-family:  system-ui, -apple-system, sans-serif;
+}
+.nu-gpx-dl a {
+    color:           #2d6a4f;
+    font-weight:     600;
+    text-decoration: none;
+}
+.nu-gpx-dl a:hover {
+    text-decoration: underline;
+}
+.nu-elev-canvas {
+    flex:        1;
+    width:       100%;
+    display:     block;
+    min-height:  0;
+    cursor:      crosshair;
+}
+
+/* ───────────────────────── Tegne- / måleverktøy ───────────────────────── */
+.nu-draw-control a.nu-draw-toggle{font-size:15px;line-height:30px;text-align:center;text-decoration:none}
+.nu-draw-control a.nu-draw-toggle.active{background:#e9f7ef;color:#1e7d4f;font-weight:700}
+
+/* Punkt-markører på kartet */
+.nu-draw-pt{display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6);font:700 10px/1 system-ui,-apple-system,'Segoe UI',sans-serif;color:#000;cursor:grab;transition:transform .1s}
+.nu-draw-pt:hover{transform:scale(1.2)}
+.nu-draw-pt.first{background:#fff;color:#000}
+
+/* Overlay nederst i kartet */
+.nu-draw-panel{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:850;max-width:calc(100% - 24px);font:13px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:#e8eaf0}
+.nu-draw-panel.nu-hidden{display:none}
+.nu-draw-bar{display:flex;align-items:center;gap:10px;background:rgba(50,56,66,.86);border:1px solid #4a505c;border-radius:8px;padding:7px 12px;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.nu-draw-total{white-space:nowrap;font-weight:600}
+.nu-draw-total b{color:#7adcac;font-weight:700;font-variant-numeric:tabular-nums}
+.nu-draw-count{white-space:nowrap;cursor:pointer;color:#b8c0cc;border-bottom:1px dashed #5a626e;padding-bottom:1px;user-select:none}
+.nu-draw-count:hover{color:#fff}
+.nu-draw-count.active{color:#7adcac;border-bottom-color:#4caf82}
+.nu-draw-sep{width:1px;height:16px;background:#4a505c;flex:none}
+.nu-draw-btn{cursor:pointer;border:1px solid #5a626e;background:#343a44;color:#cfd6e0;border-radius:5px;padding:3px 9px;font-size:14px;line-height:1.2;transition:all .12s}
+.nu-draw-btn:hover:not(:disabled){background:#404652;color:#fff;border-color:#6a7280}
+.nu-draw-btn:disabled{opacity:.4;cursor:default}
+.nu-draw-save{border-color:#2a5a3e;background:#16261f;color:#7adcac}
+.nu-draw-save:hover:not(:disabled){background:#1e3428;border-color:#4caf82;color:#a8f0cc}
+.nu-draw-reset{border-color:#6a3838;background:#2a1a1a;color:#e09090}
+.nu-draw-reset:hover:not(:disabled){background:#381e1e;border-color:#e05858;color:#ffaaaa}
+.nu-draw-hint{text-align:center;margin-top:5px;font-size:11px;color:#cfd6e0;text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.85)}
+
+/* Etappe-liste (utvides oppover) */
+.nu-draw-legs{background:rgba(50,56,66,.91);border:1px solid #4a505c;border-radius:8px;margin-bottom:6px;max-height:220px;overflow-y:auto;box-shadow:0 6px 22px rgba(0,0,0,.45);min-width:250px}
+.nu-draw-legs.nu-hidden{display:none}
+.nu-draw-legs-head{position:sticky;top:0;background:rgba(50,56,66,.94);font:700 10px/1 system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;color:#8a929e;padding:9px 13px 7px;border-bottom:1px solid #3a404a}
+.nu-draw-leg-row{display:flex;align-items:center;gap:8px;padding:5px 13px;border-bottom:1px solid #333a44;font-size:13px}
+.nu-draw-leg-row:last-child{border-bottom:none}
+.nu-draw-leg-num{flex:none;width:16px;height:16px;border-radius:50%;background:#e8a838;color:#1a1200;font:700 9px/16px system-ui,sans-serif;text-align:center}
+.nu-draw-leg-num.first{background:#4caf82;color:#0a1a12}
+.nu-draw-leg-arrow{color:#7a828e;flex:none}
+.nu-draw-leg-dist{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
+.nu-draw-leg-cumul{color:#8a929e;font-size:11px;font-variant-numeric:tabular-nums}
+.nu-draw-legs-total{position:sticky;bottom:0;display:flex;justify-content:space-between;padding:8px 13px;background:#3c434f;border-top:1px solid #4a505c;font-weight:600}
+.nu-draw-legs-total b{color:#7adcac;font-variant-numeric:tabular-nums}
+
+/* Slette-knapp i punkt-popup */
+.nu-draw-del-btn{margin-top:2px;width:100%;cursor:pointer;border:1px solid #c75353;background:#fbeaea;color:#b32d2d;border-radius:5px;padding:5px 10px;font-size:12px}
+.nu-draw-del-btn:hover{background:#f7d9d9}
+
+/* Mobil: full bredde, slankere boks, litt mindre ikon på måle-verktøyet (info til venstre, knapper til høyre) */
+@media (max-width: 600px){
+  .nu-draw-panel{left:6px;right:6px;bottom:10px;transform:none;max-width:none}
+  .nu-draw-bar{gap:6px;padding:6px 8px;flex-wrap:nowrap}
+  .nu-draw-total,.nu-draw-count{font-size:13px}
+  .nu-draw-undo{margin-left:auto}
+  .nu-draw-btn{min-width:40px;height:36px;padding:0 9px;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+  .nu-draw-legs{min-width:0;width:auto}
+}
