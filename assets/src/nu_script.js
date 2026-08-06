@@ -654,7 +654,27 @@ jQuery(document).ready(function(e) {
                   f()
                 }, e(window).on("resize.elevChart", function() {
                   d()
-                })
+                });
+                // The canvas width is taken from the container's offsetWidth at draw time. If
+                // the graph is first drawn while its container has no laid-out width yet (a
+                // hidden tab, a not-yet-measured column, or Chrome/macOS drawing before layout
+                // settles), offsetWidth is 0, Math.max(100, 0) locks the graph to a fixed 100px,
+                // and it never corrects itself — the "window resize" binding above doesn't fire
+                // because the window never resizes. A ResizeObserver on the container catches
+                // exactly that: the moment its width goes from 0 to a real value, redraw once.
+                if ("function" == typeof window.ResizeObserver) {
+                  var _lastW = t[0].offsetWidth,
+                    _ro = new ResizeObserver(function() {
+                      var w = t[0].offsetWidth;
+                      // Only redraw when the width actually changed AND is usable, so this
+                      // doesn't re-enter on every sub-pixel scroll/height change.
+                      if (w > 0 && w !== _lastW) {
+                        _lastW = w;
+                        d()
+                      }
+                    });
+                  _ro.observe(t[0])
+                }
               }
             }
 

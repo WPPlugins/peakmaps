@@ -4,6 +4,24 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.56 =
+* Updated the readme's `Contributors` list and the plugin header's `Author` field to `consigno`, matching the WordPress.org account the plugin is submitted from (username `consigno`, registered to an address on the consigno.no domain declared in `Author URI` / `Plugin URI`).
+
+= 2.9.55 =
+* **Fixed: the map's drawing/measuring tool showed English labels only**, even with the plugin set to Norwegian. Its 14 strings were correctly translated in the `.po`/`.mo` files, but had never been copied into `languages/nu-jed-nb_NO.json` — the separate file the *JavaScript* side reads. PHP-rendered text was therefore Norwegian while the JS tool stayed English. The JSON translation file is now regenerated from the `.po` for every string used in JavaScript (in this plugin and in PeakMaps Pro, which shares this text domain), so the two can no longer drift apart. Verified: all 150 strings used in JS now resolve, with none left untranslated.
+
+= 2.9.54 =
+* **Fixed: the map's zoom buttons stayed in English ("Zoom in" / "Zoom out") even with the plugin language set to Norwegian**, while everything else on the map was translated. These two labels are not this plugin's strings at all — Leaflet ships them hardcoded inside the library, so the plugin's translation file never touched them. They are now localized (along with their `aria-label`s) before any map is created, so this applies to every map on the page, including one reopened in fullscreen. `assets/js/nu_script.js` was rebuilt from `assets/src/nu_script.js` so the two stay in sync.
+
+= 2.9.53 =
+* Audited the whole plugin with PHP_CodeSniffer + the official WordPress Coding Standards, rather than by eye. All security sniffs (`ValidatedSanitizedInput`, `EscapeOutput`, `NonceVerification`, `PreparedSQL`, `PreparedSQLPlaceholders`, `DirectDatabaseQuery`), plus `WP.I18n`, `PrefixAllGlobals` and `DeprecatedFunctions`, now report zero findings.
+* **Fixed a real bug this surfaced in 2.9.49's GPX validation:** it passed `LIBXML_NOENT`, which *enables* XML entity substitution — the opposite of what was intended, and an entity-expansion/XXE risk in the very check meant to prevent one. Entity substitution is now off entirely (and the deprecated `libxml_disable_entity_loader()` is gone with it). Verified against a test suite: real GPX 1.0/1.1 files pass, while HTML, script, SVG, malformed XML, "billion laughs" and XXE payloads are all rejected or rendered inert.
+* Escaped a plain integer that reached the admin pagination markup unescaped, removed an `if ( true )` block and an assignment-inside-condition.
+* Corrected the readme's Contributors list to a valid WordPress.org username (see 2.9.56).
+
+For versions before 2.9.53, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
+
+For versions before 2.9.53, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
 = 2.9.60 =
 * **Fixed the "Unsafe SQL calls" issue flagged again in review, this time structurally rather than with explanatory comments.** Previous rounds (2.9.50, and the `table_sql()` helper it introduced) validated the table name as a bare identifier and backtick-quoted it before interpolating it into the query text, with a `phpcs:ignore` comment explaining why. Reviewers kept flagging the same pattern regardless — table/column identifiers genuinely cannot be bound through `wpdb::prepare()`'s `%s`/`%d` placeholders, and static analysis tooling (Plugin Check) has no way to verify a hand-written safety comment, and does not accept `phpcs:ignore` as a substitute.
   The real fix is `wpdb::prepare()`'s `%i` identifier placeholder, added in WordPress 6.2: `$wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $table, $id )`. This lets the table name go through `prepare()` itself, exactly like any other value, so no variable is ever interpolated directly into the SQL string and no ignore-comment is needed. Since `%i` requires WP 6.2, **"Requires at least" is bumped from 5.8 to 6.2** — WordPress 6.2 was released in March 2023, so this is a low-impact bump given current WordPress adoption.
