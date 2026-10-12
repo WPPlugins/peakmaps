@@ -4,12 +4,14 @@
  *
  *   [peakmaps_map loc="Freiåsen" view="Freiåsen,Varden" graph="yes"]
  *
- * - loc:   Sentertopp. Kartet zoomer hit og GPX-sporet til DENNE toppen blir lastet.
- * - view:  Kommaseparert liste over topper som vises som MARKØRER.
- *           Bare GPX-sporet til loc blir lastet, men alle view-markører vises.
- *           Hvis tom: vis alle topper fra filteret (eller bare loc).
- * - graph: "yes"/"no" — høydeprofil for GPX-sporet til loc.
- * - zoom:  Valgfri zoom-overstyring.
+ * - loc:     Sentertopp. Kartet zoomer hit og GPX-sporet til DENNE toppen blir lastet.
+ * - view:    Kommaseparert liste over topper som vises som MARKØRER.
+ *             Bare GPX-sporet til loc blir lastet, men alle view-markører vises.
+ *             Hvis tom: vis alle topper fra filteret (eller bare loc).
+ * - graph:   "yes"/"no" — høydeprofil for GPX-sporet til loc.
+ * - zoom:    Valgfri zoom-overstyring.
+ * - markers: "no" skjuler toppmarkørene, men GPX-sporet vises fortsatt. Nyttig når du
+ *             bare vil vise selve ruta på kartet uten en nål på toppen.
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -28,7 +30,7 @@ class PeakMaps_Item_Shortcode {
      * fylke, besokt, synlig, ex1–ex5, import_hash, opprettet (og downloads).
      */
     public static function slim_peaks( $peaks ) {
-        $keep = array( 'name', 'position', 'gpx_url', 'link_url', 'hoyde_tekst', 'slug' );
+        $keep = array( 'name', 'position', 'gpx_url', 'link_url', 'hoyde_tekst', 'slug', 'vis_markor' );
         return array_values( array_map( function( $p ) use ( $keep ) {
             if ( ! is_array( $p ) ) { return $p; }
             $out = array();
@@ -91,11 +93,12 @@ class PeakMaps_Item_Shortcode {
         $atts = (array) $atts;
 
         $atts = shortcode_atts( array(
-            'loc'   => '',
-            'view'  => '',
-            'graph' => '',
-            'zoom'  => '',
-            'line'  => '',
+            'loc'     => '',
+            'view'    => '',
+            'graph'   => '',
+            'zoom'    => '',
+            'line'    => '',
+            'markers' => '', // "no" = show the GPX track(s) but no peak markers
         ), $atts, 'peakmaps' );
 
         $loc     = sanitize_text_field( $atts['loc'] );
@@ -130,6 +133,11 @@ class PeakMaps_Item_Shortcode {
         if ( $atts['graph'] === 'yes' ) { $settings['graph'] = 'yes'; }
         if ( $atts['graph'] === 'no'  ) { $settings['graph'] = 'no';  }
         if ( $atts['zoom']  !== ''    ) { $settings['zoom']  = absint( $atts['zoom'] ); }
+        // markers="no" hides the peak markers while still drawing the GPX track(s). The map
+        // JS reads show_punkter to decide whether to add the marker layer at all, so this is
+        // the same switch as the global "show markers" setting, scoped to this one map.
+        if ( $atts['markers'] === 'no'  ) { $settings['show_punkter'] = 'no';  }
+        if ( $atts['markers'] === 'yes' ) { $settings['show_punkter'] = 'yes'; }
         if ( $atts['line']  !== ''   ) { $settings['line_width'] = min(12, max(1, absint($atts['line']) ?: 3)); }
 
         // Utvidelsespunkt for PeakMaps Pro: legg til/overstyr kartlag, markørstil, m.m.

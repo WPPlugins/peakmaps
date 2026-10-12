@@ -316,6 +316,7 @@
         $('#nu-delete-btn').toggle(!!id);
         $('#nu-modal-title').text(id ? __('Edit peak', 'peakmaps') : __('Add new peak', 'peakmaps'));
         $('#nu-f-synlig').prop('checked', true);
+        $('#nu-f-vis-markor').prop('checked', true);
         $('#nu-f-slug').val('');
         if (id) {
             $('#nu-save-status').text(__('Loading…', 'peakmaps'));
@@ -333,6 +334,7 @@
                 $('#nu-f-gpx').val(p.gpx_url        || '');
                 $('#nu-f-besokt').val(p.besokt      || '');
                 $('#nu-f-synlig').prop('checked', p.synlig != '0');
+                $('#nu-f-vis-markor').prop('checked', p.vis_markor != '0');
                 for (var xi = 1; xi <= 5; xi++) {
                     $('#nu-f-ex' + xi).val(p['ex' + xi] || '');
                 }
@@ -362,6 +364,7 @@
             gpx_url:     $('#nu-f-gpx').val(),
             besokt:      $('#nu-f-besokt').val(),
             synlig:      $('#nu-f-synlig').is(':checked') ? 1 : 0,
+            vis_markor:  $('#nu-f-vis-markor').is(':checked') ? 1 : 0,
             _wpnonce:    nonce,
         };
         for (var xi = 1; xi <= 5; xi++) {

@@ -417,6 +417,14 @@ jQuery(document).ready(function(e) {
                 if (d.position) {
                   var m = H(d.position);
                   if (m) {
+                    // Per-peak "show marker" flag. When it's 0, we still draw this peak's GPX
+                    // track, but place no marker for it — for tracks that aren't really a
+                    // summit. Default is on: only an explicit "0" turns it off.
+                    if (d.vis_markor != null && (d.vis_markor === 0 || d.vis_markor === "0")) {
+                      var xNoMk = d.gpx_url || "";
+                      if (xNoMk && !h[xNoMk]) { h[xNoMk] = !0; V(xNoMk, null !== n && n === d); }
+                      continue;
+                    }
                     var g = '<div class="l-popup">' + (d.link_url ? '<label><a href="' + nuEscHtml(d.link_url) + '">' + nuEscHtml(d.name) + "</a></label>" : "<label>" + nuEscHtml(d.name) + "</label>") + "<br><span>" + nuEscHtml(d.hoyde_tekst || "") + "</span></div>",
                       v = B(m).bindPopup(g),
                       x = d.gpx_url || "",
@@ -666,8 +674,6 @@ jQuery(document).ready(function(e) {
                   var _lastW = t[0].offsetWidth,
                     _ro = new ResizeObserver(function() {
                       var w = t[0].offsetWidth;
-                      // Only redraw when the width actually changed AND is usable, so this
-                      // doesn't re-enter on every sub-pixel scroll/height change.
                       if (w > 0 && w !== _lastW) {
                         _lastW = w;
                         d()

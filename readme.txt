@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 2.9.63
+Stable tag: 2.9.64
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -152,8 +152,10 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
-= 2.9.63 =
-* **Fixed: the elevation profile chart could render at a fixed narrow width (a thin ~100px strip) and never correct itself, mainly in Chrome/macOS.** The chart sizes its canvas from the container's width at the moment it's drawn; when it was first drawn before the container had a laid-out width (a hidden tab, a column not yet measured, or the browser drawing before layout settled), that width was 0 and the chart locked to a 100px fallback. It was only re-drawn on a window resize, which never happened, so it stayed wrong. A ResizeObserver now redraws the chart the moment its container gets a real width, so it appears correctly without needing the window to be resized. (If you added a site-wide script or snippet to work around this, you can remove it.)
+= 2.9.64 =
+* New per-peak "Marker" setting. Each peak now has a "Show a marker where the track is drawn" checkbox (on by default). Turn it off for a track that isn't really a summit, and its GPX route is still drawn on the map but without a pin. Works everywhere a map is shown — the shortcode and the block.
+* New <code>markers</code> parameter for the <code>[peakmaps_map]</code> shortcode. Set <code>markers="no"</code> to draw the GPX track(s) on the map without any peak markers; <code>markers="yes"</code> forces markers on even if they're hidden globally. (This is the per-map switch; the per-peak setting above is the per-track one.)
+* Fixed: the elevation profile chart could render at a fixed narrow width (~100px) and never correct itself, mainly in Chrome/macOS, when it was first drawn before its container had a laid-out width. A ResizeObserver now redraws it the moment the container gets a real width.
 
 = 2.9.62 =
 * Updated plugin description on WordPress.org with full feature overview, Pro add-on details, demo links, and map tile provider information.
@@ -173,7 +175,10 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 = 2.9.57 =
 * **Fixed: a "Read more" column appeared in the peaks table without being selected.** The Gutenberg block registered different default columns in PHP (`…,gpx,lenke`) than in its editor script (`…,gpx`) — which Gutenberg requires to match — so the block rendered a column the editor never showed as checked. The `[peakmaps_table]` shortcode had the same default. All three now agree, and `link` is **off by default**: the Name column already links to the peak, so a separate "Read more" column only duplicated that link. It is now an explicit, opt-in choice — selectable in the block's Columns panel (where it previously wasn't offered at all) or via `columns="…,link"` in the shortcode.
 
-For versions before 2.9.57, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
+= 2.9.56 =
+* Updated the readme's `Contributors` list and the plugin header's `Author` field to `consigno`, matching the WordPress.org account the plugin is submitted from (username `consigno`, registered to an address on the consigno.no domain declared in `Author URI` / `Plugin URI`).
+
+For versions before 2.9.56, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
 
 == Upgrade Notice ==
 

@@ -1141,3 +1141,15 @@ msgstr "Filter: "
 
 msgid "All peaks (no filter set)"
 msgstr "Alle topper (ingen filter satt)"
+
+#: includes/admin/nu_peaks_admin.php
+msgid "<code>\"no\"</code> hides the peak markers while still drawing the GPX track — use it to show just the route, with no pin. <code>\"yes\"</code> forces markers on."
+msgstr "<code>\"no\"</code> skjuler toppmarkørene, men tegner fortsatt GPX-sporet — bruk den når du bare vil vise selve ruta, uten nål. <code>\"yes\"</code> tvinger markørene på."
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Show a marker where the track is drawn"
+msgstr "Vis en markør der sporet tegnes"
+
+#: includes/admin/nu_peaks_admin.php
+msgid "On by default. Turn off for tracks that aren't really a peak, to draw the route without a pin."
+msgstr "På som standard. Slå av for spor som ikke egentlig er en topp, for å tegne ruta uten nål."

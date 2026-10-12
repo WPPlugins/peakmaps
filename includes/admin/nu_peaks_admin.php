@@ -229,6 +229,9 @@ class PeakMaps_Peaks_Admin {
                 <?php do_action( 'peakmaps_peak_form_fields' ); ?>
                 <tr><th><?php esc_html_e('Visible','peakmaps'); ?></th>
                     <td><label><input type="checkbox" id="nu-f-synlig" value="1" checked> <?php esc_html_e('Show on front end','peakmaps'); ?></label></td></tr>
+                <tr><th><?php esc_html_e('Marker','peakmaps'); ?></th>
+                    <td><label><input type="checkbox" id="nu-f-vis-markor" value="1" checked> <?php esc_html_e('Show a marker where the track is drawn','peakmaps'); ?></label>
+                    <p class="description"><?php esc_html_e('On by default. Turn off for tracks that aren\'t really a peak, to draw the route without a pin.','peakmaps'); ?></p></td></tr>
                 </table>
                 <div style="margin-top:20px;display:flex;gap:10px;align-items:center;border-top:1px solid #eee;padding-top:16px">
                     <button type="submit" class="button button-primary" id="nu-save-btn"><?php esc_html_e('Save','peakmaps'); ?></button>
@@ -693,10 +696,12 @@ class PeakMaps_Peaks_Admin {
         <tr><td><code>graph</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>"yes"</code> or <code>"no"</code> — overrides the elevation profile setting.','peakmaps') ); ?></td></tr>
         <tr><td><code>zoom</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('The start zoom (1–18).','peakmaps') ); ?></td></tr>
         <tr><td><code>line</code></td><td><em><?php esc_html_e('from settings (3)','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Line width of the GPX track in pixels (1–12).','peakmaps') ); ?></td></tr>
+        <tr><td><code>markers</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>"no"</code> hides the peak markers while still drawing the GPX track — use it to show just the route, with no pin. <code>"yes"</code> forces markers on.','peakmaps') ); ?></td></tr>
         </table>
         <div class="nu-sc">[peakmaps_map loc="gaustatoppen"]
 [peakmaps_map loc="Freiåsen" view="Freiåsen,Varden,Søre Seter" graph="yes"]
-[peakmaps_map loc="Svarttjørnhølet" zoom="10"]</div>
+[peakmaps_map loc="Svarttjørnhølet" zoom="10"]
+[peakmaps_map loc="gaustatoppen" markers="no"]</div>
 
         <h3><?php esc_html_e('How peaks are matched: slug vs. name','peakmaps'); ?></h3>
         <p class="description"><?php echo wp_kses_post( __('Both <code>loc</code> and <code>view</code> look a peak up by either its <strong>slug</strong> or its <strong>name</strong> (case is ignored). The lookup follows a fixed order:','peakmaps') ); ?></p>
@@ -860,6 +865,10 @@ class PeakMaps_Peaks_Admin {
             'fylke'       => sanitize_text_field(  $post['fylke']       ?? ''),
             'besokt'      => sanitize_text_field(  $post['besokt']      ?? ''),
             'synlig'      => absint(               $post['synlig']      ?? 1),
+            // Vis markør når sporet tegnes. Umerket avkrysningsboks sender ingenting, så
+            // fraværet av feltet betyr «av». Standard på (1) ved innsending uten feltet håndteres
+            // i skjemaet, som alltid sender verdien når skjemaet er i bruk.
+            'vis_markor'  => ! empty( $post['vis_markor'] ) ? 1 : 0,
         );
         // Utvidelsespunkt for PeakMaps Pro: legg til ekstra felt (ex1–ex5 o.l.) i lagringsdataene.
         // $post is already fully sanitized (see above), so a consuming add-on never receives

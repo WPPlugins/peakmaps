@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class PeakMaps_Database {
 
-    const DB_VERSION  = '1.7'; // + idx_synlig deklarert i CREATE TABLE (var kun ALTER TABLE-only); sjekk-før-ALTER for indekser
+    const DB_VERSION  = '1.8'; // + vis_markor (vis markør når sporet tegnes); default 1
     const DB_OPTION   = 'nu_db_version';
     const TABLE_PEAKS = 'peakmaps_peaks';
 
@@ -43,6 +43,7 @@ class PeakMaps_Database {
             besokt       varchar(100)                 DEFAULT '',  -- 'Besøkt'-felt
             slug         varchar(255)                 DEFAULT '',
             synlig       tinyint(1)          NOT NULL DEFAULT 1,
+            vis_markor   tinyint(1)          NOT NULL DEFAULT 1,
             import_hash  varchar(64)         NOT NULL DEFAULT '',
             opprettet    datetime            NOT NULL DEFAULT CURRENT_TIMESTAMP,
             downloads    bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -80,6 +81,9 @@ class PeakMaps_Database {
             }
             if ( ! in_array( 'downloads', $existing, true ) ) {
                 $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN downloads bigint(20) unsigned NOT NULL DEFAULT 0', $t ) );
+            }
+            if ( ! in_array( 'vis_markor', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN vis_markor tinyint(1) NOT NULL DEFAULT 1 AFTER synlig', $t ) );
             }
             // Legg til manglende indekser. dbDelta() over skal normalt allerede ha lagt
             // til uq_slug/idx_fylke/idx_synlig hvis de manglet (de står i CREATE TABLE-
@@ -799,6 +803,8 @@ class PeakMaps_Database {
             'fylke'       => sanitize_text_field(  $data['fylke']       ?? '' ),
             'besokt'      => sanitize_text_field(  $data['besokt']      ?? '' ),
             'synlig'      => isset( $data['synlig'] ) ? (int) $data['synlig'] : 1,
+            // Vis markør når sporet tegnes. Standard på (1); bare en eksplisitt 0 slår det av.
+            'vis_markor'  => isset( $data['vis_markor'] ) ? ( (int) $data['vis_markor'] ? 1 : 0 ) : 1,
         );
         // Lets an add-on (e.g. PeakMaps Pro, for its own custom fields) sanitize and add
         // its own columns from the raw $data it receives here, without this free plugin

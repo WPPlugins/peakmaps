@@ -1069,3 +1069,15 @@ msgstr ""
 
 msgid "All peaks (no filter set)"
 msgstr ""
+
+#: includes/admin/nu_peaks_admin.php
+msgid "<code>\"no\"</code> hides the peak markers while still drawing the GPX track — use it to show just the route, with no pin. <code>\"yes\"</code> forces markers on."
+msgstr ""
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Show a marker where the track is drawn"
+msgstr ""
+
+#: includes/admin/nu_peaks_admin.php
+msgid "On by default. Turn off for tracks that aren't really a peak, to draw the route without a pin."
+msgstr ""
