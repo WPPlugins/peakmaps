@@ -2,9 +2,9 @@
 Contributors: consigno
 Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.64
+Stable tag: 2.9.65
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -152,6 +152,9 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.65 =
+* Fixed: an empty elevation-profile box could appear under the map when the GPX track had no elevation data (or when there was no track to draw). The graph block now stays hidden until a track with real elevation data is actually drawn, so it no longer sits empty under the map.
+
 = 2.9.64 =
 * New per-peak "Marker" setting. Each peak now has a "Show a marker where the track is drawn" checkbox (on by default). Turn it off for a track that isn't really a summit, and its GPX route is still drawn on the map but without a pin. Works everywhere a map is shown — the shortcode and the block.
 * New <code>markers</code> parameter for the <code>[peakmaps_map]</code> shortcode. Set <code>markers="no"</code> to draw the GPX track(s) on the map without any peak markers; <code>markers="yes"</code> forces markers on even if they're hidden globally. (This is the per-map switch; the per-peak setting above is the per-track one.)
@@ -172,13 +175,7 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 = 2.9.58 =
 * Markers created with an add-on's own icon are now flagged as already styled, so the catch-up pass that exists for add-on scripts arriving late no longer re-applies an icon that is already correct. Together with the matching change in PeakMaps Pro 1.8.9 (which now loads its script before the map is drawn rather than lazily afterwards), this removes the brief flash where every marker appeared in the default green pin before switching to its configured colour.
 
-= 2.9.57 =
-* **Fixed: a "Read more" column appeared in the peaks table without being selected.** The Gutenberg block registered different default columns in PHP (`…,gpx,lenke`) than in its editor script (`…,gpx`) — which Gutenberg requires to match — so the block rendered a column the editor never showed as checked. The `[peakmaps_table]` shortcode had the same default. All three now agree, and `link` is **off by default**: the Name column already links to the peak, so a separate "Read more" column only duplicated that link. It is now an explicit, opt-in choice — selectable in the block's Columns panel (where it previously wasn't offered at all) or via `columns="…,link"` in the shortcode.
-
-= 2.9.56 =
-* Updated the readme's `Contributors` list and the plugin header's `Author` field to `consigno`, matching the WordPress.org account the plugin is submitted from (username `consigno`, registered to an address on the consigno.no domain declared in `Author URI` / `Plugin URI`).
-
-For versions before 2.9.56, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
+For versions before 2.9.58, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
 
 == Upgrade Notice ==
 

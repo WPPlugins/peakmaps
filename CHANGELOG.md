@@ -4,6 +4,13 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.57 =
+* **Fixed: a "Read more" column appeared in the peaks table without being selected.** The Gutenberg block registered different default columns in PHP (`…,gpx,lenke`) than in its editor script (`…,gpx`) — which Gutenberg requires to match — so the block rendered a column the editor never showed as checked. The `[peakmaps_table]` shortcode had the same default. All three now agree, and `link` is **off by default**: the Name column already links to the peak, so a separate "Read more" column only duplicated that link. It is now an explicit, opt-in choice — selectable in the block's Columns panel (where it previously wasn't offered at all) or via `columns="…,link"` in the shortcode.
+
+= 2.9.56 =
+* Updated the readme's `Contributors` list and the plugin header's `Author` field to `consigno`, matching the WordPress.org account the plugin is submitted from (username `consigno`, registered to an address on the consigno.no domain declared in `Author URI` / `Plugin URI`).
+
+For versions before 2.9.56, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
 = 2.9.55 =
 * **Fixed: the map's drawing/measuring tool showed English labels only**, even with the plugin set to Norwegian. Its 14 strings were correctly translated in the `.po`/`.mo` files, but had never been copied into `languages/nu-jed-nb_NO.json` — the separate file the *JavaScript* side reads. PHP-rendered text was therefore Norwegian while the JS tool stayed English. The JSON translation file is now regenerated from the `.po` for every string used in JavaScript (in this plugin and in PeakMaps Pro, which shares this text domain), so the two can no longer drift apart. Verified: all 150 strings used in JS now resolve, with none left untranslated.
 

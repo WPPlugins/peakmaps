@@ -95,6 +95,11 @@ jQuery(document).ready(function(e) {
               o = "nu-graph-" + Math.floor(Date.now() * Math.random() * 100),
               a = e(t).find(".nu-map");
             a.attr("id", n), e(t).find(".nu-graph").attr("id", o);
+            // Hide the elevation graph block until a track with real elevation data is
+            // actually drawn (Y() shows it then). This keeps an empty graph box from sitting
+            // under the map when the GPX has no elevation data, or when there is no track to
+            // draw at all — in either case Y() never shows it, so it stays hidden.
+            e(t).find(".nu-graph").hide();
             var r = JSON.parse(e(t).attr("data-settings") || "{}"),
               i = e(t).attr("data-loc") || "",
               l = "function" == typeof L.markerClusterGroup,
@@ -538,6 +543,10 @@ jQuery(document).ready(function(e) {
                       })
                     }
                   }), !(r.length < 2)) {
+                  // The track has usable elevation data — make sure the graph block is shown
+                  // (t is the .nu-graph element itself; it may have been hidden by a previous
+                  // track that had none) and draw it.
+                  t.show();
                   var i = r[r.length - 1].dist,
                     l = r[0];
                   r.forEach(function(e) {
@@ -547,6 +556,11 @@ jQuery(document).ready(function(e) {
                       calibrated && calibrated.length && (r = calibrated, s(r));
                     });
                   });
+                } else {
+                  // No elevation data in this track (fewer than two points carry an ele value).
+                  // Hide the whole graph block (t === .nu-graph) so it doesn't sit empty under
+                  // the map.
+                  t.hide();
                 }
               }
 
