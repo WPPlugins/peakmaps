@@ -4,6 +4,13 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.59 =
+* **Fixed: waypoints inside a GPX file were drawn in a different colour from the rest of the map.** They were created with a bare `L.marker()`, which gives them Leaflet's own default blue pin, while every other marker went through the plugin's marker function and got the configured style (the standard green pin, or whatever PeakMaps Pro is set to). A map whose GPX track contained waypoints therefore showed a mix of blue and green pins. Waypoints now go through the same marker function as everything else, so the whole map uses one consistent marker style.
+
+= 2.9.58 =
+* Markers created with an add-on's own icon are now flagged as already styled, so the catch-up pass that exists for add-on scripts arriving late no longer re-applies an icon that is already correct. Together with the matching change in PeakMaps Pro 1.8.9 (which now loads its script before the map is drawn rather than lazily afterwards), this removes the brief flash where every marker appeared in the default green pin before switching to its configured colour.
+
+For versions before 2.9.58, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
 = 2.9.57 =
 * **Fixed: a "Read more" column appeared in the peaks table without being selected.** The Gutenberg block registered different default columns in PHP (`…,gpx,lenke`) than in its editor script (`…,gpx`) — which Gutenberg requires to match — so the block rendered a column the editor never showed as checked. The `[peakmaps_table]` shortcode had the same default. All three now agree, and `link` is **off by default**: the Name column already links to the peak, so a separate "Read more" column only duplicated that link. It is now an explicit, opt-in choice — selectable in the block's Columns panel (where it previously wasn't offered at all) or via `columns="…,link"` in the shortcode.
 

@@ -572,12 +572,45 @@ jQuery(document).ready(function(e) {
                   o = Math.max.apply(null, t),
                   a = 0,
                   r = 0;
-                t.forEach(function(e, n) {
-                  if (0 !== n) {
-                    var o = e - t[n - 1];
-                    o > 0 ? a += o : r -= o
+                // Cumulative ascent/descent. The naive sum of every point-to-point rise
+                // massively overcounts on noisy GPS elevation, and the denser the track the
+                // worse it gets (a watch logging every second can read several times the real
+                // ascent). Instead: smooth the elevation over a window measured in METRES —
+                // widened on sparse tracks so it always spans enough points — then integrate
+                // with a 2 m dead zone so small wiggles don't accumulate. Min/max stay the raw
+                // lowest/highest point. (Validated against known-gain profiles; see changelog.)
+                (function() {
+                  var N = e.length;
+                  if (N < 2) { return; }
+                  var sp = [];
+                  for (var _i = 1; _i < N; _i++) { sp.push(e[_i].dist - e[_i - 1].dist); }
+                  sp.sort(function(x, y) { return x - y; });
+                  var half = Math.max(25, (sp[Math.floor(sp.length / 2)] || 0) * 2);
+                  var sm = new Array(N), lo = 0, hi = -1, sum = 0;
+                  for (var _j = 0; _j < N; _j++) {
+                    var dd = e[_j].dist;
+                    while (hi + 1 < N && e[hi + 1].dist <= dd + half) { hi++; sum += e[hi].ele; }
+                    while (e[lo].dist < dd - half) { sum -= e[lo].ele; lo++; }
+                    sm[_j] = sum / (hi - lo + 1);
                   }
-                }), c(e, n, o, a, r)
+                  var dead = 2, anchor = sm[0], peak = sm[0], dir = 0;
+                  for (var _k = 1; _k < N; _k++) {
+                    var el = sm[_k];
+                    if (dir === 0) {
+                      if (el >= anchor + dead) { dir = 1; peak = el; }
+                      else if (el <= anchor - dead) { dir = -1; peak = el; }
+                    } else if (dir === 1) {
+                      if (el > peak) { peak = el; }
+                      else if (el <= peak - dead) { a += peak - anchor; anchor = peak; dir = -1; peak = el; }
+                    } else {
+                      if (el < peak) { peak = el; }
+                      else if (el >= peak + dead) { r += anchor - peak; anchor = peak; dir = 1; peak = el; }
+                    }
+                  }
+                  if (dir === 1) { a += peak - anchor; }
+                  else if (dir === -1) { r += anchor - peak; }
+                })();
+                c(e, n, o, a, r)
               }
 
               function c(n, r, l, s, c) {
@@ -616,10 +649,37 @@ jQuery(document).ready(function(e) {
                     var G = f + E / C * g;
                     s.fillStyle = "#999", s.textAlign = "center", s.fillText(te(E / C * i), G, d - 5)
                   }
+                  // Decimate for DRAWING ONLY (hover still reads the full `n` below): keep at
+                  // most two points — the min and max elevation — per pixel column. A dense
+                  // track otherwise rasterizes tens of thousands of lineTo into ~1000px, which
+                  // the browser only composites on the next repaint — a one-time stall that
+                  // made the first pan after load janky. Min/max per column keeps the envelope
+                  // faithful, so a sharp spike still reaches full height. Endpoints preserved.
+                  var nDraw = n;
+                  if (n.length > g * 2) {
+                    var _cols = {}, _ord = [];
+                    for (var _d = 0; _d < n.length; _d++) {
+                      var _cx = Math.round(b(n[_d].dist)), _cell = _cols[_cx];
+                      if (!_cell) { _cols[_cx] = { mn: n[_d], mx: n[_d] }; _ord.push(_cx); }
+                      else {
+                        if (n[_d].ele < _cols[_cx].mn.ele) { _cols[_cx].mn = n[_d]; }
+                        if (n[_d].ele > _cols[_cx].mx.ele) { _cols[_cx].mx = n[_d]; }
+                      }
+                    }
+                    _ord.sort(function(x, y) { return x - y; });
+                    nDraw = [];
+                    for (var _o = 0; _o < _ord.length; _o++) {
+                      var _cc = _cols[_ord[_o]];
+                      if (_cc.mn.dist <= _cc.mx.dist) { nDraw.push(_cc.mn); if (_cc.mx !== _cc.mn) nDraw.push(_cc.mx); }
+                      else { nDraw.push(_cc.mx); if (_cc.mx !== _cc.mn) nDraw.push(_cc.mn); }
+                    }
+                    if (nDraw[0] !== n[0]) { nDraw.unshift(n[0]); }
+                    if (nDraw[nDraw.length - 1] !== n[n.length - 1]) { nDraw.push(n[n.length - 1]); }
+                  }
                   var P = s.createLinearGradient(0, h, 0, h + v);
-                  return P.addColorStop(0, ne(o, .5)), P.addColorStop(1, ne(o, .04)), s.beginPath(), s.moveTo(b(n[0].dist), k(n[0].ele)), n.forEach(function(e) {
+                  return P.addColorStop(0, ne(o, .5)), P.addColorStop(1, ne(o, .04)), s.beginPath(), s.moveTo(b(nDraw[0].dist), k(nDraw[0].ele)), nDraw.forEach(function(e) {
                     s.lineTo(b(e.dist), k(e.ele))
-                  }), s.lineTo(b(n[n.length - 1].dist), h + v), s.lineTo(b(n[0].dist), h + v), s.closePath(), s.fillStyle = P, s.fill(), s.beginPath(), s.moveTo(b(n[0].dist), k(n[0].ele)), n.forEach(function(e) {
+                  }), s.lineTo(b(nDraw[nDraw.length - 1].dist), h + v), s.lineTo(b(nDraw[0].dist), h + v), s.closePath(), s.fillStyle = P, s.fill(), s.beginPath(), s.moveTo(b(nDraw[0].dist), k(nDraw[0].ele)), nDraw.forEach(function(e) {
                     s.lineTo(b(e.dist), k(e.ele))
                   }), s.strokeStyle = o, s.lineWidth = 2, s.lineJoin = "round", s.stroke(), u = {
                     xOf: b,

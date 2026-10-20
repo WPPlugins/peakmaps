@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.65
+Stable tag: 2.9.66
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -152,6 +152,10 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.66 =
+* **Fixed: total ascent/descent (↑/↓) was massively overstated on GPS tracks**, the more so the denser the track. The figure was a naive sum of every point-to-point rise, so GPS elevation noise of a metre or two on each of thousands of points piled up into totals several times the real climb (a watch logging every second could read 800%+ too high). Elevation is now smoothed over a window measured in metres — widened automatically on sparse tracks — and integrated with a 2 m dead zone, so noise no longer accumulates while real hills are kept. Validated against profiles with a known climb: a 400 m ascent that previously read 862 m (1000 pts) or 3605 m (5000 pts) now reads 401 m and 399 m; average error dropped from ~200% to under 6%, and small real hills are preserved rather than flattened.
+* **Fixed: a one-time stall on the first pan/zoom after a dense track loaded.** The elevation chart drew one line segment per track point — tens of thousands of them into roughly 1000 pixels — which the browser only rasterized on the next repaint. The chart now draws at most two points (the min and max) per pixel column, so a 20,000-point track behaves like a 1,000-point one. The curve is unchanged to the eye (a sharp spike still reaches full height), and the hover readout still uses the full track data.
+
 = 2.9.65 =
 * Fixed: an empty elevation-profile box could appear under the map when the GPX track had no elevation data (or when there was no track to draw). The graph block now stays hidden until a track with real elevation data is actually drawn, so it no longer sits empty under the map.
 
@@ -169,13 +173,7 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 = 2.9.60 =
 * **Fixed the last "unsafe SQL calls" flagged in review: table names are now bound through `wpdb::prepare()`'s `%i` identifier placeholder** (e.g. `$wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $table, $id )`), instead of being validated and interpolated into the query text ourselves as a bare, backtick-quoted identifier. `%i` requires WordPress 6.2+, so **"Requires at least" is now 6.2** (previously 5.8). Every query that touched the peaks table was rewritten — install/upgrade (`DESCRIBE`, `SHOW INDEX`, `ALTER TABLE`), the peak list/count/filter-option queries, slug uniqueness checks, single-peak lookups, bulk actions, duplication, visibility toggling, the map shortcode's peak lookup, and the GPX proxy's SSRF allow-list check. `PeakMaps_Database::table_sql()` (the old validate-and-quote helper) is removed; `PeakMaps_Database::table()` is now used directly as the `%i` argument everywhere.
 
-= 2.9.59 =
-* **Fixed: waypoints inside a GPX file were drawn in a different colour from the rest of the map.** They were created with a bare `L.marker()`, which gives them Leaflet's own default blue pin, while every other marker went through the plugin's marker function and got the configured style (the standard green pin, or whatever PeakMaps Pro is set to). A map whose GPX track contained waypoints therefore showed a mix of blue and green pins. Waypoints now go through the same marker function as everything else, so the whole map uses one consistent marker style.
-
-= 2.9.58 =
-* Markers created with an add-on's own icon are now flagged as already styled, so the catch-up pass that exists for add-on scripts arriving late no longer re-applies an icon that is already correct. Together with the matching change in PeakMaps Pro 1.8.9 (which now loads its script before the map is drawn rather than lazily afterwards), this removes the brief flash where every marker appeared in the default green pin before switching to its configured colour.
-
-For versions before 2.9.58, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
+For versions before 2.9.60, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
 
 == Upgrade Notice ==
 
