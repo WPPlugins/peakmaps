@@ -4,6 +4,24 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.62 =
+* Updated plugin description on WordPress.org with full feature overview, Pro add-on details, demo links, and map tile provider information.
+
+= 2.9.61 =
+* Cleared the remaining Plugin Check warnings on our own custom-table queries. The `DESCRIBE`/`SHOW INDEX`/`ALTER TABLE` block in the installer is now wrapped in a single scoped `phpcs:disable/enable` for `WordPress.DB.DirectDatabaseQuery`, and the remaining direct reads/writes (slug checks, single-row lookups, visibility toggle, the shortcode peak lookup, and the GPX-proxy allow-list check) carry a one-line justified ignore. Added `PluginCheck.Security.DirectDB.UnescapedDBParameter` to the three genuinely-dynamic query ignores (the variable-length `WHERE` in the list/count queries and the two-value column whitelist in the filter-options query), where every value is already bound through `%s`/`%f`/`%i` placeholders. No behavioural changes — comments only.
+
+= 2.9.60 =
+* **Fixed the last "unsafe SQL calls" flagged in review: table names are now bound through `wpdb::prepare()`'s `%i` identifier placeholder** (e.g. `$wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $table, $id )`), instead of being validated and interpolated into the query text ourselves as a bare, backtick-quoted identifier. `%i` requires WordPress 6.2+, so **"Requires at least" is now 6.2** (previously 5.8). Every query that touched the peaks table was rewritten — install/upgrade (`DESCRIBE`, `SHOW INDEX`, `ALTER TABLE`), the peak list/count/filter-option queries, slug uniqueness checks, single-peak lookups, bulk actions, duplication, visibility toggling, the map shortcode's peak lookup, and the GPX proxy's SSRF allow-list check. `PeakMaps_Database::table_sql()` (the old validate-and-quote helper) is removed; `PeakMaps_Database::table()` is now used directly as the `%i` argument everywhere.
+
+
+== Upgrade Notice ==
+
+= 2.4.61 =
+* Internal: global class, constant, and function names renamed from nu_/NU_ to a PeakMaps prefix (storage, block names, shortcodes, and AJAX unchanged).
+
+= 2.4.60 =
+Preparation for distribution: readme, metadata, licenses, and cleanup on uninstall. Remember to clear the cache after updating.
+
 = 2.9.59 =
 * **Fixed: waypoints inside a GPX file were drawn in a different colour from the rest of the map.** They were created with a bare `L.marker()`, which gives them Leaflet's own default blue pin, while every other marker went through the plugin's marker function and got the configured style (the standard green pin, or whatever PeakMaps Pro is set to). A map whose GPX track contained waypoints therefore showed a mix of blue and green pins. Waypoints now go through the same marker function as everything else, so the whole map uses one consistent marker style.
 

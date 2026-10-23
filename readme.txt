@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.66
+Stable tag: 2.9.67
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -112,7 +112,7 @@ This plugin's own frontend script, `assets/js/nu_script.js`, is shipped as a whi
 
 All other JavaScript and CSS files written for this plugin (everything under `assets/js/` and `assets/css/` not listed below) are already shipped in their normal, unminified, human-readable form — no separate source is needed for those.
 
-Bundled third-party libraries (Leaflet, Leaflet.markercluster, Leaflet.fullscreen, Leaflet.UTM, GPXParser.js) are minified as distributed upstream; each file includes a header comment with its name, license, and source repository URL.
+Bundled third-party libraries (Leaflet, Leaflet.markercluster, Leaflet.fullscreen, Leaflet.UTM) are minified as distributed upstream; each file includes a header comment with its name, license, and source repository URL. GPXParser.js (MIT) is included in readable form with a few PeakMaps fixes, listed in its header comment.
 
 == External services ==
 
@@ -152,6 +152,16 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.67 =
+* Audit of the elevation profile and track drawing, every case verified in a real browser.
+* Fixed: GPX files with several tracks (e.g. one per day) restarted the distance at 0 for each, so the profile drew the days on top of each other and the length/descent were wrong. Distance now runs continuously.
+* Fixed: very large GPX files (~130,000+ points) drew nothing at all (call-stack overflow).
+* Fixed: points at exactly 0 m elevation were dropped; below-sea-level points were drawn outside the chart.
+* Fixed: gaps between track segments are no longer bridged by a straight line on the map or counted as distance.
+* Fixed: a recording that never moves no longer shows an empty chart.
+* New: routes (&lt;rte&gt;) with elevation get a profile when the file has no track elevation.
+* Chart is sharp on high-DPI screens, uses round axis values and the site language's decimal separator, can be scrubbed by touch, and hovering is ~7× cheaper. The hover line no longer lingers after the pointer leaves.
+
 = 2.9.66 =
 * **Fixed: total ascent/descent (↑/↓) was massively overstated on GPS tracks**, the more so the denser the track. The figure was a naive sum of every point-to-point rise, so GPS elevation noise of a metre or two on each of thousands of points piled up into totals several times the real climb (a watch logging every second could read 800%+ too high). Elevation is now smoothed over a window measured in metres — widened automatically on sparse tracks — and integrated with a 2 m dead zone, so noise no longer accumulates while real hills are kept. Validated against profiles with a known climb: a 400 m ascent that previously read 862 m (1000 pts) or 3605 m (5000 pts) now reads 401 m and 399 m; average error dropped from ~200% to under 6%, and small real hills are preserved rather than flattened.
 * **Fixed: a one-time stall on the first pan/zoom after a dense track loaded.** The elevation chart drew one line segment per track point — tens of thousands of them into roughly 1000 pixels — which the browser only rasterized on the next repaint. The chart now draws at most two points (the min and max) per pixel column, so a 20,000-point track behaves like a 1,000-point one. The curve is unchanged to the eye (a sharp spike still reaches full height), and the hover readout still uses the full track data.
@@ -164,21 +174,4 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 * New <code>markers</code> parameter for the <code>[peakmaps_map]</code> shortcode. Set <code>markers="no"</code> to draw the GPX track(s) on the map without any peak markers; <code>markers="yes"</code> forces markers on even if they're hidden globally. (This is the per-map switch; the per-peak setting above is the per-track one.)
 * Fixed: the elevation profile chart could render at a fixed narrow width (~100px) and never correct itself, mainly in Chrome/macOS, when it was first drawn before its container had a laid-out width. A ResizeObserver now redraws it the moment the container gets a real width.
 
-= 2.9.62 =
-* Updated plugin description on WordPress.org with full feature overview, Pro add-on details, demo links, and map tile provider information.
-
-= 2.9.61 =
-* Cleared the remaining Plugin Check warnings on our own custom-table queries. The `DESCRIBE`/`SHOW INDEX`/`ALTER TABLE` block in the installer is now wrapped in a single scoped `phpcs:disable/enable` for `WordPress.DB.DirectDatabaseQuery`, and the remaining direct reads/writes (slug checks, single-row lookups, visibility toggle, the shortcode peak lookup, and the GPX-proxy allow-list check) carry a one-line justified ignore. Added `PluginCheck.Security.DirectDB.UnescapedDBParameter` to the three genuinely-dynamic query ignores (the variable-length `WHERE` in the list/count queries and the two-value column whitelist in the filter-options query), where every value is already bound through `%s`/`%f`/`%i` placeholders. No behavioural changes — comments only.
-
-= 2.9.60 =
-* **Fixed the last "unsafe SQL calls" flagged in review: table names are now bound through `wpdb::prepare()`'s `%i` identifier placeholder** (e.g. `$wpdb->prepare( "SELECT * FROM %i WHERE id = %d", $table, $id )`), instead of being validated and interpolated into the query text ourselves as a bare, backtick-quoted identifier. `%i` requires WordPress 6.2+, so **"Requires at least" is now 6.2** (previously 5.8). Every query that touched the peaks table was rewritten — install/upgrade (`DESCRIBE`, `SHOW INDEX`, `ALTER TABLE`), the peak list/count/filter-option queries, slug uniqueness checks, single-peak lookups, bulk actions, duplication, visibility toggling, the map shortcode's peak lookup, and the GPX proxy's SSRF allow-list check. `PeakMaps_Database::table_sql()` (the old validate-and-quote helper) is removed; `PeakMaps_Database::table()` is now used directly as the `%i` argument everywhere.
-
-For versions before 2.9.60, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
-
-== Upgrade Notice ==
-
-= 2.4.61 =
-* Internal: global class, constant, and function names renamed from nu_/NU_ to a PeakMaps prefix (storage, block names, shortcodes, and AJAX unchanged).
-
-= 2.4.60 =
-Preparation for distribution: readme, metadata, licenses, and cleanup on uninstall. Remember to clear the cache after updating.
+For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).

@@ -460,7 +460,10 @@ jQuery(document).ready(function(e) {
                   i && (r = i + (i.indexOf("?") > -1 ? "&" : "?") + "url=" + encodeURIComponent(n))
                 }
               } catch (e) {}
-              e.get(r).done(o).fail(a)
+              // Fetched as plain text: the GPX parser does its own DOMParser pass, so letting
+              // jQuery parse the XML first (and then serializing it back to a string) only
+              // doubled the work on large files.
+              e.ajax({ url: r, dataType: "text" }).done(o).fail(a)
             }
 
             function J(n, o) {
@@ -490,14 +493,14 @@ jQuery(document).ready(function(e) {
                       });
                       var p = [];
                       c.tracks.forEach(function(e) {
-                        $(e.points, i), e.points.forEach(function(e) {
+                        $(e, i), e.points.forEach(function(e) {
                           p.push([e.lat, e.lon])
                         })
                       }), c.routes.forEach(function(e) {
-                        $(e.points, i), e.points.forEach(function(e) {
+                        $(e, i), e.points.forEach(function(e) {
                           p.push([e.lat, e.lon])
                         })
-                      }), p.length && (v[t] = L.latLngBounds(p)), n && c.tracks.length && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r), J(l, t)
+                      }), p.length && (v[t] = L.latLngBounds(p)), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
                     }
                   }
                   g[t] = i, q(a, function(e) {
@@ -513,65 +516,87 @@ jQuery(document).ready(function(e) {
               }
             }
 
+            // Draws one track or route. `e` is the parsed track/route object: each <trkseg>
+            // becomes its own part of a single multi-polyline, so a gap in the recording
+            // (GPS lost in a tunnel, a paused watch) is not bridged by a straight line.
             function $(e, t) {
-              L.polyline(e.map(function(e) {
-                return [e.lat, e.lon]
+              var segs = e.segments && e.segments.length ? e.segments : [e.points];
+              L.polyline(segs.map(function(sg) {
+                return sg.map(function(p) {
+                  return [p.lat, p.lon]
+                })
               }), {
                 color: r.line_color || "#d93025",
                 weight: parseInt(r.line_width, 10) || 3
               }).addTo(t || f)
             }
 
-            function Y(t, n, o, mapSettings) {
+            // Builds and draws the elevation profile under the map. `t` is the .nu-graph
+            // element, `n` the parsed tracks, `routes` the parsed routes (used only when no
+            // track carries elevation — route planners often export <rte> with heights).
+            function Y(t, n, o, mapSettings, routes) {
               var a = t.find(".nu-elev-canvas");
-              if (a.length) {
-                var r = [];
-                if (n.forEach(function(e) {
-                    if (e.points) {
-                      var t = 0;
-                      e.points.forEach(function(n, o) {
-                        if (o > 0) {
-                          var a = e.points[o - 1];
-                          t += ee(a.lat, a.lon, n.lat, n.lon)
-                        }
-                        "number" != typeof n.ele || isNaN(n.ele) || r.push({
-                          lat: n.lat,
-                          lon: n.lon,
-                          ele: n.ele,
-                          dist: t
-                        })
-                      })
-                    }
-                  }), !(r.length < 2)) {
-                  // The track has usable elevation data — make sure the graph block is shown
-                  // (t is the .nu-graph element itself; it may have been hidden by a previous
-                  // track that had none) and draw it.
-                  t.show();
-                  var i = r[r.length - 1].dist,
-                    l = r[0];
-                  r.forEach(function(e) {
-                    e.ele > l.ele && (l = e)
-                  }), s(r), nuLoadProScript(function() {
-                    "function" == typeof window.peakmapsProCalibrateElevation && window.peakmapsProCalibrateElevation(r, mapSettings, function(calibrated) {
-                      calibrated && calibrated.length && (r = calibrated, s(r));
-                    });
-                  });
-                } else {
-                  // No elevation data in this track (fewer than two points carry an ele value).
-                  // Hide the whole graph block (t === .nu-graph) so it doesn't sit empty under
-                  // the map.
-                  t.hide();
+              if (!a.length) return;
+
+              // One continuous distance axis across ALL tracks and segments of the file. It
+              // used to restart at 0 for every <trk>, so a two-day file (one <trk> per day)
+              // showed only the last day's length, drew day 2 on top of day 1, and broke the
+              // ascent smoothing (which assumes distance only grows). Distance is accumulated
+              // over every point, with or without elevation, so the axis stays true to the
+              // ground covered even where a recording has no height for a stretch. A gap
+              // between two segments or tracks (recording paused, GPS lost) is not counted:
+              // it isn't drawn on the map either, and its straight line is not where anyone
+              // walked — it used to appear as a long flat stretch in the profile.
+              function collect(list) {
+                var out = [], dist = 0, prev = null;
+                (list || []).forEach(function(trk) {
+                  (trk.segments && trk.segments.length ? trk.segments : [trk.points || []]).forEach(function(sg) {
+                   prev = null;
+                   sg.forEach(function(p) {
+                    if (prev) dist += ee(prev.lat, prev.lon, p.lat, p.lon);
+                    prev = p;
+                    "number" == typeof p.ele && isFinite(p.ele) && out.push({
+                      lat: p.lat,
+                      lon: p.lon,
+                      ele: p.ele,
+                      dist: dist
+                    })
+                   })
+                  })
+                });
+                if (out.length) {
+                  var d0 = out[0].dist;
+                  out.forEach(function(p) { p.dist -= d0 });
                 }
+                return out;
               }
+              var r = collect(n);
+              r.length < 2 && (r = collect(routes));
+              var i = r.length ? r[r.length - 1].dist : 0;
+
+              // Fewer than two points with elevation, or a recording that never moved (all
+              // points at one spot — the x axis would divide by zero): no profile to show.
+              // Hide the whole block (t === .nu-graph) so it doesn't sit empty under the map.
+              if (r.length < 2 || !(i > 0)) {
+                t.hide();
+                return;
+              }
+              t.show(), s(r), nuLoadProScript(function() {
+                "function" == typeof window.peakmapsProCalibrateElevation && window.peakmapsProCalibrateElevation(r, mapSettings, function(calibrated) {
+                  calibrated && calibrated.length && (r = calibrated, s(r));
+                });
+              });
 
               function s(e) {
-                var t = e.map(function(e) {
-                    return e.ele
-                  }),
-                  n = Math.min.apply(null, t),
-                  o = Math.max.apply(null, t),
+                // Plain loop: Math.min.apply()/Math.max.apply() with one argument per point
+                // throws "Maximum call stack size exceeded" from roughly 130 000 points.
+                var n = 1 / 0,
+                  o = -1 / 0,
                   a = 0,
                   r = 0;
+                for (var _m = 0; _m < e.length; _m++) {
+                  e[_m].ele < n && (n = e[_m].ele), e[_m].ele > o && (o = e[_m].ele)
+                }
                 // Cumulative ascent/descent. The naive sum of every point-to-point rise
                 // massively overcounts on noisy GPS elevation, and the denser the track the
                 // worse it gets (a watch logging every second can read several times the real
@@ -613,148 +638,194 @@ jQuery(document).ready(function(e) {
                 c(e, n, o, a, r)
               }
 
+              // Draws (or redraws) the chart. The canvas handlers, the resize hooks and the
+              // hover marker are set up ONCE per graph and kept in `st`; a later call — the
+              // Pro calibration delivering refined heights — only swaps the data and redraws.
+              // (Each call used to add another ResizeObserver and another window-resize
+              // handler, all still holding the previous data.)
               function c(n, r, l, s, c) {
-                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span>▲ <b>" + l.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>-" + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(i) + "</b></span>");
-                var p = null,
-                  u = null;
+                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span>▲ <b>" + l.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(i) + "</b></span>");
+                var st = t.data("pmElev");
+                st || (st = {}, t.data("pmElev", st), pmElevSetup(st));
+                st.n = n, st.min = r, st.max = l, st.span = i, st.draw();
+              }
 
-                function d() {
-                  var e = a[0],
-                    s = e.getContext("2d"),
-                    c = (t.find(".nu-elev-header")[0] || {}).offsetHeight || 34;
-                  e.width = Math.max(100, t[0].offsetWidth), e.height = Math.max(50, t[0].offsetHeight - c);
-                  var p = e.width,
-                    d = e.height,
-                    f = 48,
-                    m = 12,
-                    h = 10,
-                    g = p - f - m,
-                    v = d - h - 22,
-                    y = Math.max(.12 * (l - r), 15),
-                    x = Math.max(0, r - y),
-                    _ = l + y,
-                    b = function(e) {
-                      return f + e / i * g
+              function pmElevSetup(st) {
+                var cv = a[0],
+                  base = document.createElement("canvas"),
+                  raf = 0,
+                  lastEv = null;
+
+                // "Nice" tick step (1, 2, 2.5 or 5 × 10^n) so axis labels land on round
+                // numbers (100, 200, 300 m; 2, 4, 6 km) instead of arbitrary fifths.
+                function nice(x) {
+                  if (!(x > 0)) return 1;
+                  var m = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)),
+                    q = x / m;
+                  return (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10) * m;
+                }
+
+                st.draw = function() {
+                  var n = st.n, span = st.span;
+                  if (!n || !n.length || !(span > 0)) return;
+                  var ctx = cv.getContext("2d"),
+                    dpr = window.devicePixelRatio || 1,
+                    hdr = (t.find(".nu-elev-header")[0] || {}).offsetHeight || 34,
+                    // Measure the canvas's own CSS box (flex:1 inside .nu-graph). The backing
+                    // store is sized × devicePixelRatio and everything is drawn in CSS pixels
+                    // through the transform, so the chart is sharp on retina screens instead
+                    // of being stretched 2× and blurry. The CSS box doesn't follow the
+                    // attribute size (flex:1; width:100%), so this can't feed back into layout.
+                    W = Math.max(100, cv.clientWidth || t[0].offsetWidth),
+                    H = Math.max(50, cv.clientHeight || t[0].offsetHeight - hdr);
+                  cv.width = Math.round(W * dpr), cv.height = Math.round(H * dpr), ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                  var PL = 48,
+                    PR = 12,
+                    PT = 10,
+                    plotW = W - PL - PR,
+                    plotH = H - PT - 22,
+                    pad = Math.max(.12 * (st.max - st.min), 15),
+                    // Axis floor: never below 0 for a track that stays above sea level, but
+                    // follow the data down when it really goes below 0 (fjord shore, Dutch
+                    // polder, GPS noise at sea level) — it used to be clamped to 0, so those
+                    // points were drawn underneath the plot area, over the distance labels.
+                    lo = st.min >= 0 ? Math.max(0, st.min - pad) : st.min - pad,
+                    hi = st.max + pad,
+                    yStep = nice((hi - lo) / 4),
+                    xOf = function(d) {
+                      return PL + d / span * plotW
                     },
-                    k = function(e) {
-                      return h + (1 - (e - x) / (_ - x)) * v
+                    yOf = function(e) {
+                      return PT + (1 - (e - lo) / (hi - lo)) * plotH
                     };
-                  s.clearRect(0, 0, p, d), s.fillStyle = "#fff", s.fillRect(0, 0, p, d), s.strokeStyle = "#ececec", s.lineWidth = 1;
-                  for (var w = 4, L = 0; L <= w; L++) {
-                    var T = h + L / w * v,
-                      M = _ - L * (_ - x) / w;
-                    s.beginPath(), s.moveTo(f, T), s.lineTo(p - m, T), s.stroke(), s.fillStyle = "#999", s.font = "10px system-ui,sans-serif", s.textAlign = "right", s.fillText(M.toFixed(0), f - 4, T + 4)
+                  ctx.clearRect(0, 0, W, H), ctx.fillStyle = "#fff", ctx.fillRect(0, 0, W, H), ctx.lineWidth = 1, ctx.font = "10px system-ui,sans-serif";
+                  // Grid lines on round heights inside the (tight) axis range.
+                  for (var yv = Math.ceil(lo / yStep - 1e-9) * yStep; yv <= hi + 1e-9; yv += yStep) {
+                    var yy = Math.round(yOf(yv)) + .5;
+                    ctx.strokeStyle = "#ececec", ctx.beginPath(), ctx.moveTo(PL, yy), ctx.lineTo(W - PR, yy), ctx.stroke(), ctx.fillStyle = "#999", ctx.textAlign = "right", ctx.fillText(nuNum(yv, 0), PL - 4, yy + 3.5)
                   }
-                  for (var C = Math.min(6, Math.floor(g / 70)), E = 0; E <= C; E++) {
-                    var G = f + E / C * g;
-                    s.fillStyle = "#999", s.textAlign = "center", s.fillText(te(E / C * i), G, d - 5)
+                  // At least one interval even on a very narrow canvas (0 used to give NaN).
+                  var maxTicks = Math.max(1, Math.min(6, Math.floor(plotW / 70))),
+                    xStep = nice(span / maxTicks);
+                  ctx.fillStyle = "#999", ctx.textAlign = "center";
+                  for (var xv = 0; xv <= span + 1e-6; xv += xStep) {
+                    ctx.fillText(te(xv), xOf(xv), H - 5)
                   }
-                  // Decimate for DRAWING ONLY (hover still reads the full `n` below): keep at
-                  // most two points — the min and max elevation — per pixel column. A dense
-                  // track otherwise rasterizes tens of thousands of lineTo into ~1000px, which
-                  // the browser only composites on the next repaint — a one-time stall that
-                  // made the first pan after load janky. Min/max per column keeps the envelope
-                  // faithful, so a sharp spike still reaches full height. Endpoints preserved.
+                  // Decimate for DRAWING ONLY (hover still reads the full `n`): keep at most
+                  // two points — the min and max elevation — per pixel column, so a dense
+                  // track doesn't rasterize tens of thousands of lineTo into ~1000px, while a
+                  // sharp spike still reaches full height. Distance only grows along `n`, so
+                  // columns arrive in order. Endpoints preserved.
                   var nDraw = n;
-                  if (n.length > g * 2) {
-                    var _cols = {}, _ord = [];
-                    for (var _d = 0; _d < n.length; _d++) {
-                      var _cx = Math.round(b(n[_d].dist)), _cell = _cols[_cx];
-                      if (!_cell) { _cols[_cx] = { mn: n[_d], mx: n[_d] }; _ord.push(_cx); }
-                      else {
-                        if (n[_d].ele < _cols[_cx].mn.ele) { _cols[_cx].mn = n[_d]; }
-                        if (n[_d].ele > _cols[_cx].mx.ele) { _cols[_cx].mx = n[_d]; }
-                      }
-                    }
-                    _ord.sort(function(x, y) { return x - y; });
+                  if (n.length > plotW * 2) {
                     nDraw = [];
-                    for (var _o = 0; _o < _ord.length; _o++) {
-                      var _cc = _cols[_ord[_o]];
-                      if (_cc.mn.dist <= _cc.mx.dist) { nDraw.push(_cc.mn); if (_cc.mx !== _cc.mn) nDraw.push(_cc.mx); }
-                      else { nDraw.push(_cc.mx); if (_cc.mx !== _cc.mn) nDraw.push(_cc.mn); }
+                    var cx = null, mn = null, mx = null;
+                    var flush = function() {
+                      if (mn) mn.dist <= mx.dist ? (nDraw.push(mn), mx !== mn && nDraw.push(mx)) : (nDraw.push(mx), nDraw.push(mn))
+                    };
+                    for (var _d = 0; _d < n.length; _d++) {
+                      var px = Math.round(xOf(n[_d].dist));
+                      px !== cx ? (flush(), cx = px, mn = mx = n[_d]) : (n[_d].ele < mn.ele && (mn = n[_d]), n[_d].ele > mx.ele && (mx = n[_d]))
                     }
-                    if (nDraw[0] !== n[0]) { nDraw.unshift(n[0]); }
-                    if (nDraw[nDraw.length - 1] !== n[n.length - 1]) { nDraw.push(n[n.length - 1]); }
+                    flush(), nDraw[0] !== n[0] && nDraw.unshift(n[0]), nDraw[nDraw.length - 1] !== n[n.length - 1] && nDraw.push(n[n.length - 1])
                   }
-                  var P = s.createLinearGradient(0, h, 0, h + v);
-                  return P.addColorStop(0, ne(o, .5)), P.addColorStop(1, ne(o, .04)), s.beginPath(), s.moveTo(b(nDraw[0].dist), k(nDraw[0].ele)), nDraw.forEach(function(e) {
-                    s.lineTo(b(e.dist), k(e.ele))
-                  }), s.lineTo(b(nDraw[nDraw.length - 1].dist), h + v), s.lineTo(b(nDraw[0].dist), h + v), s.closePath(), s.fillStyle = P, s.fill(), s.beginPath(), s.moveTo(b(nDraw[0].dist), k(nDraw[0].ele)), nDraw.forEach(function(e) {
-                    s.lineTo(b(e.dist), k(e.ele))
-                  }), s.strokeStyle = o, s.lineWidth = 2, s.lineJoin = "round", s.stroke(), u = {
-                    xOf: b,
-                    yOf: k,
-                    W: p,
-                    H: d,
-                    PL: f,
-                    PR: m,
-                    PT: h,
-                    plotW: g,
-                    plotH: v
-                  }
+                  var path = function() {
+                    ctx.beginPath(), ctx.moveTo(xOf(nDraw[0].dist), yOf(nDraw[0].ele));
+                    for (var _p = 1; _p < nDraw.length; _p++) ctx.lineTo(xOf(nDraw[_p].dist), yOf(nDraw[_p].ele))
+                  };
+                  var grad = ctx.createLinearGradient(0, PT, 0, PT + plotH);
+                  grad.addColorStop(0, ne(o, .5)), grad.addColorStop(1, ne(o, .04)), path(), ctx.lineTo(xOf(nDraw[nDraw.length - 1].dist), PT + plotH), ctx.lineTo(xOf(nDraw[0].dist), PT + plotH), ctx.closePath(), ctx.fillStyle = grad, ctx.fill(), path(), ctx.strokeStyle = o, ctx.lineWidth = 2, ctx.lineJoin = "round", ctx.stroke();
+                  // Keep a copy of the finished chart: hover only paints this back and adds
+                  // the crosshair, instead of re-running the whole draw on every mouse move.
+                  base.width = cv.width, base.height = cv.height, base.getContext("2d").drawImage(cv, 0, 0);
+                  st.geo = {
+                    xOf: xOf,
+                    yOf: yOf,
+                    W: W,
+                    PL: PL,
+                    PR: PR,
+                    PT: PT,
+                    plotW: plotW,
+                    plotH: plotH,
+                    dpr: dpr
+                  };
+                };
+
+                function restore() {
+                  if (!st.geo || !base.width) return null;
+                  var ctx = cv.getContext("2d");
+                  return ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.drawImage(base, 0, 0), ctx.setTransform(st.geo.dpr, 0, 0, st.geo.dpr, 0, 0), ctx
                 }
 
-                function f() {
-                  p && (C.removeLayer(p), p = null)
+                function clear() {
+                  raf && (cancelAnimationFrame(raf), raf = 0), st.marker && C.hasLayer(st.marker) && C.removeLayer(st.marker), restore()
                 }
-                d(), a[0].onmousemove = function(e) {
-                  if (u) {
-                    var t = u,
-                      r = a[0].getBoundingClientRect(),
-                      l = (e.clientX - r.left) * (t.W / r.width);
-                    if (l < t.PL || l > t.W - t.PR) f();
-                    else {
-                      var s = (l - t.PL) / t.plotW * i,
-                        c = null,
-                        m = 1 / 0;
-                      if (n.forEach(function(e) {
-                          var t = Math.abs(e.dist - s);
-                          t < m && (m = t, c = e)
-                        }), c) {
-                        d();
-                        var h = a[0].getContext("2d"),
-                          g = t.xOf(c.dist),
-                          v = t.yOf(c.ele);
-                        h.save(), h.strokeStyle = "rgba(0,0,0,.15)", h.lineWidth = 1, h.setLineDash([4, 4]), h.beginPath(), h.moveTo(g, t.PT), h.lineTo(g, t.PT + t.plotH), h.stroke(), h.restore(), h.beginPath(), h.arc(g, v, 5, 0, 2 * Math.PI), h.fillStyle = o, h.fill(), h.strokeStyle = "#fff", h.lineWidth = 2, h.stroke();
-                        var y = 130,
-                          x = 44,
-                          _ = g + 10,
-                          b = v - x / 2;
-                        _ + y > t.W - t.PR && (_ = g - y - 10), b < t.PT && (b = t.PT), h.save(), h.fillStyle = "rgba(255,255,255,.96)", oe(h, _, b, y, x, 5), h.fill(), h.strokeStyle = "#ddd", h.lineWidth = 1, h.stroke(), h.fillStyle = "#222", h.font = "11px system-ui,sans-serif", h.textAlign = "left", h.fillText(c.ele.toFixed(0) + __(" m a.s.l.", "peakmaps"), _ + 8, b + 16), h.fillStyle = "#888", h.font = "10px system-ui,sans-serif", h.fillText(te(c.dist), _ + 8, b + 32), h.restore(), p && C.removeLayer(p), p = L.marker([c.lat, c.lon], {
-                          icon: L.divIcon({
-                            html: '<div style="width:12px;height:12px;border-radius:50%;background:' + o + ';border:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.8);margin:-6px 0 0 -6px"></div>',
-                            iconSize: [0, 0],
-                            iconAnchor: [0, 0],
-                            className: ""
-                          }),
-                          interactive: !1
-                        }).addTo(C)
-                      } else f()
-                    }
+
+                function hover() {
+                  raf = 0;
+                  var ev = lastEv,
+                    g = st.geo,
+                    n = st.n;
+                  if (!ev || !g || !n || !n.length) return;
+                  var rect = cv.getBoundingClientRect(),
+                    x = (ev.clientX - rect.left) * (g.W / rect.width);
+                  if (x < g.PL || x > g.W - g.PR) return void clear();
+                  // Nearest point by distance — binary search, `n` is sorted by distance.
+                  var want = (x - g.PL) / g.plotW * st.span,
+                    l0 = 0,
+                    h0 = n.length - 1;
+                  while (h0 - l0 > 1) {
+                    var mid = l0 + h0 >> 1;
+                    n[mid].dist < want ? l0 = mid : h0 = mid
                   }
-                }, a[0].onmouseleave = function() {
-                  f()
-                }, e(window).on("resize.elevChart", function() {
-                  d()
-                });
-                // The canvas width is taken from the container's offsetWidth at draw time. If
-                // the graph is first drawn while its container has no laid-out width yet (a
-                // hidden tab, a not-yet-measured column, or Chrome/macOS drawing before layout
-                // settles), offsetWidth is 0, Math.max(100, 0) locks the graph to a fixed 100px,
-                // and it never corrects itself — the "window resize" binding above doesn't fire
-                // because the window never resizes. A ResizeObserver on the container catches
-                // exactly that: the moment its width goes from 0 to a real value, redraw once.
-                if ("function" == typeof window.ResizeObserver) {
-                  var _lastW = t[0].offsetWidth,
-                    _ro = new ResizeObserver(function() {
-                      var w = t[0].offsetWidth;
-                      if (w > 0 && w !== _lastW) {
-                        _lastW = w;
-                        d()
-                      }
-                    });
-                  _ro.observe(t[0])
+                  var c = Math.abs(n[l0].dist - want) <= Math.abs(n[h0].dist - want) ? n[l0] : n[h0],
+                    h = restore();
+                  if (!h) return;
+                  var gx = g.xOf(c.dist),
+                    gy = g.yOf(c.ele);
+                  h.save(), h.strokeStyle = "rgba(0,0,0,.15)", h.lineWidth = 1, h.setLineDash([4, 4]), h.beginPath(), h.moveTo(gx, g.PT), h.lineTo(gx, g.PT + g.plotH), h.stroke(), h.restore(), h.beginPath(), h.arc(gx, gy, 5, 0, 2 * Math.PI), h.fillStyle = o, h.fill(), h.strokeStyle = "#fff", h.lineWidth = 2, h.stroke();
+                  var bw = 130,
+                    bh = 44,
+                    bx = gx + 10,
+                    by = gy - bh / 2;
+                  bx + bw > g.W - g.PR && (bx = gx - bw - 10), by < g.PT && (by = g.PT), by + bh > g.PT + g.plotH && (by = g.PT + g.plotH - bh), h.save(), h.fillStyle = "rgba(255,255,255,.96)", oe(h, bx, by, bw, bh, 5), h.fill(), h.strokeStyle = "#ddd", h.lineWidth = 1, h.stroke(), h.fillStyle = "#222", h.font = "11px system-ui,sans-serif", h.textAlign = "left", h.fillText(c.ele.toFixed(0) + __(" m a.s.l.", "peakmaps"), bx + 8, by + 16), h.fillStyle = "#888", h.font = "10px system-ui,sans-serif", h.fillText(te(c.dist), bx + 8, by + 32), h.restore();
+                  // One marker, moved — not a new Leaflet marker created per mouse move.
+                  st.marker || (st.marker = L.marker([c.lat, c.lon], {
+                    icon: L.divIcon({
+                      html: '<div style="width:12px;height:12px;border-radius:50%;background:' + o + ';border:2px solid #fff;box-shadow:0 0 6px rgba(0,0,0,.8);margin:-6px 0 0 -6px"></div>',
+                      iconSize: [0, 0],
+                      iconAnchor: [0, 0],
+                      className: ""
+                    }),
+                    interactive: !1
+                  })), st.marker.setLatLng([c.lat, c.lon]), C.hasLayer(st.marker) || st.marker.addTo(C)
                 }
+
+                // Pointer events cover mouse, pen and touch: on a phone, dragging a finger
+                // sideways along the profile now scrubs it (vertical swipes still scroll the
+                // page). At most one redraw per animation frame.
+                function move(ev) {
+                  lastEv = ev, raf || (raf = requestAnimationFrame(hover))
+                }
+                cv.style.touchAction = "pan-y";
+                var usePointer = "PointerEvent" in window;
+                cv.addEventListener(usePointer ? "pointermove" : "mousemove", move), usePointer && cv.addEventListener("pointerdown", move), cv.addEventListener(usePointer ? "pointerleave" : "mouseleave", clear), usePointer && cv.addEventListener("pointercancel", clear);
+
+                // Redraw when the canvas's box changes size — including the moment a graph
+                // first drawn while hidden or not yet laid out (0 px wide) gets real
+                // dimensions, which a window resize alone never reports. The window resize
+                // hook (unique per graph) also catches a devicePixelRatio change, e.g. the
+                // window moving to a screen with different scaling.
+                var lastW = cv.clientWidth,
+                  lastH = cv.clientHeight;
+                "function" == typeof window.ResizeObserver && new ResizeObserver(function() {
+                  var w = cv.clientWidth,
+                    hh = cv.clientHeight;
+                  w > 0 && hh > 0 && (w !== lastW || hh !== lastH) && (lastW = w, lastH = hh, st.draw())
+                }).observe(cv);
+                e(window).on("resize.pmElev-" + (t.attr("id") || ""), function() {
+                  st.draw()
+                })
               }
             }
 
@@ -766,17 +837,44 @@ jQuery(document).ready(function(e) {
               return 2 * a * Math.atan2(Math.sqrt(l), Math.sqrt(1 - l))
             }
 
+            // Number with the site language's decimal separator (nb/nn: comma, en: point).
+            // The total length in the header already used a comma while the axis and the
+            // hover box used a point — on an English site the header now uses a point too.
+            function nuNum(e, d) {
+              var s = e.toFixed(d);
+              return d > 0 && (s = s.replace(/\.?0+$/, "")), "," === nuDecSep() ? s.replace(".", ",") : s
+            }
+
+            function nuDecSep() {
+              if (void 0 === nuDecSep.v) {
+                nuDecSep.v = ".";
+                try {
+                  var l = window.wp && wp.i18n && wp.i18n.getLocaleData && (wp.i18n.getLocaleData("peakmaps") || {})[""],
+                    lang = (l && l.lang || document.documentElement.lang || "").replace("_", "-");
+                  lang && (nuDecSep.v = (1.5).toLocaleString(lang).indexOf(",") > -1 ? "," : ".")
+                } catch (x) {}
+              }
+              return nuDecSep.v
+            }
+
+            // Distance on the axis and in the hover box: metres below 1 km, else km with up
+            // to two decimals (trailing zeros dropped, so ticks read "2 km", not "2.00 km").
             function te(e) {
-              return e >= 1e3 ? (e / 1e3).toFixed(2) + " km" : Math.round(e) + " m"
+              return e >= 1e3 ? nuNum(e / 1e3, 2) + " km" : Math.round(e) + " m"
             }
 
+            // Total length in the header, rounded to the nearest half kilometre (metres for
+            // tracks under 1 km — those used to show "0 km" or "0,5 km").
             function tk(e) {
-              var k = Math.round(e / 500) / 2;
-              return (k % 1 == 0 ? String(k) : String(k).replace(".", ",")) + " km"
+              return e < 1e3 ? Math.round(e) + " m" : nuNum(Math.round(e / 500) / 2, 1) + " km"
             }
 
+            // Colour + alpha for the fill gradient. Accepts #rgb / #rrggbb; anything else
+            // (a named colour, rgb()) used to give "rgba(NaN,…)", which the canvas ignores,
+            // leaving the area under the curve unfilled.
             function ne(e, t) {
-              return 3 === (e = e.replace("#", "")).length && (e = e[0] + e[0] + e[1] + e[1] + e[2] + e[2]), "rgba(" + parseInt(e.slice(0, 2), 16) + "," + parseInt(e.slice(2, 4), 16) + "," + parseInt(e.slice(4, 6), 16) + "," + t + ")"
+              var h = String(e || "").replace("#", "");
+              return 3 === h.length && (h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]), /^[0-9a-f]{6}$/i.test(h) || (h = "d93025"), "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + t + ")"
             }
 
             function oe(e, t, n, o, a, r) {
