@@ -404,6 +404,12 @@ jQuery(document).ready(function(e) {
               }
             }
 
+            // The peak whose track gets the elevation profile (the map's data-loc peak), with
+            // its registered height and position, so an add-on can relate the profile to it.
+            // Declared without an initializer on purpose: this line runs AFTER Q() has
+            // already been called during map setup, and "= null" here would wipe the value.
+            var pmLoc;
+
             function Q(e, t) {
               var n = null;
               if (i)
@@ -411,7 +417,11 @@ jQuery(document).ready(function(e) {
                   if (e[o].slug && e[o].slug === i || e[o].name && e[o].name.toLowerCase() === i.toLowerCase()) {
                     n = e[o];
                     break
-                  } if (n && n.position) {
+                  } if (n && (pmLoc = {
+                  name: n.name || "",
+                  hoyde_m: null == n.hoyde_m || "" === n.hoyde_m ? null : parseFloat(n.hoyde_m),
+                  latlng: n.position ? H(n.position) : null
+                }), n && n.position) {
                 var c = H(n.position);
                 if (c) {
                   C.setView(c, nz)
@@ -644,7 +654,17 @@ jQuery(document).ready(function(e) {
               // (Each call used to add another ResizeObserver and another window-resize
               // handler, all still holding the previous data.)
               function c(n, r, l, s, c) {
-                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span>▲ <b>" + l.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(i) + "</b></span>");
+                // An add-on may supply the value shown as ▲ (PeakMaps Pro: the summit's
+                // registered height when the track passes close to the summit). The chart
+                // itself always draws the track's own heights.
+                var topShown = l, topTitle = "";
+                if ("function" == typeof window.peakmapsProElevSummit) {
+                  try {
+                    var _sm = window.peakmapsProElevSummit(n, pmLoc, mapSettings, l);
+                    _sm && "number" == typeof _sm.ele && isFinite(_sm.ele) && (topShown = _sm.ele, topTitle = _sm.title || "")
+                  } catch (x) {}
+                }
+                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(i) + "</b></span>");
                 var st = t.data("pmElev");
                 st || (st = {}, t.data("pmElev", st), pmElevSetup(st));
                 st.n = n, st.min = r, st.max = l, st.span = i, st.draw();

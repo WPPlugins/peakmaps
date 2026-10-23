@@ -30,7 +30,7 @@ class PeakMaps_Item_Shortcode {
      * fylke, besokt, synlig, ex1–ex5, import_hash, opprettet (og downloads).
      */
     public static function slim_peaks( $peaks ) {
-        $keep = array( 'name', 'position', 'gpx_url', 'link_url', 'hoyde_tekst', 'slug', 'vis_markor' );
+        $keep = array( 'name', 'position', 'gpx_url', 'link_url', 'hoyde_tekst', 'hoyde_m', 'slug', 'vis_markor' );
         return array_values( array_map( function( $p ) use ( $keep ) {
             if ( ! is_array( $p ) ) { return $p; }
             $out = array();
