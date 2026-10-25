@@ -392,6 +392,12 @@
         });
     };
 
+    /* ── Klikk på toppnavnet åpner redigering ────────────────────────────── */
+    $(document).on('click', '.nu-edit-peak', function(e){
+        e.preventDefault();
+        nuOpenPeakForm(parseInt($(this).data('id'), 10) || 0);
+    });
+
     /* ── Toggle synlig ───────────────────────────────────────────────────── */
     $(document).on('click', '.nu-toggle-synlig', function(){
         var btn = $(this);

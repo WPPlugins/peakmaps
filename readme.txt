@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.68
+Stable tag: 2.9.69
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -151,6 +151,9 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 3. Admin: map settings.
 
 == Changelog ==
+
+= 2.9.69 =
+* Peaks list in the admin: clicking a peak's name now opens it for editing, like other WordPress admin lists. The peak's own post, when it has one, opens in a new tab from a small icon after the name. The separate edit button at the end of each row is gone.
 
 = 2.9.68 =
 * The map now passes the peak's registered height (`hoyde_m`) to the browser, and the elevation profile offers add-ons a hook for the value shown as ▲. PeakMaps Pro uses it for an optional "Summit height" setting. No visible change without an add-on.

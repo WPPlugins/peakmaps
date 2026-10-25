@@ -131,6 +131,11 @@ class PeakMaps_Peaks_Admin {
         #nu-help table.nr td { padding:6px 10px; border-bottom:1px solid #eee; vertical-align:top; }
         #nu-help table.nr td code { background:#f6f7f7; padding:1px 5px; border-radius:3px; font-size:12px; }
         #nu-help .note { background:#fff8e1; border-left:4px solid #ffc107; padding:10px 14px; font-size:13px; margin:10px 0; }
+        #nu-peaks-table .nu-edit-peak { font-weight:600; text-decoration:none; }
+        #nu-peaks-table .nu-edit-peak:hover, #nu-peaks-table .nu-edit-peak:focus { text-decoration:underline; }
+        #nu-peaks-table .nu-open-post { color:#8c8f94; text-decoration:none; }
+        #nu-peaks-table .nu-open-post:hover, #nu-peaks-table .nu-open-post:focus { color:#2271b1; }
+        #nu-peaks-table .nu-open-post .dashicons { font-size:15px; width:15px; height:15px; vertical-align:text-bottom; }
         ' );
         wp_enqueue_script( 'peakmaps-combobox', PEAKMAPS_URL . 'assets/js/nu-combobox.js',
             array( 'wp-i18n' ), PEAKMAPS_VERSION, true );
@@ -345,9 +350,15 @@ class PeakMaps_Peaks_Admin {
         foreach ( $rows as $r ) {
             $is_synlig = (bool) ( $r['synlig'] ?? 1 );
             $style     = $is_synlig ? '' : ' style="opacity:.5;background:#fff8f8"';
-            $name      = $r['link_url']
-                ? '<a href="' . esc_url($r['link_url']) . '" target="_blank">' . esc_html($r['name']) . '</a>'
-                : esc_html( $r['name'] );
+            // The name opens the edit form (the usual admin-list behaviour). The peak's own
+            // post, when it has one, opens from the small icon after the name, in a new tab.
+            $name      = '<a href="#" class="nu-edit-peak" data-id="' . intval( $r['id'] ) . '" title="' . esc_attr__( 'Edit', 'peakmaps' ) . '">' . esc_html( $r['name'] ) . '</a>';
+            if ( $r['link_url'] ) {
+                $name .= ' <a href="' . esc_url( $r['link_url'] ) . '" target="_blank" rel="noopener noreferrer" class="nu-open-post"'
+                       . ' title="' . esc_attr__( 'Open the post in a new tab', 'peakmaps' ) . '"'
+                       . ' aria-label="' . esc_attr__( 'Open the post in a new tab', 'peakmaps' ) . '">'
+                       . '<span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
+            }
             $html .= '<tr' . $style . '>';
             $html .= '<td style="width:32px;text-align:center"><input type="checkbox" class="nu-chk-row" value="' . intval($r['id']) . '"></td>';
             $html .= '<td data-col="name">' . $name . '</td>';
@@ -372,8 +383,6 @@ class PeakMaps_Peaks_Admin {
                   . ' data-id="' . esc_attr($r['id']) . '"'
                   . ' style="color:' . ($is_synlig ? '#2d7d4f' : '#b32d2e') . '">'
                   . ($is_synlig ? '✓ ' . esc_html__('Visible','peakmaps') : '✕ ' . esc_html__('Hidden','peakmaps')) . '</button>'
-                  . ' <button type="button" class="button button-small"'
-                  . ' onclick="nuOpenPeakForm(' . intval($r['id']) . ')" title="' . esc_attr__('Edit','peakmaps') . '">✏</button>'
                   . '</td>';
             $html .= '</tr>';
         }

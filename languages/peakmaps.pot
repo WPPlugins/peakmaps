@@ -1081,3 +1081,7 @@ msgstr ""
 #: includes/admin/nu_peaks_admin.php
 msgid "On by default. Turn off for tracks that aren't really a peak, to draw the route without a pin."
 msgstr ""
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Open the post in a new tab"
+msgstr ""

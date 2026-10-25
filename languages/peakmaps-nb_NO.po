@@ -1153,3 +1153,7 @@ msgstr "Vis en markør der sporet tegnes"
 #: includes/admin/nu_peaks_admin.php
 msgid "On by default. Turn off for tracks that aren't really a peak, to draw the route without a pin."
 msgstr "På som standard. Slå av for spor som ikke egentlig er en topp, for å tegne ruta uten nål."
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Open the post in a new tab"
+msgstr "Åpne innlegget i ny fane"
