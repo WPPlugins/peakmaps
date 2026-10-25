@@ -1157,3 +1157,60 @@ msgstr "På som standard. Slå av for spor som ikke egentlig er en topp, for å 
 #: includes/admin/nu_peaks_admin.php
 msgid "Open the post in a new tab"
 msgstr "Åpne innlegget i ny fane"
+
+msgid "Length"
+msgstr "Lengde"
+
+msgid "Ascent"
+msgstr "Stigning"
+
+msgid "Recalculate length and ascent"
+msgstr "Beregn lengde og stigning på nytt"
+
+#, php-format
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+#, php-format
+msgid "Working out length and ascent from the GPX files… (%d left)"
+msgstr "Beregner lengde og stigning fra GPX-filene … (%d igjen)"
+
+msgid "The GPX file could not be downloaded. Check the link."
+msgstr "GPX-fila kunne ikke lastes ned. Sjekk lenken."
+
+msgid "The link does not point to a readable GPX file."
+msgstr "Lenken peker ikke til en lesbar GPX-fil."
+
+#, php-format
+msgid "The track never comes closer to the peak than %s. Check that the right GPX file and position are set."
+msgstr "Sporet kommer aldri nærmere toppen enn %s. Sjekk at riktig GPX-fil og posisjon er satt."
+
+msgid "Min. length (km)"
+msgstr "Min. lengde (km)"
+
+msgid "Max. length (km)"
+msgstr "Maks. lengde (km)"
+
+msgid "e.g. 5"
+msgstr "f.eks. 5"
+
+msgid "e.g. 10"
+msgstr "f.eks. 10"
+
+msgid "Min./max. length"
+msgstr "Min./maks. lengde"
+
+msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
+msgstr "Mulige: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Lengde og stigning beregnes fra toppens GPX-fil når den lagres. Navnekolonnen lenker allerede til toppen, så <code>link</code> (en egen «Les mer»-kolonne) er av som standard – legg den til selv om du vil ha den."
+
+msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
+msgstr "Hvilke enkeltfelt som vises i filterraden – kommaseparert, et hvilket som helst utvalg av: search, municipality, county, height, length. Selve filterraden vises bare når minst ett er satt."
+
+msgid "Only tracks at least X km long (decimals allowed: <code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
+msgstr "Bare turer på minst X km (desimaler går an: <code>min_length=\"7.5\"</code>). Topper uten GPX-spor tas ikke med."
+
+msgid "Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes under 10 km."
+msgstr "Bare turer på høyst X km, f.eks. <code>max_length=\"10\"</code> for turer under 10 km."
+
+msgid "<code>\"no\"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map)."
+msgstr "<code>\"no\"</code> beholder startzoomen. Som standard zoomer kartet slik at hele GPX-sporet til toppen i <code>loc</code> vises når det er lastet (med mindre den besøkende allerede har flyttet kartet)."

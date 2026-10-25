@@ -65,6 +65,9 @@ class PeakMaps_Item_Shortcode {
         if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) { return; }
         self::$assets_loaded = true;
 
+        // Register now if this runs before 'wp_enqueue_scripts' (block themes), so the
+        // inline script below isn't dropped. See peakmaps_register_frontend_assets().
+        peakmaps_register_frontend_assets();
         wp_enqueue_script( 'peakmaps-leaflet' );
         wp_enqueue_script( 'peakmaps-markercluster' );
         wp_enqueue_script( 'peakmaps-latlng-utm' );
@@ -99,6 +102,7 @@ class PeakMaps_Item_Shortcode {
             'zoom'    => '',
             'line'    => '',
             'markers' => '', // "no" = show the GPX track(s) but no peak markers
+            'fit'     => '', // "no" = keep the configured zoom instead of zooming to the whole track
         ), $atts, 'peakmaps' );
 
         $loc     = sanitize_text_field( $atts['loc'] );
@@ -138,6 +142,9 @@ class PeakMaps_Item_Shortcode {
         // the same switch as the global "show markers" setting, scoped to this one map.
         if ( $atts['markers'] === 'no'  ) { $settings['show_punkter'] = 'no';  }
         if ( $atts['markers'] === 'yes' ) { $settings['show_punkter'] = 'yes'; }
+        // By default a peak's map zooms to show its whole track once the GPX file has
+        // loaded. fit="no" keeps the map at the configured zoom, centred on the peak.
+        if ( $atts['fit'] === 'no' ) { $settings['fit_track'] = 'no'; }
         if ( $atts['line']  !== ''   ) { $settings['line_width'] = min(12, max(1, absint($atts['line']) ?: 3)); }
 
         // Utvidelsespunkt for PeakMaps Pro: legg til/overstyr kartlag, markørstil, m.m.

@@ -59,6 +59,8 @@
         { value: 'name',     label: __('Name', 'peakmaps') },
         { value: 'hoyde',    label: __('Height (text)', 'peakmaps') },
         { value: 'hoyde_m',  label: __('Height (number)', 'peakmaps') },
+        { value: 'lengde',   label: __('Length', 'peakmaps') },
+        { value: 'stigning', label: __('Ascent', 'peakmaps') },
         { value: 'kommune',  label: __('Municipality', 'peakmaps') },
         { value: 'fylke',    label: __('County', 'peakmaps') },
         { value: 'besokt',   label: __('Visited', 'peakmaps') },
@@ -265,6 +267,8 @@
                                 { value: 'name',    label: __(__('Name A–Å', 'peakmaps'), 'peakmaps') },
                                 { value: 'kommune', label: __('Municipality', 'peakmaps') },
                                 { value: 'fylke',   label: __('County', 'peakmaps') },
+                                { value: 'lengde_m',   label: __('Length', 'peakmaps') },
+                                { value: 'stigning_m', label: __('Ascent', 'peakmaps') },
                             ],
                             onChange: function(v){ setAttributes({ sorter: v }); }
                         }),
@@ -294,12 +298,13 @@
                             el('p', { style: { fontSize:'11px', color:'#757575', margin:'0 0 8px' } },
                                 __('The filter row itself only appears once at least one field below is checked.', 'peakmaps')
                             ),
-                            ['sok','kommune','fylke','hoyde'].map(function(fieldKey) {
+                            ['sok','kommune','fylke','hoyde','lengde'].map(function(fieldKey) {
                                 var fieldLabels = {
                                     sok:     __('Search', 'peakmaps'),
                                     kommune: __('Municipality', 'peakmaps'),
                                     fylke:   __('County', 'peakmaps'),
                                     hoyde:   __('Min./max. height', 'peakmaps'),
+                                    lengde:  __('Min./max. length', 'peakmaps'),
                                 };
                                 var current = (attributes.filtre || '').split(',').map(function(s){return s.trim();}).filter(Boolean);
                                 return el(CheckboxControl, {

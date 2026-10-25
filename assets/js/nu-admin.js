@@ -238,6 +238,7 @@
     }
 
     window.nuLoadList = function(offset) {
+        window._nuLastOffset = offset || 0;
         var f = window.nuColFilters;
         $('#nu-list-wrap').css('opacity', '0.5');
         // Forward every key currently in the filter-state object, not just a fixed
@@ -260,6 +261,7 @@
                     $('#nu-list-wrap').html(r.data);
                     applyColsToTable(getSavedCols() || []);
                     nuUpdateActiveFilterUI();
+                    nuGpxStatsRun();
                 } else {
                     var msg = (r && r.data) ? r.data : __('Unknown error', 'peakmaps');
                     $('#nu-list-wrap').html('<p style="color:#c00">' + _spf(__('Error: %s', 'peakmaps'), msg) + '</p>');
@@ -318,6 +320,7 @@
         $('#nu-f-synlig').prop('checked', true);
         $('#nu-f-vis-markor').prop('checked', true);
         $('#nu-f-slug').val('');
+        $('#nu-f-gpx-warn').hide().text('');
         if (id) {
             $('#nu-save-status').text(__('Loading…', 'peakmaps'));
             $.get(ajaxUrl, { action:'peakmaps_get_peak', id:id, _wpnonce:nonce }, function(r){
@@ -335,6 +338,7 @@
                 $('#nu-f-besokt').val(p.besokt      || '');
                 $('#nu-f-synlig').prop('checked', p.synlig != '0');
                 $('#nu-f-vis-markor').prop('checked', p.vis_markor != '0');
+                if (p.gpx_warning) { $('#nu-f-gpx-warn').text('⚠ ' + p.gpx_warning).show(); }
                 for (var xi = 1; xi <= 5; xi++) {
                     $('#nu-f-ex' + xi).val(p['ex' + xi] || '');
                 }
@@ -374,6 +378,10 @@
             success:function(r){
                 $('#nu-save-btn').prop('disabled', false);
                 if (!r.success) { $('#nu-save-status').text(__('Error: ', 'peakmaps') + (r.data||'ukjent')); return; }
+                // A warning about the GPX file (can't be read / never reaches the peak) stays
+                // visible above the list after the form closes.
+                var w = r.data && r.data.warning;
+                $('#nu-gpx-notice').toggle(!!w).find('p').text(w ? '⚠ ' + w : '');
                 nuCloseModal(); nuLoadList(0);
             },
             error:function(){
@@ -390,6 +398,37 @@
             data:{ action:'peakmaps_delete_peak', id:id, _wpnonce:nonce },
             success:function(r){ if (r.success){ nuCloseModal(); nuLoadList(0); } }
         });
+    };
+
+    /* ── Lengde/stigning: beregn manglende i bakgrunnen ─────────────────── */
+    // Topper som mangler lagret lengde og stigning (nye, importerte, endret GPX-lenke)
+    // beregnes på serveren noen få av gangen så lenge denne siden er åpen. Listen lastes
+    // på nytt når alt er ferdig, så tallene dukker opp.
+    var _nuGpxRunning = false, _nuGpxDidWork = false;
+    window.nuGpxStatsRun = function() {
+        if (_nuGpxRunning) return;
+        _nuGpxRunning = true;
+        var lastLeft = Infinity, stuck = 0;
+        (function step() {
+            $.ajax({ type:'POST', url:ajaxUrl, data:{ action:'peakmaps_gpx_stats_batch', _wpnonce:nonce },
+                success:function(r){
+                    if (!r || !r.success) { _nuGpxRunning = false; $('#nu-gpx-progress').hide(); return; }
+                    if (r.data.done) _nuGpxDidWork = true;
+                    // Safety net: stop if the count stops going down (never loop forever).
+                    stuck = r.data.remaining >= lastLeft ? stuck + 1 : 0;
+                    lastLeft = r.data.remaining;
+                    if (r.data.remaining > 0 && r.data.done > 0 && stuck < 2) {
+                        $('#nu-gpx-progress').text(r.data.message).show();
+                        step();
+                    } else {
+                        _nuGpxRunning = false;
+                        $('#nu-gpx-progress').hide();
+                        if (_nuGpxDidWork) { _nuGpxDidWork = false; nuLoadList(window._nuLastOffset || 0); }
+                    }
+                },
+                error:function(){ _nuGpxRunning = false; $('#nu-gpx-progress').hide(); }
+            });
+        })();
     };
 
     /* ── Klikk på toppnavnet åpner redigering ────────────────────────────── */

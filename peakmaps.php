@@ -5,7 +5,7 @@
  * Description: Map plugin with GPX tracks, markers, elevation profile, and its own peak database.
  * Author:      consigno
  * Author URI:  https://consigno.no
- * Version:     2.9.69
+ * Version:     2.9.70
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Text Domain: peakmaps
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'PEAKMAPS_VERSION',    '2.9.69' );
+define( 'PEAKMAPS_VERSION',    '2.9.70' );
 define( 'PEAKMAPS_URL',        plugin_dir_url( __FILE__ ) );
 define( 'PEAKMAPS_PATH',       plugin_dir_path( __FILE__ ) );
 define( 'PEAKMAPS_ASSETS_URL', PEAKMAPS_URL . 'assets/' );
@@ -188,6 +188,7 @@ function peakmaps_build_attrs( $attrs ) {
 
 // Last inn database-klasse tidleg (trengst av andre klasser)
 peakmaps_utvidelse_include( 'includes/database/nu_database.php' );
+peakmaps_utvidelse_include( 'includes/database/nu_gpx_stats.php' );
 
 // Installer / oppgrader database ved behov
 function peakmaps_maybe_install_db() {

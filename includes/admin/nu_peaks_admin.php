@@ -23,12 +23,14 @@ class PeakMaps_Peaks_Admin {
         add_action( 'wp_ajax_peakmaps_save_peak',           array( $this, 'ajax_save_peak' ) );
         add_action( 'wp_ajax_peakmaps_delete_peak',         array( $this, 'ajax_delete_peak' ) );
         add_action( 'wp_ajax_peakmaps_bulk_action',          array( $this, 'ajax_bulk_action' ) );
+        add_action( 'wp_ajax_peakmaps_gpx_stats_batch',      array( $this, 'ajax_gpx_stats_batch' ) );
     }
 
     /** Valgfrie kolonner (nøkkel => etikett) som kan vises/skjules i tabellen. */
     private function all_columns() {
         return apply_filters( 'peakmaps_admin_columns', array(
-            'hoyde'=>__('Height','peakmaps'),'fylke'=>__('County','peakmaps'),'kommune'=>__('Municipality','peakmaps'),
+            'hoyde'=>__('Height','peakmaps'),'lengde'=>__('Length','peakmaps'),'stigning'=>__('Ascent','peakmaps'),
+            'fylke'=>__('County','peakmaps'),'kommune'=>__('Municipality','peakmaps'),
             'besokt'=>__('Visited','peakmaps'),'slug'=>'ID','position'=>__('Position','peakmaps'),'gpx_url'=>'GPX',
         ) );
     }
@@ -136,6 +138,10 @@ class PeakMaps_Peaks_Admin {
         #nu-peaks-table .nu-open-post { color:#8c8f94; text-decoration:none; }
         #nu-peaks-table .nu-open-post:hover, #nu-peaks-table .nu-open-post:focus { color:#2271b1; }
         #nu-peaks-table .nu-open-post .dashicons { font-size:15px; width:15px; height:15px; vertical-align:text-bottom; }
+        #nu-peaks-table .nu-gpx-warn { color:#d63638; font-size:16px; width:16px; height:16px; vertical-align:text-bottom; cursor:help; }
+        #nu-gpx-progress { font-size:12px; color:#646970; margin:0 0 8px; }
+        #nu-gpx-notice { margin:0 0 12px; }
+        #nu-f-gpx-warn { margin:4px 0 0; color:#b32d2e; font-size:12px; }
         ' );
         wp_enqueue_script( 'peakmaps-combobox', PEAKMAPS_URL . 'assets/js/nu-combobox.js',
             array( 'wp-i18n' ), PEAKMAPS_VERSION, true );
@@ -197,6 +203,8 @@ class PeakMaps_Peaks_Admin {
             <button type="button" class="button button-primary" onclick="nuOpenPeakForm(0)" style="margin-left:auto">+ <?php esc_html_e('New peak','peakmaps'); ?></button>
         </div>
 
+        <div id="nu-gpx-notice" class="notice notice-warning" style="display:none"><p></p></div>
+        <p id="nu-gpx-progress" style="display:none"></p>
         <div id="nu-list-wrap" style="min-height:60px"><p style="color:#888"><?php esc_html_e('Loading…','peakmaps'); ?></p></div>
 
         </div><!-- .wrap -->
@@ -214,7 +222,7 @@ class PeakMaps_Peaks_Admin {
                 <tr><th style="width:130px"><label for="nu-f-name"><?php esc_html_e('Name','peakmaps'); ?> *</label></th>
                     <td><input type="text" id="nu-f-name" class="regular-text" required oninput="nuSuggestSlug(this.value)"></td></tr>
                 <tr><th><label for="nu-f-slug"><?php esc_html_e('Slug (ID)','peakmaps'); ?> *</label></th>
-                    <td><input type="text" id="nu-f-slug" class="regular-text" required pattern="[a-z0-9æøå-]+" placeholder="<?php echo esc_attr__('e.g. gaustatoppen','peakmaps'); ?>">
+                    <td><input type="text" id="nu-f-slug" class="regular-text" required pattern="[a-z0-9æøå\-]+" placeholder="<?php echo esc_attr__('e.g. gaustatoppen','peakmaps'); ?>">
                         <p class="description"><?php echo wp_kses_post( __('Unique. Used as the <code>loc</code> parameter.','peakmaps') ); ?></p></td></tr>
                 <tr><th><label for="nu-f-hoyde"><?php esc_html_e('Height','peakmaps'); ?></label></th>
                     <td><input type="text" id="nu-f-hoyde" placeholder="<?php echo esc_attr__('e.g. 1022 m','peakmaps'); ?>" style="width:180px"></td></tr>
@@ -228,7 +236,8 @@ class PeakMaps_Peaks_Admin {
                 <tr><th><label for="nu-f-link"><?php esc_html_e('Link (URL)','peakmaps'); ?></label></th>
                     <td><input type="url" id="nu-f-link" class="regular-text" placeholder="https://"></td></tr>
                 <tr><th><label for="nu-f-gpx"><?php esc_html_e('GPX file (URL)','peakmaps'); ?></label></th>
-                    <td><input type="url" id="nu-f-gpx" class="regular-text"></td></tr>
+                    <td><input type="url" id="nu-f-gpx" class="regular-text">
+                        <p id="nu-f-gpx-warn" style="display:none"></p></td></tr>
                 <tr><th><label for="nu-f-besokt"><?php esc_html_e('Visited','peakmaps'); ?></label></th>
                     <td><input type="text" id="nu-f-besokt" placeholder="<?php echo esc_attr__('Yes / date','peakmaps'); ?>" style="width:180px"></td></tr>
                 <?php do_action( 'peakmaps_peak_form_fields' ); ?>
@@ -266,6 +275,8 @@ class PeakMaps_Peaks_Admin {
         $nonce = wp_create_nonce( 'peakmaps_admin' );
         $cols  = apply_filters( 'peakmaps_admin_columns', array(
             'hoyde'    => __('Height','peakmaps'),
+            'lengde'   => __('Length','peakmaps'),
+            'stigning' => __('Ascent','peakmaps'),
             'fylke'    => __('County','peakmaps'),
             'kommune'  => __('Municipality','peakmaps'),
             'besokt'   => __('Visited','peakmaps'),
@@ -284,6 +295,7 @@ class PeakMaps_Peaks_Admin {
                . '<option value="">' . esc_html__('– Choose action –','peakmaps') . '</option>'
                . '<option value="delete">🗑 ' . esc_html__('Delete selected','peakmaps') . '</option>'
                . '<option value="copy">📋 ' . esc_html__('Copy selected','peakmaps') . '</option>'
+               . '<option value="recalc">📏 ' . esc_html__('Recalculate length and ascent','peakmaps') . '</option>'
                . '<option value="set_kommune">🏘 ' . esc_html__('Set municipality','peakmaps') . '</option>'
                . '<option value="set_fylke">🗺 ' . esc_html__('Set county','peakmaps') . '</option>'
                . apply_filters( 'peakmaps_bulk_action_options', '' );
@@ -309,7 +321,7 @@ class PeakMaps_Peaks_Admin {
         ), $filters );
         // Sorterbare kolonner: kolonnenøkkel => DB-sorteringskolonne. Posisjon/GPX/lenke er utelatt.
         $sort_keys = apply_filters( 'peakmaps_sortable_columns', array(
-            'name'=>'name', 'hoyde'=>'hoyde_m', 'kommune'=>'kommune', 'fylke'=>'fylke',
+            'name'=>'name', 'hoyde'=>'hoyde_m', 'lengde'=>'lengde_m', 'stigning'=>'stigning_m', 'kommune'=>'kommune', 'fylke'=>'fylke',
             'besokt'=>'besokt', 'slug'=>'slug', 'downloads'=>'downloads', 'synlig'=>'synlig',
         ) );
         $cur_sort = $filters['sorter']  ?? 'hoyde_m';
@@ -359,10 +371,16 @@ class PeakMaps_Peaks_Admin {
                        . ' aria-label="' . esc_attr__( 'Open the post in a new tab', 'peakmaps' ) . '">'
                        . '<span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
             }
+            $warn = self::gpx_warning( $r );
+            if ( $warn ) {
+                $name .= ' <span class="dashicons dashicons-warning nu-gpx-warn" role="img" aria-label="' . esc_attr( $warn ) . '" title="' . esc_attr( $warn ) . '"></span>';
+            }
             $html .= '<tr' . $style . '>';
             $html .= '<td style="width:32px;text-align:center"><input type="checkbox" class="nu-chk-row" value="' . intval($r['id']) . '"></td>';
             $html .= '<td data-col="name">' . $name . '</td>';
             $html .= '<td data-col="hoyde">' . esc_html( $r['hoyde_tekst'] ?: ($r['hoyde_m'] ? $r['hoyde_m'].' m' : '–') ) . '</td>';
+            $html .= '<td data-col="lengde" style="white-space:nowrap">' . esc_html( PeakMaps_Gpx_Stats::fmt_length( $r['lengde_m'] ?? null ) ) . '</td>';
+            $html .= '<td data-col="stigning" style="white-space:nowrap">' . esc_html( PeakMaps_Gpx_Stats::fmt_ascent( $r['stigning_m'] ?? null ) ) . '</td>';
             $html .= '<td data-col="fylke">'   . esc_html( $r['fylke']    ?: '–' ) . '</td>';
             $html .= '<td data-col="kommune">' . esc_html( $r['kommune']  ?: '–' ) . '</td>';
             $html .= '<td data-col="besokt">'  . esc_html( $r['besokt'] ? PeakMaps_Database::format_besokt($r['besokt']) : '–' ) . '</td>';
@@ -473,26 +491,6 @@ class PeakMaps_Peaks_Admin {
                 $html .= '</div>';
             }
         }
-        // Vis alltid per-side-velger, selv uten paginering
-        if ( $total <= $grense ) {
-            $html .= '<div class="nu-admin-pag" style="margin-top:10px">'
-                   . $this->render_per_page_selector( $grense )
-                   . '</div>';
-        }
-
-        return $html;
-    }
-
-    /** Renderar per-side-nedtrekk for admin. */
-    private function render_per_page_selector( $current_grense ) {
-        $opts = array( 25 => '25', 50 => '50', 100 => '100', 200 => '200', 500 => '500', 9999 => 'Alle' );
-        $html = '<label style="font-size:13px;color:#646970">Vis&nbsp;';
-        $html .= '<select onchange="nuAdminPerPage(this.value)" style="height:30px;font-size:13px">';
-        foreach ( $opts as $val => $label ) {
-            $sel  = ( (int) $current_grense === $val ) ? ' selected' : '';
-            $html .= '<option value="' . $val . '"' . $sel . '>' . $label . '</option>';
-        }
-        $html .= '</select>&nbsp;' . esc_html__('per page','peakmaps') . '</label>';
         return $html;
     }
 
@@ -705,6 +703,7 @@ class PeakMaps_Peaks_Admin {
         <tr><td><code>graph</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>"yes"</code> or <code>"no"</code> — overrides the elevation profile setting.','peakmaps') ); ?></td></tr>
         <tr><td><code>zoom</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('The start zoom (1–18).','peakmaps') ); ?></td></tr>
         <tr><td><code>line</code></td><td><em><?php esc_html_e('from settings (3)','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Line width of the GPX track in pixels (1–12).','peakmaps') ); ?></td></tr>
+        <tr><td><code>fit</code></td><td><em>yes</em></td><td><?php echo wp_kses_post( __('<code>"no"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map).','peakmaps') ); ?></td></tr>
         <tr><td><code>markers</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>"no"</code> hides the peak markers while still drawing the GPX track — use it to show just the route, with no pin. <code>"yes"</code> forces markers on.','peakmaps') ); ?></td></tr>
         </table>
         <div class="nu-sc">[peakmaps_map loc="gaustatoppen"]
@@ -728,18 +727,20 @@ class PeakMaps_Peaks_Admin {
         <tr><td><code>county</code></td><td><em><?php esc_html_e('all','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Comma-separate for several; prefix with <code>!</code> to exclude: <code>county="!Vestland"</code>.','peakmaps') ); ?></td></tr>
         <tr><td><code>min_elevation</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Only peaks above X metres','peakmaps') ); ?></td></tr>
         <tr><td><code>max_elevation</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Only peaks below X metres','peakmaps') ); ?></td></tr>
+        <tr><td><code>min_length</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Only tracks at least X km long (decimals allowed: <code>min_length="7.5"</code>). Peaks without a GPX track are left out.','peakmaps') ); ?></td></tr>
+        <tr><td><code>max_length</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Only tracks at most X km long, e.g. <code>max_length="10"</code> for hikes under 10 km.','peakmaps') ); ?></td></tr>
         <tr><td><code>visited</code></td><td><em><?php esc_html_e('all','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>visited="yes"</code> visited only, <code>visited="no"</code> not visited only','peakmaps') ); ?></td></tr>
         <tr><td><code>search</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Free-text search in name','peakmaps') ); ?></td></tr>
         </table>
         <h3><?php esc_html_e('Display','peakmaps'); ?></h3>
         <table class="nr">
         <tr><th><?php esc_html_e('Parameter','peakmaps'); ?></th><th><?php esc_html_e('Default','peakmaps'); ?></th><th><?php esc_html_e('Description','peakmaps'); ?></th></tr>
-        <tr><td><code>columns</code></td><td>name,elevation,municipality,county,visited,gpx</td><td><?php echo wp_kses_post( __('Possible: name, elevation, municipality, county, visited, id, position, gpx, link. The name column already links to the peak, so <code>link</code> (a separate "Read more" column) is off by default — add it explicitly if you want it.','peakmaps') ); ?></td></tr>
-        <tr><td><code>sort</code></td><td>elevation</td><td>name | elevation | municipality | county | visited</td></tr>
+        <tr><td><code>columns</code></td><td>name,elevation,municipality,county,visited,gpx</td><td><?php echo wp_kses_post( __('Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak\'s GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate "Read more" column) is off by default — add it explicitly if you want it.','peakmaps') ); ?></td></tr>
+        <tr><td><code>sort</code></td><td>elevation</td><td>name | elevation | length | ascent | municipality | county | visited</td></tr>
         <tr><td><code>order</code></td><td>desc</td><td>asc | desc</td></tr>
         <tr><td><code>limit</code></td><td>100</td><td><?php echo wp_kses_post( __('Max rows per page (1–1000)','peakmaps') ); ?></td></tr>
         <tr><td><code>class</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Extra CSS class added to the table wrapper, for custom styling.','peakmaps') ); ?></td></tr>
-        <tr><td><code>filters</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height. The filter row itself only appears when at least one is set.','peakmaps') ); ?></td></tr>
+        <tr><td><code>filters</code></td><td><em><?php esc_html_e('empty','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set.','peakmaps') ); ?></td></tr>
         <tr><td><code>row_numbers</code></td><td>no</td><td><?php echo wp_kses_post( __('<code>"yes"</code> shows a column of continuous row numbers on the far left, independent of sorting','peakmaps') ); ?></td></tr>
         </table>
         <div class="nu-sc">[peakmaps_table]
@@ -804,7 +805,7 @@ class PeakMaps_Peaks_Admin {
             // Sortering: orderby er DB-kolonnen (kvitelista i PeakMaps_Database::query), order = asc/desc.
             // The allow-list is filterable, so — as in PeakMaps_Database::query() — scrub it
             // down to plain identifiers before it can decide what reaches ORDER BY.
-            $allowed_orderby = apply_filters( 'peakmaps_admin_sortable_keys', array( 'name','hoyde_m','kommune','fylke','besokt','slug','downloads','synlig' ) );
+            $allowed_orderby = apply_filters( 'peakmaps_admin_sortable_keys', array( 'name','hoyde_m','lengde_m','stigning_m','kommune','fylke','besokt','slug','downloads','synlig' ) );
             $allowed_orderby = array_filter( (array) $allowed_orderby, static function( $col ) {
                 return is_string( $col ) && preg_match( '/^[A-Za-z0-9_]+$/', $col );
             } );
@@ -838,6 +839,7 @@ class PeakMaps_Peaks_Admin {
         check_ajax_referer( 'peakmaps_admin', '_wpnonce' );
         if ( ! current_user_can('manage_options') ) { wp_send_json_error(__('No access','peakmaps')); }
         $peak = PeakMaps_Database::get_peak( absint( wp_unslash( $_GET['id'] ?? 0 ) ) );
+        if ( $peak ) { $peak['gpx_warning'] = self::gpx_warning( $peak ); }
         $peak ? wp_send_json_success($peak) : wp_send_json_error(__('Peak not found','peakmaps'));
     }
 
@@ -889,14 +891,22 @@ class PeakMaps_Peaks_Admin {
             if ( $wpdb->last_error ) {
                 wp_send_json_error( __('DB error: ','peakmaps') . $wpdb->last_error );
             }
-            wp_send_json_success( array( 'id' => $id ) );
         } else {
-            $new_id = PeakMaps_Database::insert_peak( $data );
-            if ( ! $new_id ) {
+            $id = PeakMaps_Database::insert_peak( $data );
+            if ( ! $id ) {
                 wp_send_json_error( __('Could not save','peakmaps') . ( $wpdb->last_error ? ': ' . $wpdb->last_error : '' ) );
             }
-            wp_send_json_success( array( 'id' => $new_id ) );
         }
+        // Length, ascent and how close the track comes to the peak — worked out from the GPX
+        // file now (only if the GPX link or position changed since last time).
+        PeakMaps_Gpx_Stats::update_peak( $id );
+        $row  = PeakMaps_Database::get_peak( $id );
+        $warn = $row ? self::gpx_warning( $row ) : '';
+        wp_send_json_success( array(
+            'id'      => $id,
+            /* translators: 1: peak name, 2: the warning about its GPX file */
+            'warning' => $warn ? sprintf( __( '%1$s: %2$s', 'peakmaps' ), $name, $warn ) : '',
+        ) );
     }
 
     public function ajax_delete_peak() {
@@ -950,6 +960,13 @@ class PeakMaps_Peaks_Admin {
         } elseif ( $action === 'copy' ) {
             $done = PeakMaps_Database::duplicate_peaks( $ids );
 
+        } elseif ( $action === 'recalc' ) {
+            // Clear the fingerprint; the list page then recomputes these in the background.
+            foreach ( $ids as $id ) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $wpdb->update() is the WP-core-recommended way to update our own custom table; there is no WP API for it, and updates are never cached.
+                $done += (int) $wpdb->update( $t, array( 'gpx_stats_key' => '' ), array( 'id' => $id ), array( '%s' ), array( '%d' ) );
+            }
+
         } else {
             // Utvidelsespunkt for PeakMaps Pro: håndter ekstra bulk-handlinger (f.eks. set_ex1..set_ex5).
             // Returner noe annet enn null for å markere at handlingen ble håndtert.
@@ -968,6 +985,56 @@ class PeakMaps_Peaks_Admin {
     }
 
 
+    /**
+     * Works through peaks whose stored length/ascent are missing or out of date (new
+     * peaks, CSV imports, edited GPX links), a few at a time. Called repeatedly by the
+     * peaks list page until nothing is left.
+     */
+    public function ajax_gpx_stats_batch() {
+        check_ajax_referer( 'peakmaps_admin', '_wpnonce' );
+        if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( __('No access','peakmaps') ); }
+        $start = microtime( true );
+        $done  = 0;
+        foreach ( PeakMaps_Gpx_Stats::pending_ids( 5 ) as $id ) {
+            PeakMaps_Gpx_Stats::update_peak( $id, true );
+            $done++;
+            if ( microtime( true ) - $start > 8 ) { break; } // keep each request short
+        }
+        if ( $done ) { PeakMaps_Database::clear_caches(); }
+        $left = PeakMaps_Gpx_Stats::pending_count();
+        wp_send_json_success( array(
+            'done'      => $done,
+            'remaining' => $left,
+            'message'   => $left
+                /* translators: %d: number of peaks still waiting */
+                ? sprintf( __( 'Working out length and ascent from the GPX files… (%d left)', 'peakmaps' ), $left )
+                : '',
+        ) );
+    }
+
+    /**
+     * A short warning about a peak's GPX file, or '' when there is nothing to warn about:
+     * the file couldn't be read, or the track never comes near the peak (usually the wrong
+     * file, or a wrong position). Peaks whose marker is switched off are tracks that aren't
+     * really a summit, so the distance isn't checked for them.
+     */
+    public static function gpx_warning( $row ) {
+        if ( empty( $row['gpx_url'] ) || empty( $row['gpx_stats_key'] ) ) { return ''; }
+        $status = (int) ( $row['gpx_status'] ?? 0 );
+        if ( PeakMaps_Gpx_Stats::FETCH_FAIL === $status ) {
+            return __( 'The GPX file could not be downloaded. Check the link.', 'peakmaps' );
+        }
+        if ( PeakMaps_Gpx_Stats::NOT_GPX === $status ) {
+            return __( 'The link does not point to a readable GPX file.', 'peakmaps' );
+        }
+        $far = isset( $row['spor_avstand_m'] ) && null !== $row['spor_avstand_m'] ? (float) $row['spor_avstand_m'] : null;
+        $marker = ! isset( $row['vis_markor'] ) || (int) $row['vis_markor'];
+        if ( $marker && null !== $far && $far > PeakMaps_Gpx_Stats::far_threshold() ) {
+            /* translators: %s: distance, e.g. "1.3 km" or "420 m" */
+            return sprintf( __( 'The track never comes closer to the peak than %s. Check that the right GPX file and position are set.', 'peakmaps' ), PeakMaps_Gpx_Stats::fmt_distance( $far ) );
+        }
+        return '';
+    }
 }
 
 new PeakMaps_Peaks_Admin();

@@ -4,6 +4,11 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.64 =
+* New per-peak "Marker" setting. Each peak now has a "Show a marker where the track is drawn" checkbox (on by default). Turn it off for a track that isn't really a summit, and its GPX route is still drawn on the map but without a pin. Works everywhere a map is shown — the shortcode and the block.
+* New <code>markers</code> parameter for the <code>[peakmaps_map]</code> shortcode. Set <code>markers="no"</code> to draw the GPX track(s) on the map without any peak markers; <code>markers="yes"</code> forces markers on even if they're hidden globally. (This is the per-map switch; the per-peak setting above is the per-track one.)
+* Fixed: the elevation profile chart could render at a fixed narrow width (~100px) and never correct itself, mainly in Chrome/macOS, when it was first drawn before its container had a laid-out width. A ResizeObserver now redraws it the moment the container gets a real width.
+
 = 2.9.62 =
 * Updated plugin description on WordPress.org with full feature overview, Pro add-on details, demo links, and map tile provider information.
 

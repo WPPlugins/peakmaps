@@ -156,6 +156,15 @@ jQuery(document).ready(function(e) {
             nuLocalizeLeaflet();
             var C = L.map(n, M);
             C.dragging.enable();
+            // Has the visitor moved or zoomed the map themselves? Then a track that finishes
+            // loading afterwards must not yank the view away (see pmFitTrack()).
+            var pmUserMoved = !1,
+              pmFitting = !1;
+            C.on("dragstart", function() {
+              pmUserMoved = !0
+            }), C.on("zoomstart", function() {
+              pmFitting || (pmUserMoved = !0)
+            });
             var E = {
                 opentopo: {
                   name: __("OpenTopoMap", "peakmaps"),
@@ -228,7 +237,12 @@ jQuery(document).ready(function(e) {
                   if (t._nuGpxUrl) {
                     var n = m.getVisibleParent(t),
                       o = g[t._nuGpxUrl];
-                    if (n === t) h[t._nuGpxUrl] ? o && !C.hasLayer(o) && C.addLayer(o) : (h[t._nuGpxUrl] = !0, V(t._nuGpxUrl, t._nuIsLoc || !1));
+                    // The track of the map's own peak (data-loc) always stays on the map: it
+                    // used to be removed whenever that peak's marker — or another peak's marker
+                    // using the same GPX file (two summits on one hike) — was merged into a
+                    // cluster with nearby peaks, e.g. after zooming out to see the whole track.
+                    if (t._nuIsLoc || pmLoc && pmLoc.gpx && t._nuGpxUrl === pmLoc.gpx) h[t._nuGpxUrl] && o && !C.hasLayer(o) && C.addLayer(o);
+                    else if (n === t) h[t._nuGpxUrl] ? o && !C.hasLayer(o) && C.addLayer(o) : (h[t._nuGpxUrl] = !0, V(t._nuGpxUrl, t._nuIsLoc || !1));
                     else if (n && n !== t) o && C.hasLayer(o) && C.removeLayer(o);
                     else if (o && C.hasLayer(o)) {
                       var a = v[t._nuGpxUrl];
@@ -404,6 +418,33 @@ jQuery(document).ready(function(e) {
               }
             }
 
+            // Zoom the map so the whole track of the map's own peak is in view. The map first
+            // opens centred on the peak at the configured zoom; on a long hike that could leave
+            // most of the track outside the frame. The peak itself is kept in the frame too
+            // (when it is near the track). Not done if the visitor has already moved/zoomed
+            // the map, or with fit="no" on the shortcode. A map that is hidden when the track
+            // loads (a tab, an accordion) is fitted the moment it gets a size.
+            function pmFitTrack(b) {
+              if ("no" === r.fit_track || pmUserMoved || !b || !b.isValid()) return;
+              var ll = pmLoc && pmLoc.latlng;
+              ll && b.pad(1).contains(ll) && (b = L.latLngBounds(b.getSouthWest(), b.getNorthEast()).extend(ll));
+              var go = function() {
+                pmUserMoved || (pmFitting = !0, C.fitBounds(b, {
+                  padding: [24, 24],
+                  maxZoom: 16,
+                  animate: !1
+                }), pmFitting = !1)
+              };
+              var sz = C.getSize();
+              if (sz.x > 0 && sz.y > 0) go();
+              else if ("function" == typeof window.ResizeObserver) {
+                var ro = new ResizeObserver(function() {
+                  C.getContainer().clientWidth > 0 && C.getContainer().clientHeight > 0 && (ro.disconnect(), C.invalidateSize(), go())
+                });
+                ro.observe(C.getContainer())
+              }
+            }
+
             // The peak whose track gets the elevation profile (the map's data-loc peak), with
             // its registered height and position, so an add-on can relate the profile to it.
             // Declared without an initializer on purpose: this line runs AFTER Q() has
@@ -419,6 +460,7 @@ jQuery(document).ready(function(e) {
                     break
                   } if (n && (pmLoc = {
                   name: n.name || "",
+                  gpx: n.gpx_url || "",
                   hoyde_m: null == n.hoyde_m || "" === n.hoyde_m ? null : parseFloat(n.hoyde_m),
                   latlng: n.position ? H(n.position) : null
                 }), n && n.position) {
@@ -510,7 +552,7 @@ jQuery(document).ready(function(e) {
                         $(e, i), e.points.forEach(function(e) {
                           p.push([e.lat, e.lon])
                         })
-                      }), p.length && (v[t] = L.latLngBounds(p)), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
+                      }), p.length && (v[t] = L.latLngBounds(p)), n && p.length && pmFitTrack(v[t]), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
                     }
                   }
                   g[t] = i, q(a, function(e) {
@@ -578,11 +620,17 @@ jQuery(document).ready(function(e) {
                   var d0 = out[0].dist;
                   out.forEach(function(p) { p.dist -= d0 });
                 }
+                out.total = dist;
                 return out;
               }
-              var r = collect(n);
+              var rt = collect(n),
+                r = rt;
               r.length < 2 && (r = collect(routes));
-              var i = r.length ? r[r.length - 1].dist : 0;
+              var i = r.length ? r[r.length - 1].dist : 0,
+                // 📏 shows the whole track's length (every point, within segments) — the same
+                // figure PeakMaps stores for the peaks table — not just the stretch that has
+                // elevation data. Tracks if the file has any, otherwise its routes.
+                totalLen = (n && n.length ? rt.total : r.total) || i;
 
               // Fewer than two points with elevation, or a recording that never moved (all
               // points at one spot — the x axis would divide by zero): no profile to show.
@@ -664,7 +712,7 @@ jQuery(document).ready(function(e) {
                     _sm && "number" == typeof _sm.ele && isFinite(_sm.ele) && (topShown = _sm.ele, topTitle = _sm.title || "")
                   } catch (x) {}
                 }
-                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(i) + "</b></span>");
+                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(totalLen) + "</b></span>");
                 var st = t.data("pmElev");
                 st || (st = {}, t.data("pmElev", st), pmElevSetup(st));
                 st.n = n, st.min = r, st.max = l, st.span = i, st.draw();
@@ -883,10 +931,11 @@ jQuery(document).ready(function(e) {
               return e >= 1e3 ? nuNum(e / 1e3, 2) + " km" : Math.round(e) + " m"
             }
 
-            // Total length in the header, rounded to the nearest half kilometre (metres for
-            // tracks under 1 km — those used to show "0 km" or "0,5 km").
+            // Total length in the header: one decimal in km (metres under 1 km) — the same
+            // rounding as the Length column in the peaks table, so both show e.g. "10,4 km".
             function tk(e) {
-              return e < 1e3 ? Math.round(e) + " m" : nuNum(Math.round(e / 500) / 2, 1) + " km"
+              var v = (Math.round(e / 100) / 10).toFixed(1);
+              return e < 1e3 ? Math.round(e) + " m" : ("," === nuDecSep() ? v.replace(".", ",") : v) + " km"
             }
 
             // Colour + alpha for the fill gradient. Accepts #rgb / #rrggbb; anything else

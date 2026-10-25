@@ -14,6 +14,14 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function peakmaps_register_frontend_assets() {
     if ( is_admin() ) { return; }
+    // Runs once. The shortcodes call this themselves before enqueuing: in a block theme the
+    // page content (and so the shortcode) is rendered BEFORE 'wp_enqueue_scripts' fires,
+    // and wp_add_inline_script() on a not-yet-registered handle is silently dropped — which
+    // left block-theme sites without the map's GPX loader settings (nu_lazy, so tracks never
+    // drew) and without the peaks table's script (filters, sorting and paging did nothing).
+    static $done = false;
+    if ( $done ) { return; }
+    $done = true;
 
     wp_register_script( 'peakmaps-leaflet',       PEAKMAPS_URL . 'assets/js/leaflet.js',               array(),                                          PEAKMAPS_VERSION, true );
     wp_register_script( 'peakmaps-markercluster', PEAKMAPS_URL . 'assets/js/leaflet.markercluster.js',  array( 'peakmaps-leaflet' ),                            PEAKMAPS_VERSION, true );

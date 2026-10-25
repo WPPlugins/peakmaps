@@ -83,6 +83,8 @@ class PeakMaps_Peaks_Shortcode {
             'name'       => __('Name','peakmaps'),
             'hoyde'      => __('Height','peakmaps'),
             'hoyde_m'    => __('Height (m)','peakmaps'),
+            'lengde'     => __('Length','peakmaps'),
+            'stigning'   => __('Ascent','peakmaps'),
             'kommune'    => __('Municipality','peakmaps'),
             'fylke'      => __('County','peakmaps'),
             'besokt'     => __('Visited','peakmaps'),
@@ -109,6 +111,8 @@ class PeakMaps_Peaks_Shortcode {
             'county'        => '',          // filter: ett fylke
             'min_elevation' => '',          // filter: nedre høydegrense (m)
             'max_elevation' => '',          // filter: øvre høydegrense (m)
+            'min_length'    => '',          // filter: korteste tur (km), fra lagret sporlengde
+            'max_length'    => '',          // filter: lengste tur (km)
             'search'        => '',          // filter: søk i navn
             'visited'       => '',          // filter: 'ja' = bare besøkte, 'nei' = bare ikke-besøkte
             'columns'       => 'name,hoyde,kommune,fylke,besokt,gpx', // hvilke kolonner vises. 'lenke' ("Read more") er IKKE med som standard: navnekolonnen lenker allerede til samme URL, så den ville bare duplisert lenken. Legg den til eksplisitt om ønskelig.
@@ -128,6 +132,8 @@ class PeakMaps_Peaks_Shortcode {
         $atts['fylke']     = $atts['county'];
         $atts['min_hoyde'] = $atts['min_elevation'];
         $atts['max_hoyde'] = $atts['max_elevation'];
+        $atts['min_lengde'] = $atts['min_length'];
+        $atts['max_lengde'] = $atts['max_length'];
         $atts['sok']       = $atts['search'];
         $atts['besokt']    = $atts['visited'];
         $atts['kolonner']  = $atts['columns'];
@@ -149,7 +155,7 @@ class PeakMaps_Peaks_Shortcode {
             return $v;
         };
         $atts['besokt']     = $yn( $atts['besokt'] );
-        $sort_alias = array( 'elevation' => 'hoyde_m', 'height' => 'hoyde_m', 'municipality' => 'kommune', 'county' => 'fylke', 'visited' => 'besokt' );
+        $sort_alias = array( 'elevation' => 'hoyde_m', 'height' => 'hoyde_m', 'municipality' => 'kommune', 'county' => 'fylke', 'visited' => 'besokt', 'length' => 'lengde_m', 'ascent' => 'stigning_m' );
         $sk = strtolower( trim( (string) $atts['sorter'] ) );
         if ( isset( $sort_alias[ $sk ] ) ) { $atts['sorter'] = $sort_alias[ $sk ]; }
 
@@ -162,6 +168,9 @@ class PeakMaps_Peaks_Shortcode {
             'fylke'      => sanitize_text_field( $atts['fylke'] ),
             'min_hoyde'  => $atts['min_hoyde'] !== '' ? floatval( $atts['min_hoyde'] ) : '',
             'max_hoyde'  => $atts['max_hoyde'] !== '' ? floatval( $atts['max_hoyde'] ) : '',
+            // Length filters are given in km (attribute and filter row) and stored in metres.
+            'min_lengde' => self::km_to_m( $atts['min_lengde'] ),
+            'max_lengde' => self::km_to_m( $atts['max_lengde'] ),
             'sok'        => sanitize_text_field( $atts['sok'] ),
             'besokt'     => sanitize_text_field( $atts['besokt'] ),
             'synlig'     => ( PeakMaps_Database::setting( 'show_hidden_table', 'no' ) === 'yes' ) ? 'all' : 1,
@@ -176,13 +185,13 @@ class PeakMaps_Peaks_Shortcode {
         $filters = apply_filters( 'peakmaps_table_filters', $filters, $atts );
 
         $kolonner   = array_map( 'trim', explode( ',', $atts['kolonner'] ) );
-        $col_alias  = array( 'elevation' => 'hoyde', 'height' => 'hoyde', 'municipality' => 'kommune', 'county' => 'fylke', 'visited' => 'besokt', 'link' => 'lenke', 'position' => 'posisjon' );
+        $col_alias  = array( 'elevation' => 'hoyde', 'height' => 'hoyde', 'municipality' => 'kommune', 'county' => 'fylke', 'visited' => 'besokt', 'link' => 'lenke', 'position' => 'posisjon', 'length' => 'lengde', 'ascent' => 'stigning' );
         $kolonner   = array_map( function ( $t ) use ( $col_alias ) { return isset( $col_alias[ $t ] ) ? $col_alias[ $t ] : $t; }, $kolonner );
         $klasse     = sanitize_html_class( $atts['klasse'] );
 
         // Hvilke enkeltfelt vises i filterraden. Tomt (standard) = ingen felt vises —
         // filtre må angis eksplisitt for at noe skal dukke opp i filterraden.
-        $filtre_alias = array( 'search' => 'sok', 'municipality' => 'kommune', 'county' => 'fylke', 'height' => 'hoyde', 'elevation' => 'hoyde' );
+        $filtre_alias = array( 'search' => 'sok', 'municipality' => 'kommune', 'county' => 'fylke', 'height' => 'hoyde', 'elevation' => 'hoyde', 'length' => 'lengde' );
         // Lets an add-on register its own filtre-list aliases (e.g. a custom label that
         // should map to one of its own filter keys), the same way it registers its own
         // attributes and filter values above.
@@ -260,6 +269,22 @@ class PeakMaps_Peaks_Shortcode {
                 </label>
                 <?php endif; ?>
 
+                <?php if ( $show_field( 'lengde' ) ) : ?>
+                <label>
+                    <?php esc_html_e('Min. length (km)','peakmaps'); ?>
+                    <input type="number" class="nu-f-lmin" min="0" step="0.5" placeholder="<?php echo esc_attr__('e.g. 5','peakmaps'); ?>"
+                           value="<?php echo esc_attr( self::m_to_km( $filters['min_lengde'] ) ); ?>"
+                           onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:80px">
+                </label>
+
+                <label>
+                    <?php esc_html_e('Max. length (km)','peakmaps'); ?>
+                    <input type="number" class="nu-f-lmax" min="0" step="0.5" placeholder="<?php echo esc_attr__('e.g. 10','peakmaps'); ?>"
+                           value="<?php echo esc_attr( self::m_to_km( $filters['max_lengde'] ) ); ?>"
+                           onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:80px">
+                </label>
+                <?php endif; ?>
+
                 <?php if ( $show_field( 'sok' ) ) : ?>
                 <label>
                     <?php esc_html_e('Search','peakmaps'); ?>
@@ -291,6 +316,8 @@ class PeakMaps_Peaks_Shortcode {
              data-fylke="<?php echo esc_attr( $filters['fylke'] ); ?>"
              data-min="<?php echo esc_attr( $filters['min_hoyde'] ); ?>"
              data-max="<?php echo esc_attr( $filters['max_hoyde'] ); ?>"
+             data-lmin="<?php echo esc_attr( self::m_to_km( $filters['min_lengde'] ) ); ?>"
+             data-lmax="<?php echo esc_attr( self::m_to_km( $filters['max_lengde'] ) ); ?>"
              data-sok="<?php echo esc_attr( $filters['sok'] ); ?>"
              data-besokt="<?php echo esc_attr( $filters['besokt'] ); ?>"
              data-radnr="<?php echo $radnr ? '1' : '0'; ?>"
@@ -306,7 +333,7 @@ class PeakMaps_Peaks_Shortcode {
              data-nonce="<?php echo esc_attr( wp_create_nonce( 'peakmaps_list_peaks' ) ); ?>">
 
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_table() escapes every value it outputs internally (esc_html/esc_attr/esc_url throughout).
-            echo $this->render_table( $rows, $total, $kolonner, $klasse, 0, intval( $atts['grense'] ), $radnr ); ?>
+            echo $this->render_table( $rows, $total, $kolonner, $klasse, 0, intval( $atts['grense'] ), $radnr, $filters['sorter'], $filters['retning'] ); ?>
 
         </div>
         </div>
@@ -386,6 +413,10 @@ class PeakMaps_Peaks_Shortcode {
                     var fMin = form.querySelector('.nu-f-min');
                     var fMax = form.querySelector('.nu-f-max');
                     var fSok = form.querySelector('.nu-f-sok');
+                    var fLmin = form.querySelector('.nu-f-lmin');
+                    var fLmax = form.querySelector('.nu-f-lmax');
+                    if (fLmin) wrap.dataset.lmin    = fLmin.value;
+                    if (fLmax) wrap.dataset.lmax    = fLmax.value;
                     if (fKom) wrap.dataset.kommune = fKom.value;
                     if (fFyl) wrap.dataset.fylke    = fFyl.value;
                     if (fMin) wrap.dataset.min      = fMin.value;
@@ -427,6 +458,8 @@ class PeakMaps_Peaks_Shortcode {
                     fylke:     wrap.dataset.fylke   || '',
                     min_hoyde: wrap.dataset.min     || '',
                     max_hoyde: wrap.dataset.max     || '',
+                    min_lengde: wrap.dataset.lmin   || '',
+                    max_lengde: wrap.dataset.lmax   || '',
                     sok:       wrap.dataset.sok     || '',
                     besokt:    wrap.dataset.besokt  || '',
                     sorter:    wrap.dataset.sorter  || 'hoyde_m',
@@ -468,7 +501,7 @@ class PeakMaps_Peaks_Shortcode {
     }
 
     /** Rendrer selve tabellen som HTML. */
-    public function render_table( $rows, $total, $kolonner, $klasse = '', $offset = 0, $grense = 100, $radnr = false ) {
+    public function render_table( $rows, $total, $kolonner, $klasse = '', $offset = 0, $grense = 100, $radnr = false, $sorter = 'hoyde_m', $retning = 'desc' ) {
         $labels = $this->column_labels();
 
         if ( ! $rows ) {
@@ -483,11 +516,15 @@ class PeakMaps_Peaks_Shortcode {
             'kommune' => 'kommune',
             'fylke'   => 'fylke',
             'besokt'  => 'besokt',
+            'lengde'  => 'lengde_m',
+            'stigning'=> 'stigning_m',
         );
 
         $cls      = 'nu-topper-table' . ( $klasse ? ' ' . esc_attr( $klasse ) : '' );
-        $current_sorter  = $filters['sorter']  ?? 'hoyde_m';
-        $current_retning = $filters['retning'] ?? 'desc';
+        // (These used to read an undefined $filters, so the arrow on the sorted column
+        // always sat on Height, whatever the table was actually sorted by.)
+        $current_sorter  = $sorter;
+        $current_retning = 'asc' === strtolower( (string) $retning ) ? 'asc' : 'desc';
         // Bare vis "Viser X–Y av Z" når det faktisk er flere sider — ellers er den
         // redundant (man ser jo allerede alle toppene rett under).
         $html = '';
@@ -639,6 +676,10 @@ class PeakMaps_Peaks_Shortcode {
                 return esc_html( $row['hoyde_tekst'] ?: ( $row['hoyde_m'] ? number_format( $row['hoyde_m'], 0, ',', ' ' ) . ' moh' : '–' ) );
             case 'hoyde_m':
                 return $row['hoyde_m'] !== null ? esc_html( number_format( $row['hoyde_m'], 0, ',', ' ' ) ) : '–';
+            case 'lengde':
+                return esc_html( PeakMaps_Gpx_Stats::fmt_length( $row['lengde_m'] ?? null ) );
+            case 'stigning':
+                return esc_html( PeakMaps_Gpx_Stats::fmt_ascent( $row['stigning_m'] ?? null ) );
             case 'kommune':
                 return esc_html( $row['kommune'] ?: '–' );
             case 'fylke':
@@ -703,6 +744,8 @@ class PeakMaps_Peaks_Shortcode {
             'fylke'     => sanitize_text_field( $params['fylke']     ?? '' ),
             'min_hoyde' => $min_hoyde_raw !== '' ? floatval( $min_hoyde_raw ) : '',
             'max_hoyde' => $max_hoyde_raw !== '' ? floatval( $max_hoyde_raw ) : '',
+            'min_lengde' => self::km_to_m( $params['min_lengde'] ?? '' ),
+            'max_lengde' => self::km_to_m( $params['max_lengde'] ?? '' ),
             'sok'       => sanitize_text_field( $params['sok']       ?? '' ),
             'besokt'    => sanitize_text_field( $params['besokt']    ?? '' ),
             'synlig'    => ( PeakMaps_Database::setting( 'show_hidden_table', 'no' ) === 'yes' ) ? 'all' : 1,
@@ -729,7 +772,18 @@ class PeakMaps_Peaks_Shortcode {
 
         $radnr = in_array( (string) ( $params['radnr'] ?? '0' ), array( '1', 'yes', 'ja', 'true', 'on' ), true );
 
-        return $this->render_table( $rows, $total, $kolonner, '', $filters['offset'], $filters['grense'], $radnr );
+        return $this->render_table( $rows, $total, $kolonner, '', $filters['offset'], $filters['grense'], $radnr, $filters['sorter'], $filters['retning'] );
+    }
+
+    /** Kilometres from a shortcode attribute / filter field ("7,5" or "7.5") as metres, or ''. */
+    private static function km_to_m( $v ) {
+        $v = str_replace( ',', '.', trim( (string) $v ) );
+        return ( '' !== $v && is_numeric( $v ) ) ? (float) $v * 1000 : '';
+    }
+
+    /** Metres back to kilometres for a form field, or ''. */
+    private static function m_to_km( $v ) {
+        return ( '' === $v || null === $v ) ? '' : rtrim( rtrim( number_format( (float) $v / 1000, 2, '.', '' ), '0' ), '.' );
     }
 
     /** Enqueue assets én gang per side. */
@@ -737,6 +791,9 @@ class PeakMaps_Peaks_Shortcode {
         static $done = false;
         if ( $done ) { return; }
         $done = true;
+        // Register now if this runs before 'wp_enqueue_scripts' (block themes), so the
+        // table's inline script isn't dropped. See peakmaps_register_frontend_assets().
+        peakmaps_register_frontend_assets();
         wp_enqueue_style( 'peakmaps-topper' );   // cachebart stilark (erstattar inline <style>)
         wp_enqueue_script( 'jquery' );
         wp_enqueue_script( 'peakmaps-combobox' );

@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class PeakMaps_Database {
 
-    const DB_VERSION  = '1.8'; // + vis_markor (vis markør når sporet tegnes); default 1
+    const DB_VERSION  = '1.9'; // + lengde_m, stigning_m, spor_avstand_m, gpx_status, gpx_stats_key (lagret sporstatistikk)
     const DB_OPTION   = 'nu_db_version';
     const TABLE_PEAKS = 'peakmaps_peaks';
 
@@ -30,6 +30,9 @@ class PeakMaps_Database {
         $t       = self::table();
         $charset = $wpdb->get_charset_collate();
 
+        // No SQL comments inside this statement: dbDelta() copies each column line verbatim
+        // into an "ALTER TABLE … CHANGE COLUMN" on an existing table, and a trailing
+        // "-- comment" there made that query fail with a syntax error on every upgrade.
         $sql = "CREATE TABLE $t (
             id           bigint(20) unsigned NOT NULL AUTO_INCREMENT,
             name         varchar(255)        NOT NULL DEFAULT '',
@@ -40,13 +43,18 @@ class PeakMaps_Database {
             hoyde_m      float                        DEFAULT NULL,
             kommune      varchar(255)                 DEFAULT '',
             fylke        varchar(255)                 DEFAULT '',
-            besokt       varchar(100)                 DEFAULT '',  -- 'Besøkt'-felt
+            besokt       varchar(100)                 DEFAULT '',
             slug         varchar(255)                 DEFAULT '',
             synlig       tinyint(1)          NOT NULL DEFAULT 1,
             vis_markor   tinyint(1)          NOT NULL DEFAULT 1,
             import_hash  varchar(64)         NOT NULL DEFAULT '',
             opprettet    datetime            NOT NULL DEFAULT CURRENT_TIMESTAMP,
             downloads    bigint(20) unsigned NOT NULL DEFAULT 0,
+            lengde_m       float                      DEFAULT NULL,
+            stigning_m     float                      DEFAULT NULL,
+            spor_avstand_m float                      DEFAULT NULL,
+            gpx_status     tinyint(1)        NOT NULL DEFAULT 0,
+            gpx_stats_key  varchar(32)       NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
             UNIQUE KEY   uq_hash    (import_hash),
             UNIQUE KEY   uq_slug    (slug),
@@ -84,6 +92,24 @@ class PeakMaps_Database {
             }
             if ( ! in_array( 'vis_markor', $existing, true ) ) {
                 $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN vis_markor tinyint(1) NOT NULL DEFAULT 1 AFTER synlig', $t ) );
+            }
+            // Lagret sporstatistikk (lengde, stigning, avstand spor–topp), beregnet fra
+            // GPX-fila på serveren — se PeakMaps_Gpx_Stats. gpx_stats_key er tom til raden
+            // er beregnet, så eksisterende topper blir plukket opp og beregnet etter tur.
+            if ( ! in_array( 'lengde_m', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN lengde_m float DEFAULT NULL', $t ) );
+            }
+            if ( ! in_array( 'stigning_m', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN stigning_m float DEFAULT NULL', $t ) );
+            }
+            if ( ! in_array( 'spor_avstand_m', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN spor_avstand_m float DEFAULT NULL', $t ) );
+            }
+            if ( ! in_array( 'gpx_status', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN gpx_status tinyint(1) NOT NULL DEFAULT 0', $t ) );
+            }
+            if ( ! in_array( 'gpx_stats_key', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN gpx_stats_key varchar(32) NOT NULL DEFAULT ''", $t ) );
             }
             // Legg til manglende indekser. dbDelta() over skal normalt allerede ha lagt
             // til uq_slug/idx_fylke/idx_synlig hvis de manglet (de står i CREATE TABLE-
@@ -438,6 +464,14 @@ class PeakMaps_Database {
             $where[]  = 'hoyde_m <= %f';
             $params[] = (float) $f['max_hoyde'];
         }
+        if ( isset( $f['min_lengde'] ) && $f['min_lengde'] !== '' ) {
+            $where[]  = 'lengde_m >= %f';
+            $params[] = (float) $f['min_lengde'];
+        }
+        if ( isset( $f['max_lengde'] ) && $f['max_lengde'] !== '' ) {
+            $where[]  = 'lengde_m <= %f';
+            $params[] = (float) $f['max_lengde'];
+        }
         if ( ! empty( $f['sok'] ) ) {
             $where[]  = 'name LIKE %s';
             $params[] = '%' . $wpdb->esc_like( $f['sok'] ) . '%';
@@ -467,7 +501,7 @@ class PeakMaps_Database {
         // plain identifiers first, so $sorter — which is interpolated into ORDER BY, where
         // $wpdb->prepare() placeholders cannot be used — can only ever be a bare column name.
         $allowed_sort = apply_filters( 'peakmaps_sortable_columns', array( 'name', 'hoyde_m', 'kommune', 'fylke', 'opprettet', 'besokt',
-            'slug', 'downloads', 'synlig' ) );
+            'slug', 'downloads', 'synlig', 'lengde_m', 'stigning_m' ) );
         $allowed_sort = array_filter( (array) $allowed_sort, static function( $col ) {
             return is_string( $col ) && preg_match( '/^[A-Za-z0-9_]+$/', $col );
         } );
@@ -517,6 +551,9 @@ class PeakMaps_Database {
                 // CASE-guard keeps MySQL from warning on the non-numeric rows.
                 $num        = "CAST(CASE WHEN IFNULL($sorter,'') REGEXP '^[[:space:]]*-?[0-9]+([.,][0-9]+)?[[:space:]]*$' THEN REPLACE(REPLACE($sorter,' ',''),',','.') ELSE NULL END AS DECIMAL(20,6))";
                 $order_expr = "$num $retning, " . $txt( $sorter ) . " $retning";
+            } elseif ( in_array( $sorter, array( 'lengde_m', 'stigning_m' ), true ) ) {
+                // Peaks without a track (no value) last, in both directions.
+                $order_expr = "($sorter IS NULL) ASC, $sorter $retning";
             } else {
                 $order_expr = "$sorter $retning";
             }
@@ -558,6 +595,8 @@ class PeakMaps_Database {
         }
         if ( isset( $f['min_hoyde'] ) && $f['min_hoyde'] !== '' ) { $where[] = 'hoyde_m >= %f'; $p[] = (float) $f['min_hoyde']; }
         if ( isset( $f['max_hoyde'] ) && $f['max_hoyde'] !== '' ) { $where[] = 'hoyde_m <= %f'; $p[] = (float) $f['max_hoyde']; }
+        if ( isset( $f['min_lengde'] ) && $f['min_lengde'] !== '' ) { $where[] = 'lengde_m >= %f'; $p[] = (float) $f['min_lengde']; }
+        if ( isset( $f['max_lengde'] ) && $f['max_lengde'] !== '' ) { $where[] = 'lengde_m <= %f'; $p[] = (float) $f['max_lengde']; }
         if ( ! empty( $f['sok'] ) )          { $where[] = 'name LIKE %s';  $p[] = '%' . $wpdb->esc_like( $f['sok'] ) . '%'; }
         if ( ! empty( $f['q'] ) ) {
             $like = '%' . $wpdb->esc_like( $f['q'] ) . '%';

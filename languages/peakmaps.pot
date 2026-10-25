@@ -1085,3 +1085,60 @@ msgstr ""
 #: includes/admin/nu_peaks_admin.php
 msgid "Open the post in a new tab"
 msgstr ""
+
+msgid "Length"
+msgstr ""
+
+msgid "Ascent"
+msgstr ""
+
+msgid "Recalculate length and ascent"
+msgstr ""
+
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#, php-format
+msgid "Working out length and ascent from the GPX files… (%d left)"
+msgstr ""
+
+msgid "The GPX file could not be downloaded. Check the link."
+msgstr ""
+
+msgid "The link does not point to a readable GPX file."
+msgstr ""
+
+#, php-format
+msgid "The track never comes closer to the peak than %s. Check that the right GPX file and position are set."
+msgstr ""
+
+msgid "Min. length (km)"
+msgstr ""
+
+msgid "Max. length (km)"
+msgstr ""
+
+msgid "e.g. 5"
+msgstr ""
+
+msgid "e.g. 10"
+msgstr ""
+
+msgid "Min./max. length"
+msgstr ""
+
+msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
+msgstr ""
+
+msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
+msgstr ""
+
+msgid "Only tracks at least X km long (decimals allowed: <code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
+msgstr ""
+
+msgid "Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes under 10 km."
+msgstr ""
+
+msgid "<code>\"no\"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map)."
+msgstr ""

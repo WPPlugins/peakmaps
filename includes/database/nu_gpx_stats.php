@@ -1,0 +1,499 @@
+<?php
+/**
+ * PeakMaps — track statistics stored with each peak.
+ *
+ * When a peak's GPX file is saved, its length, total ascent and how close the track comes
+ * to the peak's own position are worked out here, on the server, and stored on the peak
+ * row. That lets the peaks table sort and filter by length/ascent, and lets the admin warn
+ * about a GPX file that never reaches its peak (usually the wrong file).
+ *
+ * The numbers follow the elevation profile under the map exactly (assets/src/nu_script.js):
+ *  - distance is summed within each <trkseg>; a gap between segments or tracks is not
+ *    counted (it isn't drawn on the map either);
+ *  - routes (<rte>) are used only when the file has no track elevation;
+ *  - ascent is smoothed over a window measured in metres and integrated with a 2 m dead
+ *    zone, so GPS noise doesn't pile up.
+ *
+ * Each row carries a fingerprint (gpx_stats_key) of what its numbers were computed from —
+ * GPX URL, position and the high-resolution GPX setting. A row whose fingerprint no longer
+ * matches (new peak, CSV import, edited GPX link or position, changed setting) is picked up
+ * and recomputed by the admin list page in small batches; see pending_ids().
+ */
+
+if ( ! defined( 'ABSPATH' ) ) { exit; }
+
+class PeakMaps_Gpx_Stats {
+
+    /** Bump to recompute every peak after a change to the calculation itself. */
+    const VERSION = '1';
+
+    /** gpx_status values. */
+    const OK         = 0;
+    const NO_GPX     = 0;
+    const FETCH_FAIL = 1;
+    const NOT_GPX    = 2;
+
+    /** Largest GPX file read (bytes). */
+    const MAX_BYTES = 31457280; // 30 MB
+
+    /** Distance (m) beyond which the track is reported as not reaching its peak. */
+    public static function far_threshold() {
+        return (float) apply_filters( 'peakmaps_gpx_far_threshold', 250 );
+    }
+
+    /** Whether the map loads the high-resolution «F» variant of each GPX file. */
+    private static function hires() {
+        return 'yes' === PeakMaps_Database::setting( 'hires_gpx', 'no' );
+    }
+
+    /** The fingerprint suffix shared by PHP (stats_key) and SQL (pending_ids). */
+    private static function key_suffix() {
+        return '|' . ( self::hires() ? 'F' : '' ) . '|v' . self::VERSION;
+    }
+
+    /** Fingerprint of what a row's numbers are computed from. */
+    public static function stats_key( $row ) {
+        return md5( (string) ( $row['gpx_url'] ?? '' ) . '|' . (string) ( $row['position'] ?? '' ) . self::key_suffix() );
+    }
+
+    /**
+     * IDs of peaks whose stored numbers are missing or out of date.
+     *
+     * @param int $limit Max IDs returned (0 = count only, see pending_count()).
+     * @return int[]
+     */
+    public static function pending_ids( $limit = 5 ) {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own custom table, no WP API; must reflect the live table state, so not cached.
+        return array_map( 'intval', (array) $wpdb->get_col( $wpdb->prepare(
+            "SELECT id FROM %i WHERE gpx_stats_key <> MD5(CONCAT(IFNULL(gpx_url,''),'|',IFNULL(position,''),%s)) ORDER BY id ASC LIMIT %d",
+            PeakMaps_Database::table(), self::key_suffix(), max( 1, (int) $limit )
+        ) ) );
+    }
+
+    /** Number of peaks whose stored numbers are missing or out of date. */
+    public static function pending_count() {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own custom table, no WP API; must reflect the live table state, so not cached.
+        return (int) $wpdb->get_var( $wpdb->prepare(
+            "SELECT COUNT(*) FROM %i WHERE gpx_stats_key <> MD5(CONCAT(IFNULL(gpx_url,''),'|',IFNULL(position,''),%s))",
+            PeakMaps_Database::table(), self::key_suffix()
+        ) );
+    }
+
+    /**
+     * Compute and store the numbers for one peak.
+     *
+     * @param int  $id    Peak ID.
+     * @param bool $force Recompute even when the fingerprint is current.
+     * @return array|null The stored values (see compute()), or null if the peak doesn't exist.
+     */
+    public static function update_peak( $id, $force = false ) {
+        global $wpdb;
+        $row = PeakMaps_Database::get_peak( $id );
+        if ( ! $row ) { return null; }
+        $key = self::stats_key( $row );
+        if ( ! $force && isset( $row['gpx_stats_key'] ) && $row['gpx_stats_key'] === $key ) {
+            return array(
+                'lengde_m'       => null === $row['lengde_m'] ? null : (float) $row['lengde_m'],
+                'stigning_m'     => null === $row['stigning_m'] ? null : (float) $row['stigning_m'],
+                'spor_avstand_m' => null === $row['spor_avstand_m'] ? null : (float) $row['spor_avstand_m'],
+                'gpx_status'     => (int) $row['gpx_status'],
+            );
+        }
+        $stats = self::compute( (string) $row['gpx_url'], (string) $row['position'] );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $wpdb->update() is the WP-core-recommended way to update our own custom table; there is no WP API for it, and updates are never cached.
+        $wpdb->update(
+            PeakMaps_Database::table(),
+            array_merge( $stats, array( 'gpx_stats_key' => $key ) ),
+            array( 'id' => (int) $id )
+        );
+        return $stats;
+    }
+
+    /**
+     * Fetch, parse and measure one GPX file.
+     *
+     * @return array { lengde_m, stigning_m, spor_avstand_m, gpx_status } (floats or null).
+     */
+    public static function compute( $gpx_url, $position ) {
+        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'gpx_status' => self::NO_GPX );
+        if ( '' === trim( $gpx_url ) ) { return $empty; }
+
+        $body = null;
+        if ( self::hires() ) {
+            $hi = preg_replace( '/(\.gpx)(\?|#|$)/i', 'F$1$2', $gpx_url, 1 );
+            if ( $hi !== $gpx_url ) { $body = self::fetch( $hi ); }
+        }
+        if ( null === $body ) { $body = self::fetch( $gpx_url ); }
+        if ( null === $body ) { return array_merge( $empty, array( 'gpx_status' => self::FETCH_FAIL ) ); }
+
+        wp_raise_memory_limit( 'admin' ); // a very long track (100 000+ points) needs room
+        $parsed = self::parse( $body );
+        if ( null === $parsed ) { return array_merge( $empty, array( 'gpx_status' => self::NOT_GPX ) ); }
+
+        $m    = self::measure( $parsed );
+        $peak = self::position_latlon( $position );
+        return array(
+            'lengde_m'       => $m['length'] > 0 ? round( $m['length'], 1 ) : null,
+            'stigning_m'     => ( null === $m['ascent'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['ascent'], 1 ),
+            'spor_avstand_m' => $peak ? self::min_distance( $parsed, $peak[0], $peak[1] ) : null,
+            'gpx_status'     => self::OK,
+        );
+    }
+
+    /**
+     * Read a GPX file: straight from disk when it lives in this site's uploads folder
+     * (no HTTP round trip, works where loopback requests are blocked), otherwise over HTTP.
+     *
+     * @return string|null File contents, or null if it can't be read.
+     */
+    public static function fetch( $url ) {
+        $uploads = wp_get_upload_dir();
+        if ( empty( $uploads['error'] ) && ! empty( $uploads['baseurl'] ) ) {
+            $path = (string) wp_parse_url( $url, PHP_URL_PATH );
+            $base = (string) wp_parse_url( $uploads['baseurl'], PHP_URL_PATH );
+            $host = (string) wp_parse_url( $url, PHP_URL_HOST );
+            $home = (string) wp_parse_url( $uploads['baseurl'], PHP_URL_HOST );
+            if ( $host && strtolower( $host ) === strtolower( $home ) && '' !== $base && 0 === strpos( $path, $base . '/' ) ) {
+                $rel  = rawurldecode( substr( $path, strlen( $base ) ) );
+                $file = wp_normalize_path( $uploads['basedir'] . $rel );
+                $root = wp_normalize_path( $uploads['basedir'] ) . '/';
+                // A link into this site's own uploads folder is answered from disk only: if the
+                // file isn't there, an HTTP request to ourselves wouldn't find it either (and a
+                // loopback request can hang until it times out on some hosts).
+                if ( false !== strpos( $rel, '..' ) || 0 !== strpos( $file, $root ) || ! is_readable( $file ) ) {
+                    return null;
+                }
+                $size = filesize( $file );
+                if ( false === $size || $size > self::MAX_BYTES ) {
+                    return null;
+                }
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading a local file inside the uploads folder (path checked above); WP_Filesystem is meant for writing and needs credentials on some hosts.
+                $body = file_get_contents( $file );
+                return false === $body ? null : $body;
+            }
+        }
+        $resp = wp_safe_remote_get( $url, array(
+            'timeout'             => 15,
+            'redirection'         => 3,
+            'limit_response_size' => self::MAX_BYTES,
+        ) );
+        if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
+            return null;
+        }
+        return (string) wp_remote_retrieve_body( $resp );
+    }
+
+    /**
+     * Parse GPX into track segments and routes, streaming (XMLReader), so a large file
+     * doesn't have to be held as a DOM tree. Entities are never substituted and no
+     * network access happens during the parse (no LIBXML_NOENT; LIBXML_NONET).
+     *
+     * @return array|null array( 'tracks' => segments[], 'routes' => segments[] ), each
+     *                    segment a list of array( lat, lon, ele|null ); null if not GPX.
+     */
+    public static function parse( $body ) {
+        if ( ! class_exists( 'XMLReader' ) || '' === trim( (string) $body ) ) { return null; }
+        $r = new XMLReader();
+        $prev = libxml_use_internal_errors( true );
+        if ( ! $r->XML( (string) $body, null, LIBXML_NONET ) ) {
+            libxml_use_internal_errors( $prev );
+            return null;
+        }
+        $tracks = array();
+        $routes = array();
+        $root   = null;
+        $seg    = null;   // current list being filled (reference into $tracks/$routes)
+        $kind   = null;   // 'trk' | 'rte'
+        $pt     = null;   // current point
+        $in_ele = false;
+        $ok     = true;
+
+        while ( true ) {
+            $read = @$r->read(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- malformed XML is reported through libxml's internal error list (enabled above) and ends the loop; the @ only keeps a warning out of the page.
+            if ( ! $read ) { break; }
+            $type = $r->nodeType;
+            $name = $r->localName;
+            if ( XMLReader::ELEMENT === $type ) {
+                if ( null === $root ) { $root = strtolower( $name ); }
+                if ( 'trk' === $name ) {
+                    $kind = 'trk';
+                    $seg  = null;
+                } elseif ( 'trkseg' === $name && 'trk' === $kind ) {
+                    $tracks[] = array();
+                    $seg = count( $tracks ) - 1;
+                } elseif ( 'rte' === $name ) {
+                    $kind     = 'rte';
+                    $routes[] = array();
+                    $seg      = count( $routes ) - 1;
+                } elseif ( ( 'trkpt' === $name && 'trk' === $kind ) || ( 'rtept' === $name && 'rte' === $kind ) ) {
+                    if ( 'trk' === $kind && null === $seg ) { // <trkpt> directly under <trk>
+                        $tracks[] = array();
+                        $seg = count( $tracks ) - 1;
+                    }
+                    $lat = $r->getAttribute( 'lat' );
+                    $lon = $r->getAttribute( 'lon' );
+                    $pt  = ( is_numeric( $lat ) && is_numeric( $lon ) ) ? array( (float) $lat, (float) $lon, null ) : null;
+                    if ( $r->isEmptyElement ) {
+                        if ( $pt ) { self::push( $tracks, $routes, $kind, $seg, $pt ); }
+                        $pt = null;
+                    }
+                } elseif ( 'ele' === $name && null !== $pt ) {
+                    $in_ele = ! $r->isEmptyElement;
+                }
+            } elseif ( ( XMLReader::TEXT === $type || XMLReader::CDATA === $type ) && $in_ele && null !== $pt ) {
+                $v = trim( $r->value );
+                if ( is_numeric( $v ) ) { $pt[2] = (float) $v; }
+            } elseif ( XMLReader::END_ELEMENT === $type ) {
+                if ( 'ele' === $name ) {
+                    $in_ele = false;
+                } elseif ( 'trkpt' === $name || 'rtept' === $name ) {
+                    if ( $pt ) { self::push( $tracks, $routes, $kind, $seg, $pt ); }
+                    $pt = null;
+                } elseif ( 'trkseg' === $name ) {
+                    $seg = null;
+                } elseif ( 'trk' === $name || 'rte' === $name ) {
+                    $kind = null;
+                    $seg  = null;
+                }
+            }
+        }
+        if ( libxml_get_errors() ) { $ok = false; }
+        libxml_clear_errors();
+        libxml_use_internal_errors( $prev );
+        $r->close();
+
+        if ( 'gpx' !== $root ) { return null; }
+        // A truncated/malformed file still counts if it yielded points before the error.
+        if ( ! $ok && ! $tracks && ! $routes ) { return null; }
+        return array(
+            'tracks' => array_values( array_filter( $tracks ) ),
+            'routes' => array_values( array_filter( $routes ) ),
+        );
+    }
+
+    private static function push( &$tracks, &$routes, $kind, $seg, $pt ) {
+        if ( null === $seg ) { return; }
+        if ( 'trk' === $kind ) { $tracks[ $seg ][] = $pt; } else { $routes[ $seg ][] = $pt; }
+    }
+
+    /** Great-circle distance in metres (same formula as the map script). */
+    public static function haversine( $lat1, $lon1, $lat2, $lon2 ) {
+        $r  = M_PI / 180;
+        $dl = ( $lat2 - $lat1 ) * $r;
+        $dn = ( $lon2 - $lon1 ) * $r;
+        $h  = sin( $dl / 2 ) * sin( $dl / 2 ) + cos( $lat1 * $r ) * cos( $lat2 * $r ) * sin( $dn / 2 ) * sin( $dn / 2 );
+        return 2 * 6371000 * atan2( sqrt( $h ), sqrt( 1 - $h ) );
+    }
+
+    /**
+     * Length (all points, within segments) and smoothed ascent (points with elevation),
+     * mirroring Y()/s() in assets/src/nu_script.js.
+     *
+     * @return array array( 'length' => float metres, 'ascent' => float|null metres )
+     */
+    public static function measure( $parsed ) {
+        $use = $parsed['tracks'] ? $parsed['tracks'] : $parsed['routes'];
+        list( $length, $prof ) = self::profile( $use );
+        if ( count( $prof ) < 2 && $parsed['tracks'] && $parsed['routes'] ) {
+            // No elevation on the tracks: the map's profile falls back to the routes.
+            list( , $prof ) = self::profile( $parsed['routes'] );
+        }
+        return array( 'length' => $length, 'ascent' => self::ascent( $prof ) );
+    }
+
+    /** @return array array( total length, list of array( dist, ele ) for points with elevation ) */
+    private static function profile( $segments ) {
+        $dist = 0.0;
+        $prof = array();
+        foreach ( $segments as $seg ) {
+            $prev = null;
+            foreach ( $seg as $p ) {
+                if ( $prev ) { $dist += self::haversine( $prev[0], $prev[1], $p[0], $p[1] ); }
+                $prev = $p;
+                if ( null !== $p[2] ) { $prof[] = array( $dist, $p[2] ); }
+            }
+        }
+        return array( $dist, $prof );
+    }
+
+    /** Smoothed ascent with a 2 m dead zone (port of the IIFE in nu_script.js s()). */
+    private static function ascent( $e ) {
+        $n = count( $e );
+        if ( $n < 2 ) { return null; }
+        $sp = array();
+        for ( $i = 1; $i < $n; $i++ ) { $sp[] = $e[ $i ][0] - $e[ $i - 1 ][0]; }
+        sort( $sp );
+        $half = max( 25, ( $sp[ (int) floor( count( $sp ) / 2 ) ] ?? 0 ) * 2 );
+        $sm   = array();
+        $lo   = 0;
+        $hi   = -1;
+        $sum  = 0.0;
+        for ( $j = 0; $j < $n; $j++ ) {
+            $dd = $e[ $j ][0];
+            while ( $hi + 1 < $n && $e[ $hi + 1 ][0] <= $dd + $half ) { $hi++; $sum += $e[ $hi ][1]; }
+            while ( $e[ $lo ][0] < $dd - $half ) { $sum -= $e[ $lo ][1]; $lo++; }
+            $sm[ $j ] = $sum / ( $hi - $lo + 1 );
+        }
+        $dead   = 2;
+        $anchor = $sm[0];
+        $peak   = $sm[0];
+        $dir    = 0;
+        $up     = 0.0;
+        for ( $k = 1; $k < $n; $k++ ) {
+            $el = $sm[ $k ];
+            if ( 0 === $dir ) {
+                if ( $el >= $anchor + $dead ) { $dir = 1; $peak = $el; }
+                elseif ( $el <= $anchor - $dead ) { $dir = -1; $peak = $el; }
+            } elseif ( 1 === $dir ) {
+                if ( $el > $peak ) { $peak = $el; }
+                elseif ( $el <= $peak - $dead ) { $up += $peak - $anchor; $anchor = $peak; $dir = -1; $peak = $el; }
+            } else {
+                if ( $el < $peak ) { $peak = $el; }
+                elseif ( $el >= $peak + $dead ) { $anchor = $peak; $dir = 1; $peak = $el; }
+            }
+        }
+        if ( 1 === $dir ) { $up += $peak - $anchor; }
+        return $up;
+    }
+
+    /**
+     * Shortest distance (m) from a point to the track LINE (segments between points, not
+     * just the points — a drawn route can have 50+ m between points). Local flat
+     * approximation around the peak, accurate to well under a metre at these distances.
+     */
+    public static function min_distance( $parsed, $lat0, $lon0 ) {
+        $segments = array_merge( $parsed['tracks'], $parsed['routes'] );
+        if ( ! $segments ) { return null; }
+        $m    = 111195.0;
+        $k    = cos( deg2rad( $lat0 ) );
+        $best = INF;
+        foreach ( $segments as $seg ) {
+            $a = null;
+            foreach ( $seg as $p ) {
+                $b = array( ( $p[1] - $lon0 ) * $k * $m, ( $p[0] - $lat0 ) * $m );
+                if ( null === $a ) {
+                    $d = sqrt( $b[0] * $b[0] + $b[1] * $b[1] );
+                } else {
+                    $dx  = $b[0] - $a[0];
+                    $dy  = $b[1] - $a[1];
+                    $len = $dx * $dx + $dy * $dy;
+                    $t   = $len > 0 ? max( 0, min( 1, -( $a[0] * $dx + $a[1] * $dy ) / $len ) ) : 0;
+                    $px  = $a[0] + $t * $dx;
+                    $py  = $a[1] + $t * $dy;
+                    $d   = sqrt( $px * $px + $py * $py );
+                }
+                if ( $d < $best ) { $best = $d; }
+                $a = $b;
+            }
+        }
+        return is_finite( $best ) ? round( $best, 1 ) : null;
+    }
+
+    /**
+     * A stored position ("easting, northing" in the site's UTM zone, or with an explicit
+     * zone prefix such as "32V 355200 6631132") as array( lat, lon ), or null.
+     * Same parsing as window.nuPosLL (assets/js/nu-utm.js).
+     */
+    public static function position_latlon( $raw ) {
+        $s = trim( (string) $raw );
+        if ( '' === $s ) { return null; }
+        $zone = (int) PeakMaps_Database::setting( 'utm_zone', '33' );
+        if ( $zone < 1 || $zone > 60 ) { $zone = 33; }
+        if ( preg_match( '/^(\d{1,2})\s*([C-X])?(?=[\s,])[\s,]+(.*)$/i', $s, $m ) ) {
+            $z = (int) $m[1];
+            if ( $z >= 1 && $z <= 60 ) { $zone = $z; $s = $m[3]; }
+        }
+        $nums = array_values( array_filter(
+            preg_split( '/\s+/', trim( str_replace( ',', ' ', $s ) ) ),
+            'is_numeric'
+        ) );
+        if ( count( $nums ) < 2 ) { return null; }
+        return self::utm_to_latlon( (float) $nums[0], (float) $nums[1], $zone );
+    }
+
+    /**
+     * UTM (WGS84, northern hemisphere) to latitude/longitude — a direct port of
+     * UTM2LatLon in assets/js/L.LatLng.UTM.js, so the server places a peak exactly where
+     * the map does (including far outside the zone's central meridian, as zone 33 is used
+     * for all of Norway).
+     */
+    public static function utm_to_latlon( $x, $y, $zone ) {
+        $pi = 3.14159265358979;
+        $a  = 6378137.0;
+        $b  = 6356752.314;
+        $k0 = 0.9996;
+        $x  = ( $x - 500000 ) / $k0;
+        $y  = $y / $k0;
+        $lambda0 = ( 6 * $zone - 183 ) / 180 * $pi;
+
+        $n_  = 0.0016792204056685965;
+        $yy  = $y / ( 6367444.657 * ( 1 + pow( $n_, 2 ) / 4 + pow( $n_, 4 ) / 64 ) );
+        $phif = $yy
+            + ( 3 * $n_ / 2 - 27 * pow( $n_, 3 ) / 32 + 269 * pow( $n_, 5 ) / 512 ) * sin( 2 * $yy )
+            + ( 21 * pow( $n_, 2 ) / 16 - 55 * pow( $n_, 4 ) / 32 ) * sin( 4 * $yy )
+            + ( 151 * pow( $n_, 3 ) / 96 - 417 * pow( $n_, 5 ) / 128 ) * sin( 6 * $yy )
+            + ( 1097 * pow( $n_, 4 ) / 512 ) * sin( 8 * $yy );
+
+        $ep2  = ( $a * $a - $b * $b ) / ( $b * $b );
+        $cf   = cos( $phif );
+        $nuf2 = $ep2 * $cf * $cf;
+        $nf   = $a * $a / ( $b * sqrt( 1 + $nuf2 ) );
+        $nfpow = $nf;
+        $x1frac = 1 / ( $nfpow * $cf );
+        $tf   = tan( $phif );
+        $tf2  = $tf * $tf;
+        $tf4  = $tf2 * $tf2;
+        $nfpow *= $nf; $x2frac = $tf / ( 2 * $nfpow );
+        $nfpow *= $nf; $x3frac = 1 / ( 6 * $nfpow * $cf );
+        $nfpow *= $nf; $x4frac = $tf / ( 24 * $nfpow );
+        $nfpow *= $nf; $x5frac = 1 / ( 120 * $nfpow * $cf );
+        $nfpow *= $nf; $x6frac = $tf / ( 720 * $nfpow );
+        $nfpow *= $nf; $x7frac = 1 / ( 5040 * $nfpow * $cf );
+        $nfpow *= $nf; $x8frac = $tf / ( 40320 * $nfpow );
+        $x2poly = -1 - $nuf2;
+        $x3poly = -1 - 2 * $tf2 - $nuf2;
+        $x4poly = 5 + 3 * $tf2 + 6 * $nuf2 - 6 * $tf2 * $nuf2 - 3 * ( $nuf2 * $nuf2 ) - 9 * $tf2 * ( $nuf2 * $nuf2 );
+        $x5poly = 5 + 28 * $tf2 + 24 * $tf4 + 6 * $nuf2 + 8 * $tf2 * $nuf2;
+        $x6poly = -61 - 90 * $tf2 - 45 * $tf4 - 107 * $nuf2 + 162 * $tf2 * $nuf2;
+        $x7poly = -61 - 662 * $tf2 - 1320 * $tf4 - 720 * ( $tf4 * $tf2 );
+        $x8poly = 1385 + 3633 * $tf2 + 4095 * $tf4 + 1575 * ( $tf4 * $tf2 );
+
+        $lat = $phif + $x2frac * $x2poly * ( $x * $x ) + $x4frac * $x4poly * pow( $x, 4 )
+             + $x6frac * $x6poly * pow( $x, 6 ) + $x8frac * $x8poly * pow( $x, 8 );
+        $lon = $lambda0 + $x1frac * $x + $x3frac * $x3poly * pow( $x, 3 )
+             + $x5frac * $x5poly * pow( $x, 5 ) + $x7frac * $x7poly * pow( $x, 7 );
+        if ( abs( $lat ) > $pi / 2 ) { return null; }
+        return array( $lat / $pi * 180, $lon / $pi * 180 );
+    }
+
+    /**
+     * A number formatted the same way as the elevation profile under the map does it:
+     * Norwegian separators when PeakMaps runs in Norwegian (also when only the plugin's own
+     * language setting says so), otherwise the site locale's.
+     */
+    public static function num( $v, $decimals = 0 ) {
+        if ( function_exists( 'peakmaps_js_locale_is_no' ) && peakmaps_js_locale_is_no() ) {
+            return number_format( (float) $v, $decimals, ',', "\u{00A0}" );
+        }
+        return number_format_i18n( (float) $v, $decimals );
+    }
+
+    /** "1.3 km" / "420 m". */
+    public static function fmt_distance( $m ) {
+        return $m >= 1000 ? self::num( $m / 1000, 1 ) . ' km' : self::num( round( $m ) ) . ' m';
+    }
+
+    /** Track length for a table cell: "10.4 km", "850 m" or "–". */
+    public static function fmt_length( $m ) {
+        if ( null === $m || '' === $m || ! ( (float) $m > 0 ) ) { return '–'; }
+        return self::fmt_distance( (float) $m );
+    }
+
+    /** Ascent for a table cell: "1 234 m" or "–". */
+    public static function fmt_ascent( $m ) {
+        if ( null === $m || '' === $m ) { return '–'; }
+        return self::num( round( (float) $m ) ) . ' m';
+    }
+}

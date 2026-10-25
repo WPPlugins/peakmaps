@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.69
+Stable tag: 2.9.70
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -34,15 +34,16 @@ Add peaks to your own dedicated database, attach GPX tracks, and PeakMaps takes 
 
 = 🏔️ GPX tracks and elevation profiles =
 
-* Attach a GPX track to any peak and it renders on the map automatically.
+* Attach a GPX track to any peak and it renders on the map automatically — the map zooms to show the whole track.
 * **Elevation profile charts** with interactive hover tooltips — elevation and distance at any point along the track.
 * Ascent/descent totals, min/max elevation, and total distance calculated automatically.
 * **Secure GPX proxy** built in — tracks hosted anywhere load smoothly without CORS issues.
+* Each track's **length and total ascent are stored with the peak**, and the admin warns you when a GPX file can't be read or never comes near its peak (usually the wrong file).
 
 = 📊 Smart, filterable table =
 
-* Fully **sortable and searchable** — sort by name, elevation, municipality, county, visited date, and more.
-* **Live filtering** by municipality, county, elevation range, free-text search, and visited status — no page reload.
+* Fully **sortable and searchable** — sort by name, elevation, track length, ascent, municipality, county, visited date, and more.
+* **Live filtering** by municipality, county, elevation range, track length (e.g. hikes under 10 km), free-text search, and visited status — no page reload.
 * **Pagination** with configurable results per page.
 * Optional row-number column and configurable column selection per instance.
 
@@ -55,7 +56,7 @@ Add peaks to your own dedicated database, attach GPX tracks, and PeakMaps takes 
 
 = 🌍 Built for real-world use =
 
-* Works via **Gutenberg blocks** (with live editor preview) or classic **shortcodes** (`[peakmaps]` and `[peakmaps_item]`).
+* Works via **Gutenberg blocks** (with live editor preview) or classic **shortcodes** (`[peakmaps_map]` and `[peakmaps_table]`).
 * **Norwegian Bokmål translation** included; standard WordPress i18n for adding more languages.
 * Automatic **cache clearing** on settings changes, compatible with WP Rocket, W3 Total Cache, WP Super Cache, LiteSpeed Cache, and WP-Optimize.
 * Assets load only on pages that actually contain a map or table.
@@ -152,6 +153,14 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.70 =
+* New: a peak's map zooms to show its whole GPX track once loaded (unless the visitor has already moved the map). `fit="no"` on `[peakmaps_map]` keeps the start zoom.
+* New: track length and total ascent are worked out from each peak's GPX file and stored. Peaks table: new `length` and `ascent` columns, sorting, `min_length`/`max_length` (km) and a length filter field. Existing peaks are calculated automatically the next time the admin peaks list is opened.
+* New: the admin warns when a GPX file can't be read or never comes near its peak, in the list (⚠) and when saving.
+* Fixed (block themes): the peaks table's filters, sorting and paging did nothing, and maps could load without their GPX tracks.
+* Fixed: the track of the map's own peak disappeared when its marker joined a cluster.
+* Fixed: a database error on every plugin upgrade; the table's sort arrow showed the wrong column; a duplicate "per page" selector in the admin.
+
 = 2.9.69 =
 * Peaks list in the admin: clicking a peak's name now opens it for editing, like other WordPress admin lists. The peak's own post, when it has one, opens in a new tab from a small icon after the name. The separate edit button at the end of each row is gone.
 
@@ -174,10 +183,5 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 = 2.9.65 =
 * Fixed: an empty elevation-profile box could appear under the map when the GPX track had no elevation data (or when there was no track to draw). The graph block now stays hidden until a track with real elevation data is actually drawn, so it no longer sits empty under the map.
-
-= 2.9.64 =
-* New per-peak "Marker" setting. Each peak now has a "Show a marker where the track is drawn" checkbox (on by default). Turn it off for a track that isn't really a summit, and its GPX route is still drawn on the map but without a pin. Works everywhere a map is shown — the shortcode and the block.
-* New <code>markers</code> parameter for the <code>[peakmaps_map]</code> shortcode. Set <code>markers="no"</code> to draw the GPX track(s) on the map without any peak markers; <code>markers="yes"</code> forces markers on even if they're hidden globally. (This is the per-map switch; the per-peak setting above is the per-track one.)
-* Fixed: the elevation profile chart could render at a fixed narrow width (~100px) and never correct itself, mainly in Chrome/macOS, when it was first drawn before its container had a laid-out width. A ResizeObserver now redraws it the moment the container gets a real width.
 
 For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
