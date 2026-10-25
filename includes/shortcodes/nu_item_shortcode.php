@@ -102,7 +102,7 @@ class PeakMaps_Item_Shortcode {
             'zoom'    => '',
             'line'    => '',
             'markers' => '', // "no" = show the GPX track(s) but no peak markers
-            'fit'     => '', // "no" = keep the configured zoom instead of zooming to the whole track
+            'fit'     => '', // "no" = never zoom to the track; "yes" = also on maps with several tracks
         ), $atts, 'peakmaps' );
 
         $loc     = sanitize_text_field( $atts['loc'] );
@@ -124,6 +124,9 @@ class PeakMaps_Item_Shortcode {
             'graph'        => 'no',
             'fullscreen'   => 'yes',
             'hires_gpx'    => 'no',
+            'show_start_end' => 'yes',
+            'graph_time'   => 'no',
+            'graph_slope'  => 'no',
             'scale_unit'   => 'metric',
             'graph_color'  => '#d93025',
         );
@@ -144,7 +147,8 @@ class PeakMaps_Item_Shortcode {
         if ( $atts['markers'] === 'yes' ) { $settings['show_punkter'] = 'yes'; }
         // By default a peak's map zooms to show its whole track once the GPX file has
         // loaded. fit="no" keeps the map at the configured zoom, centred on the peak.
-        if ( $atts['fit'] === 'no' ) { $settings['fit_track'] = 'no'; }
+        if ( $atts['fit'] === 'no' )  { $settings['fit_track'] = 'no'; }
+        if ( $atts['fit'] === 'yes' ) { $settings['fit_track'] = 'yes'; }
         if ( $atts['line']  !== ''   ) { $settings['line_width'] = min(12, max(1, absint($atts['line']) ?: 3)); }
 
         // Utvidelsespunkt for PeakMaps Pro: legg til/overstyr kartlag, markørstil, m.m.

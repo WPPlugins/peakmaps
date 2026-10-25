@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.70
+Stable tag: 2.9.77
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -35,8 +35,11 @@ Add peaks to your own dedicated database, attach GPX tracks, and PeakMaps takes 
 = 🏔️ GPX tracks and elevation profiles =
 
 * Attach a GPX track to any peak and it renders on the map automatically — the map zooms to show the whole track.
+* Map and profile work together: point at the track on the map to see that spot in the elevation profile, or click the profile to zoom the map there.
+* Optional **distance markers and direction arrows** along the track, switched on and off by visitors with a «km» button on the map.
 * **Elevation profile charts** with interactive hover tooltips — elevation and distance at any point along the track.
-* Ascent/descent totals, min/max elevation, and total distance calculated automatically.
+* Ascent/descent totals, min/max elevation, total distance calculated automatically, plus an optional **estimated walking time**.
+* Optionally **coloured by steepness** (0–5 % up to 35 %+), with the gradient in the hover tooltip; **start and finish** are marked on the map.
 * **Secure GPX proxy** built in — tracks hosted anywhere load smoothly without CORS issues.
 * Each track's **length and total ascent are stored with the peak**, and the admin warns you when a GPX file can't be read or never comes near its peak (usually the wrong file).
 
@@ -153,6 +156,34 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.77 =
+* On an overview map with several tracks and clustering on, the centre peak's track now clusters like the others: it shows when the peak's marker stands on its own and is hidden while the marker is part of a cluster. On a peak's own map (a single track), or with `fit="yes"`, the track is still always shown.
+
+= 2.9.76 =
+* Start and finish markers are now only drawn on maps with a single GPX track. Overview maps with several tracks no longer show them.
+
+= 2.9.75 =
+* Fixed: since 2.9.70, a map with a centre peak and a fixed zoom level zoomed in to that peak's track even when the map showed many peaks and tracks. The map now only zooms to fit the track when it shows a single GPX track; maps with several tracks keep the centre peak and start zoom. New `fit="yes"` forces zoom-to-track on such maps, and `fit="no"` turns it off everywhere.
+* Fixed: when the high-resolution ("F") variant of a GPX file is not a usable track, the map falls back to the normal file.
+
+= 2.9.74 =
+* New: map → profile. Pointing at the track on the map shows that spot in the elevation profile (a tap on a phone does the same); clicking the profile zooms the map to that point.
+* New: a «km» button on the map shows distance markers (every 1 km; 0.5 to 10 km depending on the length) and arrows in the walking direction. Off by default; each visitor's choice is remembered. Markers that would overlap are hidden, in order along the track, so an out-and-back hike stays readable.
+
+= 2.9.73 =
+* Steepness colours and the estimated walking time in the elevation profile are now off by default. Switch them on under PeakMaps → Settings → Show / hide.
+
+= 2.9.72 =
+* New: estimated walking time (Naismith's rule: 5 km/h plus 1 hour per 600 m of ascent) next to the elevation profile's totals.
+* New: the elevation profile is coloured by steepness, measured over 100 m or more so GPS noise doesn't show; a legend is shown and the hover box gives the gradient.
+* New: start and finish markers on the map's own track (one marker for a round trip). All three can be switched off under Settings → Show / hide.
+* Fixed: the peaks table's filters, sorting and paging did nothing for logged-in visitors, and its REST request always failed (WordPress read its "_wpnonce" parameter as its own cookie nonce).
+* All inline onclick/onchange handlers removed from the admin and the peaks table; events are bound in the scripts instead.
+
+= 2.9.71 =
+* Fixed: "The link does not point to a readable GPX file" could be shown for every peak. With the high-resolution GPX setting on, an «F» variant that answered with a web page stopped the normal file from being tried; files on the site itself are now always read from disk (also outside the uploads folder), never fetched over HTTP, where some hosts' bot protection returns a challenge page instead of the file; and servers without PHP's XMLReader extension can read GPX files too. All peaks are recalculated automatically.
+* The warning now says what the server actually got (HTTP status, web page or not, the first characters), so a remaining problem can be pinned down.
+
 = 2.9.70 =
 * New: a peak's map zooms to show its whole GPX track once loaded (unless the visitor has already moved the map). `fit="no"` on `[peakmaps_map]` keeps the start zoom.
 * New: track length and total ascent are worked out from each peak's GPX file and stored. Peaks table: new `length` and `ascent` columns, sorting, `min_length`/`max_length` (km) and a length filter field. Existing peaks are calculated automatically the next time the admin peaks list is opened.
@@ -166,22 +197,5 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 = 2.9.68 =
 * The map now passes the peak's registered height (`hoyde_m`) to the browser, and the elevation profile offers add-ons a hook for the value shown as ▲. PeakMaps Pro uses it for an optional "Summit height" setting. No visible change without an add-on.
-
-= 2.9.67 =
-* Audit of the elevation profile and track drawing, every case verified in a real browser.
-* Fixed: GPX files with several tracks (e.g. one per day) restarted the distance at 0 for each, so the profile drew the days on top of each other and the length/descent were wrong. Distance now runs continuously.
-* Fixed: very large GPX files (~130,000+ points) drew nothing at all (call-stack overflow).
-* Fixed: points at exactly 0 m elevation were dropped; below-sea-level points were drawn outside the chart.
-* Fixed: gaps between track segments are no longer bridged by a straight line on the map or counted as distance.
-* Fixed: a recording that never moves no longer shows an empty chart.
-* New: routes (&lt;rte&gt;) with elevation get a profile when the file has no track elevation.
-* Chart is sharp on high-DPI screens, uses round axis values and the site language's decimal separator, can be scrubbed by touch, and hovering is ~7× cheaper. The hover line no longer lingers after the pointer leaves.
-
-= 2.9.66 =
-* **Fixed: total ascent/descent (↑/↓) was massively overstated on GPS tracks**, the more so the denser the track. The figure was a naive sum of every point-to-point rise, so GPS elevation noise of a metre or two on each of thousands of points piled up into totals several times the real climb (a watch logging every second could read 800%+ too high). Elevation is now smoothed over a window measured in metres — widened automatically on sparse tracks — and integrated with a 2 m dead zone, so noise no longer accumulates while real hills are kept. Validated against profiles with a known climb: a 400 m ascent that previously read 862 m (1000 pts) or 3605 m (5000 pts) now reads 401 m and 399 m; average error dropped from ~200% to under 6%, and small real hills are preserved rather than flattened.
-* **Fixed: a one-time stall on the first pan/zoom after a dense track loaded.** The elevation chart drew one line segment per track point — tens of thousands of them into roughly 1000 pixels — which the browser only rasterized on the next repaint. The chart now draws at most two points (the min and max) per pixel column, so a 20,000-point track behaves like a 1,000-point one. The curve is unchanged to the eye (a sharp spike still reaches full height), and the hover readout still uses the full track data.
-
-= 2.9.65 =
-* Fixed: an empty elevation-profile box could appear under the map when the GPX track had no elevation data (or when there was no track to draw). The graph block now stays hidden until a track with real elevation data is actually drawn, so it no longer sits empty under the map.
 
 For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).

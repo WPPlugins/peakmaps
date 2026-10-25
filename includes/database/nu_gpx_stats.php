@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class PeakMaps_Gpx_Stats {
 
     /** Bump to recompute every peak after a change to the calculation itself. */
-    const VERSION = '1';
+    const VERSION = '2'; // 2: per-candidate fetch, local files outside uploads, diagnostics
 
     /** gpx_status values. */
     const OK         = 0;
@@ -99,6 +99,7 @@ class PeakMaps_Gpx_Stats {
                 'stigning_m'     => null === $row['stigning_m'] ? null : (float) $row['stigning_m'],
                 'spor_avstand_m' => null === $row['spor_avstand_m'] ? null : (float) $row['spor_avstand_m'],
                 'gpx_status'     => (int) $row['gpx_status'],
+                'gpx_stats_note' => (string) ( $row['gpx_stats_note'] ?? '' ),
             );
         }
         $stats = self::compute( (string) $row['gpx_url'], (string) $row['position'] );
@@ -117,20 +118,38 @@ class PeakMaps_Gpx_Stats {
      * @return array { lengde_m, stigning_m, spor_avstand_m, gpx_status } (floats or null).
      */
     public static function compute( $gpx_url, $position ) {
-        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'gpx_status' => self::NO_GPX );
+        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'gpx_status' => self::NO_GPX, 'gpx_stats_note' => '' );
         if ( '' === trim( $gpx_url ) ) { return $empty; }
 
-        $body = null;
+        // Same file the map draws: the high-resolution «F» variant first when that setting is
+        // on, then the plain file. Each candidate is tried on its own — a variant that turns
+        // out not to be GPX no longer stops the plain file from being used.
+        $candidates = array();
         if ( self::hires() ) {
             $hi = preg_replace( '/(\.gpx)(\?|#|$)/i', 'F$1$2', $gpx_url, 1 );
-            if ( $hi !== $gpx_url ) { $body = self::fetch( $hi ); }
+            if ( $hi !== $gpx_url ) { $candidates[] = $hi; }
         }
-        if ( null === $body ) { $body = self::fetch( $gpx_url ); }
-        if ( null === $body ) { return array_merge( $empty, array( 'gpx_status' => self::FETCH_FAIL ) ); }
+        $candidates[] = $gpx_url;
 
         wp_raise_memory_limit( 'admin' ); // a very long track (100 000+ points) needs room
-        $parsed = self::parse( $body );
-        if ( null === $parsed ) { return array_merge( $empty, array( 'gpx_status' => self::NOT_GPX ) ); }
+        $parsed = null;
+        $got    = false;
+        $note   = '';
+        foreach ( $candidates as $i => $url ) {
+            $body = self::fetch( $url );
+            $last = self::$last_note;
+            if ( null === $body ) {
+                if ( $i === count( $candidates ) - 1 && ! $got ) { $note = $last; }
+                continue;
+            }
+            $got    = true;
+            $parsed = self::parse( $body );
+            if ( null !== $parsed ) { break; }
+            $note = $last . '|' . self::snippet( $body );
+        }
+        if ( null === $parsed ) {
+            return array_merge( $empty, array( 'gpx_status' => $got ? self::NOT_GPX : self::FETCH_FAIL, 'gpx_stats_note' => substr( $note, 0, 250 ) ) );
+        }
 
         $m    = self::measure( $parsed );
         $peak = self::position_latlon( $position );
@@ -139,49 +158,99 @@ class PeakMaps_Gpx_Stats {
             'stigning_m'     => ( null === $m['ascent'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['ascent'], 1 ),
             'spor_avstand_m' => $peak ? self::min_distance( $parsed, $peak[0], $peak[1] ) : null,
             'gpx_status'     => self::OK,
+            'gpx_stats_note' => '',
         );
     }
 
     /**
-     * Read a GPX file: straight from disk when it lives in this site's uploads folder
-     * (no HTTP round trip, works where loopback requests are blocked), otherwise over HTTP.
+     * How the last fetch() went, for the admin warning: "disk", "disk-missing",
+     * "http:<status>:<content type>" or "http-error:<message>".
+     *
+     * @var string
+     */
+    private static $last_note = '';
+
+    /** The first characters of a file, as plain text, for the admin warning. */
+    private static function snippet( $body ) {
+        $t = trim( preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( substr( (string) $body, 0, 400 ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+        if ( '' === $t ) { $t = trim( preg_replace( '/\s+/', ' ', substr( (string) $body, 0, 60 ) ) ); }
+        return function_exists( 'mb_substr' ) ? mb_substr( $t, 0, 60 ) : substr( $t, 0, 60 );
+    }
+
+    /**
+     * The local file behind a URL on this site, or null. Covers the uploads folder and any
+     * other folder under the site's root (e.g. a /gpx/ folder), so the server never has to
+     * fetch its own files over HTTP — a loopback request that some hosts' bot protection or
+     * firewall answers with a challenge page instead of the file.
+     */
+    private static function local_file( $url ) {
+        $host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+        $path = rawurldecode( (string) wp_parse_url( $url, PHP_URL_PATH ) );
+        if ( '' === $host || '' === $path || false !== strpos( $path, '..' ) ) { return null; }
+        $strip = static function ( $h ) { return preg_replace( '/^www\./', '', strtolower( (string) $h ) ); };
+        $roots = array();
+        $uploads = wp_get_upload_dir();
+        if ( empty( $uploads['error'] ) && ! empty( $uploads['baseurl'] ) ) {
+            $roots[] = array( $uploads['baseurl'], $uploads['basedir'] );
+        }
+        $roots[] = array( home_url( '/' ), ABSPATH );
+        $roots[] = array( site_url( '/' ), ABSPATH );
+        foreach ( $roots as $r ) {
+            $rhost = (string) wp_parse_url( $r[0], PHP_URL_HOST );
+            $rpath = rtrim( (string) wp_parse_url( $r[0], PHP_URL_PATH ), '/' );
+            if ( $strip( $rhost ) !== $strip( $host ) ) { continue; }
+            if ( '' !== $rpath && 0 !== strpos( $path, $rpath . '/' ) ) { continue; }
+            $rel  = substr( $path, strlen( $rpath ) );
+            $base = wp_normalize_path( untrailingslashit( $r[1] ) );
+            $file = wp_normalize_path( $base . $rel );
+            if ( 0 !== strpos( $file, $base . '/' ) ) { continue; }
+            // Outside the uploads folder only GPX files are read, never anything else.
+            if ( $r[1] !== ( $uploads['basedir'] ?? null ) && ! preg_match( '/\.gpx$/i', $file ) ) { continue; }
+            if ( is_file( $file ) ) { return $file; }
+        }
+        return null;
+    }
+
+    /**
+     * Read a GPX file: straight from disk when it is on this site, otherwise over HTTP.
      *
      * @return string|null File contents, or null if it can't be read.
      */
     public static function fetch( $url ) {
+        self::$last_note = '';
+        $file = self::local_file( $url );
+        if ( $file ) {
+            self::$last_note = 'disk';
+            $size = filesize( $file );
+            if ( ! is_readable( $file ) || false === $size || $size > self::MAX_BYTES ) { return null; }
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading a local .gpx file inside this site's own folders (path checked in local_file()); WP_Filesystem is meant for writing and needs credentials on some hosts.
+            $body = file_get_contents( $file );
+            return false === $body ? null : $body;
+        }
+        // A link into this site's uploads folder whose file isn't there: an HTTP request to
+        // ourselves wouldn't find it either (and a loopback request can hang on some hosts).
         $uploads = wp_get_upload_dir();
         if ( empty( $uploads['error'] ) && ! empty( $uploads['baseurl'] ) ) {
-            $path = (string) wp_parse_url( $url, PHP_URL_PATH );
-            $base = (string) wp_parse_url( $uploads['baseurl'], PHP_URL_PATH );
-            $host = (string) wp_parse_url( $url, PHP_URL_HOST );
-            $home = (string) wp_parse_url( $uploads['baseurl'], PHP_URL_HOST );
-            if ( $host && strtolower( $host ) === strtolower( $home ) && '' !== $base && 0 === strpos( $path, $base . '/' ) ) {
-                $rel  = rawurldecode( substr( $path, strlen( $base ) ) );
-                $file = wp_normalize_path( $uploads['basedir'] . $rel );
-                $root = wp_normalize_path( $uploads['basedir'] ) . '/';
-                // A link into this site's own uploads folder is answered from disk only: if the
-                // file isn't there, an HTTP request to ourselves wouldn't find it either (and a
-                // loopback request can hang until it times out on some hosts).
-                if ( false !== strpos( $rel, '..' ) || 0 !== strpos( $file, $root ) || ! is_readable( $file ) ) {
-                    return null;
-                }
-                $size = filesize( $file );
-                if ( false === $size || $size > self::MAX_BYTES ) {
-                    return null;
-                }
-                // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading a local file inside the uploads folder (path checked above); WP_Filesystem is meant for writing and needs credentials on some hosts.
-                $body = file_get_contents( $file );
-                return false === $body ? null : $body;
+            $ub = preg_replace( '#^https?://(www\.)?#i', '', untrailingslashit( $uploads['baseurl'] ) ) . '/';
+            if ( 0 === stripos( preg_replace( '#^https?://(www\.)?#i', '', $url ), $ub ) ) {
+                self::$last_note = 'disk-missing';
+                return null;
             }
         }
         $resp = wp_safe_remote_get( $url, array(
             'timeout'             => 15,
             'redirection'         => 3,
             'limit_response_size' => self::MAX_BYTES,
+            'user-agent'          => 'PeakMaps/' . ( defined( 'PEAKMAPS_VERSION' ) ? PEAKMAPS_VERSION : '' ) . '; ' . home_url( '/' ),
         ) );
-        if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
+        if ( is_wp_error( $resp ) ) {
+            self::$last_note = 'http-error:' . substr( $resp->get_error_message(), 0, 120 );
             return null;
         }
+        $code = (int) wp_remote_retrieve_response_code( $resp );
+        $type = (string) wp_remote_retrieve_header( $resp, 'content-type' );
+        self::$last_note = 'http:' . $code . ':' . substr( $type, 0, 60 );
+        if ( 200 !== $code ) { return null; }
         return (string) wp_remote_retrieve_body( $resp );
     }
 
@@ -194,7 +263,8 @@ class PeakMaps_Gpx_Stats {
      *                    segment a list of array( lat, lon, ele|null ); null if not GPX.
      */
     public static function parse( $body ) {
-        if ( ! class_exists( 'XMLReader' ) || '' === trim( (string) $body ) ) { return null; }
+        if ( '' === trim( (string) $body ) ) { return null; }
+        if ( ! class_exists( 'XMLReader' ) ) { return self::parse_plain( $body ); }
         $r = new XMLReader();
         $prev = libxml_use_internal_errors( true );
         if ( ! $r->XML( (string) $body, null, LIBXML_NONET ) ) {
@@ -267,6 +337,53 @@ class PeakMaps_Gpx_Stats {
         if ( 'gpx' !== $root ) { return null; }
         // A truncated/malformed file still counts if it yielded points before the error.
         if ( ! $ok && ! $tracks && ! $routes ) { return null; }
+        return array(
+            'tracks' => array_values( array_filter( $tracks ) ),
+            'routes' => array_values( array_filter( $routes ) ),
+        );
+    }
+
+    /**
+     * Fallback for servers without PHP's XMLReader extension: reads the same elements with
+     * a tag scanner. Only <trk>/<trkseg>/<trkpt>/<rte>/<rtept>/<ele> are looked at, nothing
+     * is evaluated, and entities are never expanded.
+     */
+    private static function parse_plain( $body ) {
+        $body = (string) $body;
+        if ( ! preg_match( '/<(?:\w+:)?gpx[\s>]/i', $body ) ) { return null; }
+        preg_match_all( '#<(/?)(?:\w+:)?(trk|trkseg|rte|trkpt|rtept|ele)\b([^>]*?)(/?)>#i', $body, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
+        $tracks = array();
+        $routes = array();
+        $seg    = null;
+        $kind   = null;
+        $pt     = null;
+        foreach ( $m as $t ) {
+            $close = '/' === $t[1][0];
+            $name  = strtolower( $t[2][0] );
+            $empty = '/' === $t[4][0];
+            if ( ! $close ) {
+                if ( 'trk' === $name ) { $kind = 'trk'; $seg = null; }
+                elseif ( 'trkseg' === $name && 'trk' === $kind ) { $tracks[] = array(); $seg = count( $tracks ) - 1; }
+                elseif ( 'rte' === $name ) { $kind = 'rte'; $routes[] = array(); $seg = count( $routes ) - 1; }
+                elseif ( ( 'trkpt' === $name && 'trk' === $kind ) || ( 'rtept' === $name && 'rte' === $kind ) ) {
+                    if ( 'trk' === $kind && null === $seg ) { $tracks[] = array(); $seg = count( $tracks ) - 1; }
+                    $attrs = $t[3][0];
+                    $lat   = preg_match( '/\blat\s*=\s*["\']([^"\']+)["\']/i', $attrs, $a ) ? $a[1] : null;
+                    $lon   = preg_match( '/\blon\s*=\s*["\']([^"\']+)["\']/i', $attrs, $o ) ? $o[1] : null;
+                    $pt    = ( is_numeric( $lat ) && is_numeric( $lon ) ) ? array( (float) $lat, (float) $lon, null ) : null;
+                    if ( $empty ) { if ( $pt ) { self::push( $tracks, $routes, $kind, $seg, $pt ); } $pt = null; }
+                } elseif ( 'ele' === $name && null !== $pt && ! $empty ) {
+                    $start = $t[0][1] + strlen( $t[0][0] );
+                    $end   = strpos( $body, '<', $start );
+                    $v     = trim( false === $end ? '' : substr( $body, $start, $end - $start ) );
+                    if ( is_numeric( $v ) ) { $pt[2] = (float) $v; }
+                }
+            } else {
+                if ( 'trkpt' === $name || 'rtept' === $name ) { if ( $pt ) { self::push( $tracks, $routes, $kind, $seg, $pt ); } $pt = null; }
+                elseif ( 'trkseg' === $name ) { $seg = null; }
+                elseif ( 'trk' === $name || 'rte' === $name ) { $kind = null; $seg = null; }
+            }
+        }
         return array(
             'tracks' => array_values( array_filter( $tracks ) ),
             'routes' => array_values( array_filter( $routes ) ),

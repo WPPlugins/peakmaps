@@ -431,6 +431,21 @@
         })();
     };
 
+    /* ── Hendelser for knapper og felt i admin ─────────────────────────────
+       Bundet her (delegert, så de også virker på innhold som lastes inn med AJAX)
+       i stedet for som onclick/onchange-attributter i HTML-en. */
+    $(document)
+        .on('change', '.nu-col-check', function(){ nuApplyCols(); })
+        .on('click', '#nu-active-filters', function(){ nuResetFilters(); })
+        .on('click', '#nu-new-peak', function(){ nuOpenPeakForm(0); })
+        .on('click', '.nu-modal-close', function(){ nuCloseModal(); })
+        .on('input', '#nu-f-name', function(){ nuSuggestSlug(this.value); })
+        .on('click', '#nu-delete-btn', function(){ nuDeletePeak(); })
+        .on('click', '#nu-bulk-apply', function(){ nuBulkApply(); })
+        .on('click', '#nu-bulk-clear', function(){ nuBulkClear(); })
+        .on('click', '.nu-pag-link', function(e){ e.preventDefault(); nuLoadList(parseInt($(this).data('offset'), 10) || 0); })
+        .on('change', '.nu-grense-sel', function(){ nuSetGrense(this.value); });
+
     /* ── Klikk på toppnavnet åpner redigering ────────────────────────────── */
     $(document).on('click', '.nu-edit-peak', function(e){
         e.preventDefault();

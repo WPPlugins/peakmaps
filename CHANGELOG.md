@@ -4,6 +4,23 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.67 =
+* Audit of the elevation profile and track drawing, every case verified in a real browser.
+* Fixed: GPX files with several tracks (e.g. one per day) restarted the distance at 0 for each, so the profile drew the days on top of each other and the length/descent were wrong. Distance now runs continuously.
+* Fixed: very large GPX files (~130,000+ points) drew nothing at all (call-stack overflow).
+* Fixed: points at exactly 0 m elevation were dropped; below-sea-level points were drawn outside the chart.
+* Fixed: gaps between track segments are no longer bridged by a straight line on the map or counted as distance.
+* Fixed: a recording that never moves no longer shows an empty chart.
+* New: routes (&lt;rte&gt;) with elevation get a profile when the file has no track elevation.
+* Chart is sharp on high-DPI screens, uses round axis values and the site language's decimal separator, can be scrubbed by touch, and hovering is ~7× cheaper. The hover line no longer lingers after the pointer leaves.
+
+= 2.9.66 =
+* **Fixed: total ascent/descent (↑/↓) was massively overstated on GPS tracks**, the more so the denser the track. The figure was a naive sum of every point-to-point rise, so GPS elevation noise of a metre or two on each of thousands of points piled up into totals several times the real climb (a watch logging every second could read 800%+ too high). Elevation is now smoothed over a window measured in metres — widened automatically on sparse tracks — and integrated with a 2 m dead zone, so noise no longer accumulates while real hills are kept. Validated against profiles with a known climb: a 400 m ascent that previously read 862 m (1000 pts) or 3605 m (5000 pts) now reads 401 m and 399 m; average error dropped from ~200% to under 6%, and small real hills are preserved rather than flattened.
+* **Fixed: a one-time stall on the first pan/zoom after a dense track loaded.** The elevation chart drew one line segment per track point — tens of thousands of them into roughly 1000 pixels — which the browser only rasterized on the next repaint. The chart now draws at most two points (the min and max) per pixel column, so a 20,000-point track behaves like a 1,000-point one. The curve is unchanged to the eye (a sharp spike still reaches full height), and the hover readout still uses the full track data.
+
+= 2.9.65 =
+* Fixed: an empty elevation-profile box could appear under the map when the GPX track had no elevation data (or when there was no track to draw). The graph block now stays hidden until a track with real elevation data is actually drawn, so it no longer sits empty under the map.
+
 = 2.9.64 =
 * New per-peak "Marker" setting. Each peak now has a "Show a marker where the track is drawn" checkbox (on by default). Turn it off for a track that isn't really a summit, and its GPX route is still drawn on the map but without a pin. Works everywhere a map is shown — the shortcode and the block.
 * New <code>markers</code> parameter for the <code>[peakmaps_map]</code> shortcode. Set <code>markers="no"</code> to draw the GPX track(s) on the map without any peak markers; <code>markers="yes"</code> forces markers on even if they're hidden globally. (This is the per-map switch; the per-peak setting above is the per-track one.)

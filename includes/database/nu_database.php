@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class PeakMaps_Database {
 
-    const DB_VERSION  = '1.9'; // + lengde_m, stigning_m, spor_avstand_m, gpx_status, gpx_stats_key (lagret sporstatistikk)
+    const DB_VERSION  = '1.10'; // + gpx_stats_note (hva serveren fikk da GPX-fila ikke kunne leses)
     const DB_OPTION   = 'nu_db_version';
     const TABLE_PEAKS = 'peakmaps_peaks';
 
@@ -55,6 +55,7 @@ class PeakMaps_Database {
             spor_avstand_m float                      DEFAULT NULL,
             gpx_status     tinyint(1)        NOT NULL DEFAULT 0,
             gpx_stats_key  varchar(32)       NOT NULL DEFAULT '',
+            gpx_stats_note varchar(255)      NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
             UNIQUE KEY   uq_hash    (import_hash),
             UNIQUE KEY   uq_slug    (slug),
@@ -110,6 +111,9 @@ class PeakMaps_Database {
             }
             if ( ! in_array( 'gpx_stats_key', $existing, true ) ) {
                 $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN gpx_stats_key varchar(32) NOT NULL DEFAULT ''", $t ) );
+            }
+            if ( ! in_array( 'gpx_stats_note', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN gpx_stats_note varchar(255) NOT NULL DEFAULT ''", $t ) );
             }
             // Legg til manglende indekser. dbDelta() over skal normalt allerede ha lagt
             // til uq_slug/idx_fylke/idx_synlig hvis de manglet (de står i CREATE TABLE-

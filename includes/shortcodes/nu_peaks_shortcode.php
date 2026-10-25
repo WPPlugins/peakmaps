@@ -64,7 +64,12 @@ class PeakMaps_Peaks_Shortcode {
     }
 
     public function rest_list( $request ) {
-        if ( ! wp_verify_nonce( (string) $request->get_param( '_wpnonce' ), 'peakmaps_list_peaks' ) ) {
+        // Sent as "pm_nonce", not "_wpnonce": on a REST route WordPress core reads a
+        // "_wpnonce" parameter as ITS OWN 'wp_rest' cookie nonce and rejects the whole
+        // request ("Cookie check failed") before this callback ever runs — so this REST
+        // path always failed and every table refresh fell back to admin-ajax.
+        $nonce = (string) ( $request->get_param( 'pm_nonce' ) ?? '' );
+        if ( ! wp_verify_nonce( $nonce, 'peakmaps_list_peaks' ) ) {
             return new WP_Error( 'invalid_nonce', __( 'Security check failed — please reload the page.', 'peakmaps' ), array( 'status' => 403 ) );
         }
         // Sanitize up front, exactly as ajax_list() does, so build_table_response() and any
@@ -226,7 +231,7 @@ class PeakMaps_Peaks_Shortcode {
                 <?php if ( $show_field( 'kommune' ) && $kommuner_liste ) : ?>
                 <label>
                     <?php esc_html_e('Municipality','peakmaps'); ?>
-                    <select class="nu-f-kommune" data-nu-combobox onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')">
+                    <select class="nu-f-kommune" data-nu-combobox>
                         <option value=""><?php esc_html_e('All','peakmaps'); ?></option>
                         <?php foreach ( $kommuner_liste as $k ) : ?>
                             <option value="<?php echo esc_attr( $k ); ?>"
@@ -241,7 +246,7 @@ class PeakMaps_Peaks_Shortcode {
                 <?php if ( $show_field( 'fylke' ) && PeakMaps_Database::get_fylker() ) : ?>
                 <label>
                     <?php esc_html_e('County','peakmaps'); ?>
-                    <select class="nu-f-fylke" data-nu-combobox onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')">
+                    <select class="nu-f-fylke" data-nu-combobox>
                         <option value=""><?php esc_html_e('All','peakmaps'); ?></option>
                         <?php foreach ( PeakMaps_Database::get_fylker() as $f ) : ?>
                             <option value="<?php echo esc_attr( $f ); ?>"
@@ -257,15 +262,13 @@ class PeakMaps_Peaks_Shortcode {
                 <label>
                     <?php esc_html_e('Min. height','peakmaps'); ?>
                     <input type="number" class="nu-f-min" placeholder="<?php echo esc_attr__('e.g. 1000','peakmaps'); ?>"
-                           value="<?php echo esc_attr( $filters['min_hoyde'] ); ?>"
-                           onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:90px">
+                           value="<?php echo esc_attr( $filters['min_hoyde'] ); ?>" style="width:90px">
                 </label>
 
                 <label>
                     <?php esc_html_e('Max. height','peakmaps'); ?>
                     <input type="number" class="nu-f-max" placeholder="<?php echo esc_attr__('e.g. 2000','peakmaps'); ?>"
-                           value="<?php echo esc_attr( $filters['max_hoyde'] ); ?>"
-                           onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:90px">
+                           value="<?php echo esc_attr( $filters['max_hoyde'] ); ?>" style="width:90px">
                 </label>
                 <?php endif; ?>
 
@@ -273,15 +276,13 @@ class PeakMaps_Peaks_Shortcode {
                 <label>
                     <?php esc_html_e('Min. length (km)','peakmaps'); ?>
                     <input type="number" class="nu-f-lmin" min="0" step="0.5" placeholder="<?php echo esc_attr__('e.g. 5','peakmaps'); ?>"
-                           value="<?php echo esc_attr( self::m_to_km( $filters['min_lengde'] ) ); ?>"
-                           onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:80px">
+                           value="<?php echo esc_attr( self::m_to_km( $filters['min_lengde'] ) ); ?>" style="width:80px">
                 </label>
 
                 <label>
                     <?php esc_html_e('Max. length (km)','peakmaps'); ?>
                     <input type="number" class="nu-f-lmax" min="0" step="0.5" placeholder="<?php echo esc_attr__('e.g. 10','peakmaps'); ?>"
-                           value="<?php echo esc_attr( self::m_to_km( $filters['max_lengde'] ) ); ?>"
-                           onchange="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:80px">
+                           value="<?php echo esc_attr( self::m_to_km( $filters['max_lengde'] ) ); ?>" style="width:80px">
                 </label>
                 <?php endif; ?>
 
@@ -289,8 +290,7 @@ class PeakMaps_Peaks_Shortcode {
                 <label>
                     <?php esc_html_e('Search','peakmaps'); ?>
                     <input type="text" class="nu-f-sok" placeholder="<?php echo esc_attr__('Name…','peakmaps'); ?>"
-                           value="<?php echo esc_attr( $filters['sok'] ); ?>"
-                           oninput="nuTopperFilter('<?php echo esc_js( $id ); ?>')" style="width:130px">
+                           value="<?php echo esc_attr( $filters['sok'] ); ?>" style="width:130px">
                 </label>
                 <?php endif; ?>
                 <?php do_action( 'peakmaps_table_filter_row_extra', $filters, $id, $show_field ); ?>
@@ -342,11 +342,6 @@ class PeakMaps_Peaks_Shortcode {
         $nu_ajaxurl_js = esc_js( admin_url( 'admin-ajax.php' ) );
         $nu_resturl_js = esc_js( rest_url( 'peakmaps/v1/list-peaks' ) );
         $nu_nonceurl_js = esc_js( rest_url( 'peakmaps/v1/nonce' ) );
-        // WordPress's REST API rejects cookie-authenticated requests (i.e. any request sent
-        // from a browser where the visitor happens to be logged in, admin or not) unless an
-        // X-WP-Nonce header using this specific 'wp_rest' action is present — that's a core
-        // WP requirement, separate from and in addition to this plugin's own _wpnonce check.
-        $nu_restnonce_js = esc_js( wp_create_nonce( 'wp_rest' ) );
         wp_add_inline_script( 'peakmaps-topper-inline', "
         if (!window._nuHandlersAdded) {
             window._nuHandlersAdded = true;
@@ -363,6 +358,27 @@ class PeakMaps_Peaks_Shortcode {
                 wrap.dataset.sorter  = col;
                 wrap.dataset.retning = (current === col && retning === 'desc') ? 'asc' : 'desc';
                 nuLoadPeaks(wrap, 0);
+            });
+
+            // Filterfeltene og sidetallene — bundet her (delegert, så de også virker etter at
+            // tabellen er lastet inn på nytt) i stedet for som onchange/onclick i HTML-en.
+            document.addEventListener('change', function(e) {
+                var form = e.target && e.target.closest && e.target.closest('.nu-topper-filter');
+                if (!form || e.target.classList.contains('nu-f-sok')) return;
+                var w = form.closest('.nu-topper-wrap');
+                if (w && w.id) nuTopperFilter(w.id);
+            });
+            document.addEventListener('input', function(e) {
+                if (!e.target || !e.target.classList || !e.target.classList.contains('nu-f-sok')) return;
+                var w = e.target.closest('.nu-topper-wrap');
+                if (w && w.id) nuTopperFilter(w.id);
+            });
+            document.addEventListener('click', function(e) {
+                var a = e.target && e.target.closest && e.target.closest('.nu-page-link');
+                if (!a) return;
+                e.preventDefault();
+                var wrap = a.closest('.nu-topper-table-wrap');
+                if (wrap) nuLoadPeaks(wrap, parseInt(a.getAttribute('data-offset'), 10) || 0);
             });
 
             // Endre antal topper per side
@@ -429,26 +445,23 @@ class PeakMaps_Peaks_Shortcode {
         }
 
         function nuLoadPeaks(wrap, offset) {
-            // A nonce baked directly into this shortcode's own HTML goes stale the moment a
-            // page-cache plugin serves that HTML to a different visitor or after the nonce's
-            // ~12–24h validity window passes — nonces are inherently tied to a specific
-            // user/session/time, which a shared static cache can't represent. So instead of
-            // trusting the embedded ones, fetch fresh nonces once (cached in memory for the
-            // rest of this page view) via a REST call, which is naturally outside whatever a
-            // page cache covers.
+            // The table is public data, so it is always fetched as an anonymous visitor
+            // (credentials: 'omit' — no login cookie sent): the fresh nonce comes from the
+            // nonce endpoint in that same anonymous context, so it always matches. A nonce
+            // baked into the page's HTML goes stale under a page cache; and when the visitor
+            // was logged in, a nonce fetched anonymously but used WITH the login cookie was
+            // rejected (REST 'Cookie check failed', admin-ajax -1) — so filters, sorting and
+            // paging did nothing for logged-in visitors.
             if (window._nuNonces) { nuLoadPeaksWithNonces(wrap, offset, window._nuNonces); return; }
             wrap.style.opacity = '0.5';
-            jQuery.ajax({ type:'GET', url:'{$nu_nonceurl_js}',
-                success: function(n) {
-                    window._nuNonces = n;
-                    nuLoadPeaksWithNonces(wrap, offset, n);
-                },
-                error: function() {
+            fetch('{$nu_nonceurl_js}', { credentials: 'omit' })
+                .then(function(r) { if (!r.ok) throw r; return r.json(); })
+                .then(function(n) { window._nuNonces = n; nuLoadPeaksWithNonces(wrap, offset, n); })
+                .catch(function() {
                     // Couldn't reach the nonce endpoint at all — fall back to whatever was
                     // baked into the page's own HTML rather than not loading anything.
-                    nuLoadPeaksWithNonces(wrap, offset, { list_nonce: wrap.dataset.nonce, rest_nonce: '{$nu_restnonce_js}' });
-                }
-            });
+                    nuLoadPeaksWithNonces(wrap, offset, { list_nonce: wrap.dataset.nonce, rest_nonce: '' });
+                });
         }
 
         function nuLoadPeaksWithNonces(wrap, offset, nonces) {
@@ -478,23 +491,24 @@ class PeakMaps_Peaks_Shortcode {
                 Object.assign(params, window.peakmapsProTopperExtraParams(wrap));
             }
             function done(r) { wrap.style.opacity = '1'; if (r && r.success) { wrap.innerHTML = r.data; } }
+            function get(url, extra) {
+                var q = new URLSearchParams(Object.assign({}, extra || {}, params)).toString();
+                return fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + q, { credentials: 'omit' })
+                    .then(function(r) { if (!r.ok) throw r; return r.json(); });
+            }
             function viaAjax() {
-                jQuery.ajax({ type:'GET', url:'{$nu_ajaxurl_js}',
-                    data: Object.assign( { action: 'peakmaps_list_peaks' }, params ),
-                    success: done,
-                    error: function() { wrap.style.opacity = '1'; }
-                });
+                get('{$nu_ajaxurl_js}', { action: 'peakmaps_list_peaks' }).then(done).catch(function() { wrap.style.opacity = '1'; });
             }
             // Some hosts/security plugins block third-party REST routes (their own
             // core REST routes still work fine, so this only shows up here) — once
             // that happens once, remember it for the rest of this page view instead
             // of paying for a failed REST attempt before every single fallback call.
             if (window._nuRestBlocked) { viaAjax(); return; }
-            jQuery.ajax({ type:'GET', url:'{$nu_resturl_js}', data: params,
-                headers: { 'X-WP-Nonce': nonces.rest_nonce },
-                success: done,
-                error: function() { window._nuRestBlocked = true; viaAjax(); }
-            });
+            var restParams = Object.assign({}, params, { pm_nonce: params._wpnonce });
+            delete restParams._wpnonce;
+            fetch('{$nu_resturl_js}' + ('{$nu_resturl_js}'.indexOf('?') > -1 ? '&' : '?') + new URLSearchParams(restParams).toString(), { credentials: 'omit' })
+                .then(function(r) { if (!r.ok) throw r; return r.json(); })
+                .then(done).catch(function() { window._nuRestBlocked = true; viaAjax(); });
         }
         " );
         return ob_get_clean();
@@ -581,7 +595,7 @@ class PeakMaps_Peaks_Shortcode {
         if ( $has_pages ) {
             $current_page = (int) floor( $offset / $grense ) + 1;
             $total_pages  = (int) ceil( $total / $grense );
-            $js_wrap      = "nuLoadPeaks(this.closest('.nu-topper-table-wrap'),";
+
 
             // Bygg side-rekke med ellipsis
             $pages = array();
@@ -608,8 +622,7 @@ class PeakMaps_Peaks_Shortcode {
             // Forrige
             if ( $current_page > 1 ) {
                 $prev_off = ( $current_page - 2 ) * $grense;
-                $html .= '<li><a class="nu-page-btn nu-page-arrow" href="#" '
-                       . 'onclick="event.preventDefault();' . $js_wrap . $prev_off . ')" '
+                $html .= '<li><a class="nu-page-btn nu-page-arrow nu-page-link" href="#" data-offset="' . intval( $prev_off ) . '" '
                        . 'aria-label="' . esc_attr__('Previous page','peakmaps') . '"><span aria-hidden="true">&lsaquo;</span></a></li>';
             } else {
                 $html .= '<li><span class="nu-page-btn nu-page-arrow nu-page-disabled" aria-disabled="true">&lsaquo;</span></li>';
@@ -623,8 +636,7 @@ class PeakMaps_Peaks_Shortcode {
                     $html .= '<li><span class="nu-page-btn nu-page-current" aria-current="page">' . esc_html( $item ) . '</span></li>';
                 } else {
                     $page_off = ( $item - 1 ) * $grense;
-                    $html .= '<li><a class="nu-page-btn" href="#" '
-                           . 'onclick="event.preventDefault();' . $js_wrap . $page_off . ')" '
+                    $html .= '<li><a class="nu-page-btn nu-page-link" href="#" data-offset="' . intval( $page_off ) . '" '
                            /* translators: %d: page number */
                            . 'aria-label="' . esc_attr( sprintf( __('Page %d','peakmaps'), $item ) ) . '">' . esc_html( $item ) . '</a></li>';
                 }
@@ -633,8 +645,7 @@ class PeakMaps_Peaks_Shortcode {
             // Neste
             if ( $current_page < $total_pages ) {
                 $next_off = $current_page * $grense;
-                $html .= '<li><a class="nu-page-btn nu-page-arrow" href="#" '
-                       . 'onclick="event.preventDefault();' . $js_wrap . $next_off . ')" '
+                $html .= '<li><a class="nu-page-btn nu-page-arrow nu-page-link" href="#" data-offset="' . intval( $next_off ) . '" '
                        . 'aria-label="' . esc_attr__('Next page','peakmaps') . '">&rsaquo;</a></li>';
             } else {
                 $html .= '<li><span class="nu-page-btn nu-page-arrow nu-page-disabled" aria-disabled="true">&rsaquo;</span></li>';

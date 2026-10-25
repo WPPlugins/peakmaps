@@ -1142,3 +1142,63 @@ msgstr ""
 
 msgid "<code>\"no\"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map)."
 msgstr ""
+
+msgid "The file was read from this site's own folder."
+msgstr ""
+
+msgid "The file is not in the uploads folder."
+msgstr ""
+
+#, php-format
+msgid "The server could not reach it: %s"
+msgstr ""
+
+#, php-format
+msgid "The server got HTTP %1$s (%2$s)."
+msgstr ""
+
+msgid "That is a web page, not the file — often a security check or bot protection at the web host."
+msgstr ""
+
+#, php-format
+msgid "It begins: “%s”"
+msgstr ""
+
+msgid "Steepness — colour the elevation profile by gradient"
+msgstr ""
+
+msgid "Walking time — show an estimated walking time with the elevation profile"
+msgstr ""
+
+msgid "Start and finish — mark where the track starts and ends (maps with a single track)"
+msgstr ""
+
+msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
+msgstr ""
+
+msgid "Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule)."
+msgstr ""
+
+msgid "h"
+msgstr ""
+
+msgid "Start and finish"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Show distance markers and direction"
+msgstr ""
+
+msgid "Hide distance markers and direction"
+msgstr ""
+
+msgid "On a map with a single GPX track, the map zooms to show the whole track once it has loaded (unless the visitor has already moved the map). On a map with several tracks the start zoom is kept. <code>\"no\"</code> never zooms to the track; <code>\"yes\"</code> also zooms to the track of the peak in <code>loc</code> on a map with several tracks."
+msgstr ""
+
+msgid "auto"
+msgstr ""

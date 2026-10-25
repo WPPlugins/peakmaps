@@ -241,7 +241,9 @@ jQuery(document).ready(function(e) {
                     // used to be removed whenever that peak's marker — or another peak's marker
                     // using the same GPX file (two summits on one hike) — was merged into a
                     // cluster with nearby peaks, e.g. after zooming out to see the whole track.
-                    if (t._nuIsLoc || pmLoc && pmLoc.gpx && t._nuGpxUrl === pmLoc.gpx) h[t._nuGpxUrl] && o && !C.hasLayer(o) && C.addLayer(o);
+                    // Only on a peak's own map (see pmLocPinned); on an overview map the centre
+                    // peak's track clusters like every other track.
+                    if (pmLocPinned() && (t._nuIsLoc || pmLoc && pmLoc.gpx && t._nuGpxUrl === pmLoc.gpx)) h[t._nuGpxUrl] && o && !C.hasLayer(o) && C.addLayer(o);
                     else if (n === t) h[t._nuGpxUrl] ? o && !C.hasLayer(o) && C.addLayer(o) : (h[t._nuGpxUrl] = !0, V(t._nuGpxUrl, t._nuIsLoc || !1));
                     else if (n && n !== t) o && C.hasLayer(o) && C.removeLayer(o);
                     else if (o && C.hasLayer(o)) {
@@ -412,10 +414,219 @@ jQuery(document).ready(function(e) {
                 } catch (e) {
                   return void console.error("[PeakMaps] data-peaks parse error:", e)
                 }
-                a && a.length && (_ = 1 === a.filter(function(e) {
+                a && a.length && (pmTracks = a.filter(function(e) {
                   return e.gpx_url
-                }).length, Q(a, n))
+                }).length, _ = 1 === pmTracks, Q(a, n))
               }
+            }
+
+            // The drawn segments of a parsed GPX file: its tracks, or its routes if it has none.
+            function pmTrackSegs(gpx) {
+              var segs = [];
+              (gpx.tracks.length ? gpx.tracks : gpx.routes).forEach(function(tr) {
+                (tr.segments && tr.segments.length ? tr.segments : [tr.points || []]).forEach(function(sg) {
+                  sg.length && segs.push(sg)
+                })
+              });
+              return segs
+            }
+
+            // Map → profile: an invisible, wider copy of the map's own track catches the
+            // pointer (the visible 3 px line is too thin to hover comfortably). Moving over
+            // it shows that spot in the elevation profile, with the dot on the map snapped
+            // to the track; a tap on a phone does the same.
+            function pmTrackHit(gpx, layer) {
+              var segs = pmTrackSegs(gpx);
+              if (!segs.length || !e("#" + o).length) return;
+              var prof = function() {
+                  return e("#" + o).data("pmElev")
+                },
+                hit = L.polyline(segs.map(function(sg) {
+                  return sg.map(function(p) {
+                    return [p.lat, p.lon]
+                  })
+                }), {
+                  weight: 18,
+                  opacity: 0,
+                  className: "nu-track-hit",
+                  // Let clicks continue to the map, so the measuring tool can still place a
+                  // point right on the track.
+                  bubblingMouseEvents: !0
+                });
+              hit.on("mousemove click", function(ev) {
+                var st = prof();
+                st && st.showAt && st.showAt(ev.latlng)
+              }).on("mouseout", function() {
+                var st = prof();
+                st && st.hideAt && st.hideAt()
+              }), layer.addLayer(hit)
+            }
+
+            // Distance markers (every 1 km — 0.5 / 2 / 5 / 10 km depending on the length) and
+            // arrows in the walking direction halfway between them, on the map's own track.
+            // Off by default; a "km" button on the map switches them on and off, and the
+            // visitor's choice is remembered in this browser.
+            var pmDecor = null;
+            function pmTrackDecor(gpx) {
+              if (pmDecor) return;
+              var segs = pmTrackSegs(gpx);
+              if (!segs.length) return;
+              var pts = [],
+                cum = 0;
+              segs.forEach(function(sg) {
+                sg.forEach(function(p, k) {
+                  k > 0 && (cum += ee(sg[k - 1].lat, sg[k - 1].lon, p.lat, p.lon)), pts.push({
+                    lat: p.lat,
+                    lon: p.lon,
+                    d: cum,
+                    first: 0 === k
+                  })
+                })
+              });
+              if (!(cum > 0)) return;
+              var step = cum < 3e3 ? 500 : cum <= 15e3 ? 1e3 : cum <= 4e4 ? 2e3 : cum <= 1e5 ? 5e3 : 1e4,
+                j = 0,
+                at = function(D) {
+                  for (; j < pts.length - 2 && pts[j + 1].d < D;) j++;
+                  var a = pts[j],
+                    b = pts[j + 1] || a,
+                    f = b.d > a.d && !b.first ? (D - a.d) / (b.d - a.d) : 0;
+                  return L.latLng(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f)
+                },
+                col = r.line_color || "#d93025",
+                grp = L.layerGroup(),
+                labels = [],
+                arrows = [];
+              for (var D = step; D < cum - step * .25; D += step) {
+                var km = D / 1e3;
+                grp.addLayer(labels[labels.length] = L.marker(at(D), {
+                  interactive: !1,
+                  keyboard: !1,
+                  zIndexOffset: -1e3,
+                  icon: L.divIcon({
+                    className: "",
+                    iconSize: [0, 0],
+                    html: '<div class="nu-km-label" style="border-color:' + col + '">' + nuNum(km, 1) + " km</div>"
+                  })
+                }))
+              }
+              j = 0;
+              for (var A = step / 2; A < cum; A += step) {
+                // Direction from ~25 m before to ~25 m after, in map (Web Mercator) space,
+                // which is conformal — so the angle on screen is the same at every zoom.
+                j = 0;
+                var p0 = L.CRS.EPSG3857.project(at(Math.max(0, A - 25)));
+                j = 0;
+                var p1 = L.CRS.EPSG3857.project(at(Math.min(cum, A + 25))),
+                  ang = Math.atan2(p1.x - p0.x, p1.y - p0.y) * 180 / Math.PI;
+                j = 0;
+                grp.addLayer(arrows[arrows.length] = L.marker(at(A), {
+                  interactive: !1,
+                  keyboard: !1,
+                  zIndexOffset: -2e3,
+                  icon: L.divIcon({
+                    className: "",
+                    iconSize: [0, 0],
+                    html: '<svg class="nu-dir-arrow" width="18" height="18" viewBox="0 0 16 16" style="transform:translate(-9px,-9px) rotate(' + ang.toFixed(1) + 'deg)"><path d="M8 1.5 13.5 14 8 10.8 2.5 14Z" fill="' + col + '" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+                  })
+                }))
+              }
+              pmDecor = grp;
+              // Hide whatever would collide on screen — labels first (in order), then arrows —
+              // so a zoomed-out map or an out-and-back track (where the way back runs on top
+              // of the way out) doesn't turn into a pile of overlapping tags. Re-done on zoom.
+              var declutter = function() {
+                if (!on) return;
+                // Labels are ~50 × 20 px boxes, arrows ~16 px: compare boxes, not circles.
+                // Items are placed in order along the track. On a collision the earlier item
+                // wins — so on an out-and-back hike the way out keeps its markers and the way
+                // back gives way — except that a label beats an arrow from the same stretch
+                // (within one interval of it), so distance labels never lose to arrows.
+                var kept = [];
+                order.forEach(function(it) {
+                  var pt = C.latLngToLayerPoint(it.m.getLatLng()),
+                    hw = it.label ? 25 : 8,
+                    hh = it.label ? 10 : 8,
+                    hits = kept.filter(function(k) {
+                      return Math.abs(k.x - pt.x) < k.hw + hw && Math.abs(k.y - pt.y) < k.hh + hh
+                    }),
+                    ok = !hits.length || it.label && hits.every(function(k) {
+                      return !k.label && it.d - k.d <= step
+                    });
+                  ok && hits.forEach(function(k) {
+                    k.m.setOpacity(0), kept.splice(kept.indexOf(k), 1)
+                  }), it.m.setOpacity(ok ? 1 : 0), ok && kept.push({
+                    x: pt.x,
+                    y: pt.y,
+                    hw: hw,
+                    hh: hh,
+                    d: it.d,
+                    label: it.label,
+                    m: it.m
+                  })
+                })
+              };
+              var order = labels.map(function(m, k) {
+                return { m: m, d: (k + 1) * step, label: 1 }
+              }).concat(arrows.map(function(m, k) {
+                return { m: m, d: step / 2 + k * step, label: 0 }
+              })).sort(function(x, y) {
+                return x.d - y.d
+              });
+              C.on("zoomend", declutter);
+              var on = !1;
+              try {
+                on = "1" === window.localStorage.getItem("peakmaps_km")
+              } catch (x) {}
+              var btn, set = function(v) {
+                  on = v, on ? (grp.addTo(C), declutter()) : C.removeLayer(grp);
+                  if (btn) {
+                    var t = on ? __("Hide distance markers and direction", "peakmaps") : __("Show distance markers and direction", "peakmaps");
+                    btn.title = t, btn.setAttribute("aria-label", t), btn.setAttribute("aria-pressed", on ? "true" : "false"), L.DomUtil[on ? "addClass" : "removeClass"](btn, "nu-km-active")
+                  }
+                },
+                Ctl = L.Control.extend({
+                  options: {
+                    position: "topleft"
+                  },
+                  onAdd: function() {
+                    var box = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+                    return btn = L.DomUtil.create("a", "nu-km-btn", box), btn.href = "#", btn.setAttribute("role", "button"), btn.innerHTML = "km", L.DomEvent.disableClickPropagation(box), L.DomEvent.on(btn, "click", function(ev) {
+                      L.DomEvent.preventDefault(ev), set(!on);
+                      try {
+                        window.localStorage.setItem("peakmaps_km", on ? "1" : "0")
+                      } catch (x) {}
+                    }), box
+                  }
+                });
+              C.addControl(new Ctl), set(on)
+            }
+
+            // Start and finish of the map's own peak's track, as small round markers on the
+            // line (green = start, red = finish; one marker when the hike is a round trip,
+            // i.e. it ends within 50 m of where it began). Routes are used when the file has no
+            // track. They sit in the track's own layer group, so they show and hide with it.
+            // Only on maps with a single GPX track: on an overview map they would be clutter.
+            function pmStartFinish(gpx, layer) {
+              var segs = pmTrackSegs(gpx);
+              if (!segs.length) return;
+              var a = segs[0][0],
+                b = segs[segs.length - 1][segs[segs.length - 1].length - 1],
+                mk = function(p, col, label) {
+                  return L.circleMarker([p.lat, p.lon], {
+                    radius: 7,
+                    color: "#fff",
+                    weight: 2.5,
+                    fillColor: col,
+                    fillOpacity: 1,
+                    bubblingMouseEvents: !1
+                  }).bindTooltip(label, {
+                    direction: "top",
+                    offset: [0, -6]
+                  })
+                };
+              if (ee(a.lat, a.lon, b.lat, b.lon) < 50) layer.addLayer(mk(a, "#2e7d32", __("Start and finish", "peakmaps")));
+              else layer.addLayer(mk(b, "#c62828", __("Finish", "peakmaps"))), layer.addLayer(mk(a, "#2e7d32", __("Start", "peakmaps")))
             }
 
             // Zoom the map so the whole track of the map's own peak is in view. The map first
@@ -424,8 +635,19 @@ jQuery(document).ready(function(e) {
             // (when it is near the track). Not done if the visitor has already moved/zoomed
             // the map, or with fit="no" on the shortcode. A map that is hidden when the track
             // loads (a tab, an accordion) is fitted the moment it gets a size.
+            // Only on a map with a single GPX track (a peak's own page). On a map with many
+            // peaks/tracks the configured centre peak and zoom level are what the site owner
+            // chose and are kept — fit="yes" on the shortcode zooms to the centre peak's
+            // track there too, fit="no" never zooms.
+            var pmTracks;
+            // Is the centre peak's track pinned to the map (always loaded, never hidden in a
+            // cluster)? Yes on a map with a single GPX track, or with fit="yes"; no on an
+            // overview map with several tracks.
+            function pmLocPinned() {
+              return !(pmTracks > 1) || "yes" === r.fit_track
+            }
             function pmFitTrack(b) {
-              if ("no" === r.fit_track || pmUserMoved || !b || !b.isValid()) return;
+              if ("no" === r.fit_track || "yes" !== r.fit_track && pmTracks > 1 || pmUserMoved || !b || !b.isValid()) return;
               var ll = pmLoc && pmLoc.latlng;
               ll && b.pad(1).contains(ll) && (b = L.latLngBounds(b.getSouthWest(), b.getNorthEast()).extend(ll));
               var go = function() {
@@ -501,7 +723,9 @@ jQuery(document).ready(function(e) {
                   }
                 }
               }
-              n && n.gpx_url && !h[n.gpx_url] && (h[n.gpx_url] = !0, V(n.gpx_url, !0)), l && (setTimeout(y, 300), s && I(!0))
+              // The centre peak's track is loaded up front, except on a clustered overview
+              // map, where it loads when its marker is shown on its own (like the others).
+              n && n.gpx_url && !h[n.gpx_url] && (!l || pmLocPinned()) && (h[n.gpx_url] = !0, V(n.gpx_url, !0)), l && (setTimeout(y, 300), s && I(!0))
             }
 
             function q(n, o, a) {
@@ -535,7 +759,19 @@ jQuery(document).ready(function(e) {
                     var s = a && a.documentElement ? a.documentElement.outerHTML : a;
                     if (s) {
                       var c = new gpxParser;
-                      c.parse(s), c.waypoints.forEach(function(e) {
+                      c.parse(s);
+                      // The high-resolution «F» variant answered, but with something that has no
+                      // track or route in it (a web page, a broken file): use the normal file
+                      // instead of drawing nothing. (Only a missing file fell back before.)
+                      if (!c.tracks.length && !c.routes.length && l !== t) {
+                        q(t, function(e) {
+                          pmParseGpx(e, t)
+                        }, function() {
+                          console.error("[PeakMaps] Could not load GPX:", t)
+                        });
+                        return
+                      }
+                      c.waypoints.forEach(function(e) {
                         // Waypoints from inside the GPX file go through B() like every other
                         // marker, so they use the map's configured marker style. They used to
                         // be created with a bare L.marker(), which gave them Leaflet's own
@@ -552,9 +788,11 @@ jQuery(document).ready(function(e) {
                         $(e, i), e.points.forEach(function(e) {
                           p.push([e.lat, e.lon])
                         })
-                      }), p.length && (v[t] = L.latLngBounds(p)), n && p.length && pmFitTrack(v[t]), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
+                      }), n && pmTrackHit(c, i), n && pmTrackDecor(c), n && "no" !== r.show_start_end && !(pmTracks > 1) && pmStartFinish(c, i), p.length && (v[t] = L.latLngBounds(p)), n && p.length && pmFitTrack(v[t]), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
                     }
                   }
+                  // Own name for l(): inside it, "l" is the URL parameter.
+                  var pmParseGpx = l;
                   g[t] = i, q(a, function(e) {
                     l(e, a)
                   }, function() {
@@ -676,6 +914,18 @@ jQuery(document).ready(function(e) {
                     while (e[lo].dist < dd - half) { sum -= e[lo].ele; lo++; }
                     sm[_j] = sum / (hi - lo + 1);
                   }
+                  // Gradient at each point (rise/run, signed in walking direction), measured on
+                  // the smoothed heights across a window of at least 100 m — the scale hiking
+                  // apps use — so GPS/terrain-model noise doesn't paint the profile with false
+                  // steep bits every few metres. Used to colour the profile by steepness.
+                  var halfS = Math.max(50, half), s0 = 0, s1 = 0;
+                  for (var _g = 0; _g < N; _g++) {
+                    var dg = e[_g].dist;
+                    while (s1 + 1 < N && e[s1 + 1].dist <= dg + halfS) s1++;
+                    while (e[s0].dist < dg - halfS) s0++;
+                    var run = e[s1].dist - e[s0].dist;
+                    e[_g].sl = run > 0 ? (sm[s1] - sm[s0]) / run : 0;
+                  }
                   var dead = 2, anchor = sm[0], peak = sm[0], dir = 0;
                   for (var _k = 1; _k < N; _k++) {
                     var el = sm[_k];
@@ -712,7 +962,8 @@ jQuery(document).ready(function(e) {
                     _sm && "number" == typeof _sm.ele && isFinite(_sm.ele) && (topShown = _sm.ele, topTitle = _sm.title || "")
                   } catch (x) {}
                 }
-                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(totalLen) + "</b></span>");
+                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(totalLen) + "</b></span>" + // Off unless switched on under Settings → Show / hide.
+                ("yes" === mapSettings.graph_time ? '<span title="' + nuEscHtml(__("Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule).", "peakmaps")) + '">⏱ <b>' + pmHikeTime(totalLen, s) + "</b></span>" : ""));
                 var st = t.data("pmElev");
                 st || (st = {}, t.data("pmElev", st), pmElevSetup(st));
                 st.n = n, st.min = r, st.max = l, st.span = i, st.draw();
@@ -801,8 +1052,56 @@ jQuery(document).ready(function(e) {
                     ctx.beginPath(), ctx.moveTo(xOf(nDraw[0].dist), yOf(nDraw[0].ele));
                     for (var _p = 1; _p < nDraw.length; _p++) ctx.lineTo(xOf(nDraw[_p].dist), yOf(nDraw[_p].ele))
                   };
-                  var grad = ctx.createLinearGradient(0, PT, 0, PT + plotH);
-                  grad.addColorStop(0, ne(o, .5)), grad.addColorStop(1, ne(o, .04)), path(), ctx.lineTo(xOf(nDraw[nDraw.length - 1].dist), PT + plotH), ctx.lineTo(xOf(nDraw[0].dist), PT + plotH), ctx.closePath(), ctx.fillStyle = grad, ctx.fill(), path(), ctx.strokeStyle = o, ctx.lineWidth = 2, ctx.lineJoin = "round", ctx.stroke();
+                  var useSlope = "yes" === mapSettings.graph_slope && nDraw.length > 1 && "number" == typeof nDraw[1].sl;
+                  if (useSlope) {
+                    // Coloured by steepness: each run of segments in the same gradient class
+                    // gets its own light fill down to the baseline and its own line colour.
+                    var bottom = PT + plotH, runs = [], from = 1, cls = pmSlopeClass(nDraw[1].sl);
+                    for (var q = 2; q < nDraw.length; q++) {
+                      var cq = pmSlopeClass(nDraw[q].sl);
+                      cq !== cls && (runs.push([from - 1, q - 1, cls]), from = q, cls = cq)
+                    }
+                    runs.push([from - 1, nDraw.length - 1, cls]);
+                    // Fold slivers narrower than 3 px into the run before them, so short
+                    // wobbles don't turn the profile into a barcode.
+                    for (var rr = 1; rr < runs.length; rr++) {
+                      if (xOf(nDraw[runs[rr][1]].dist) - xOf(nDraw[runs[rr][0]].dist) < 3) {
+                        runs[rr - 1][1] = runs[rr][1], runs.splice(rr, 1), rr--
+                      }
+                    }
+                    for (rr = 1; rr < runs.length; rr++) {
+                      runs[rr][2] === runs[rr - 1][2] && (runs[rr - 1][1] = runs[rr][1], runs.splice(rr, 1), rr--)
+                    }
+                    var seg = function(r0) {
+                      ctx.moveTo(xOf(nDraw[r0[0]].dist), yOf(nDraw[r0[0]].ele));
+                      for (var _q = r0[0] + 1; _q <= r0[1]; _q++) ctx.lineTo(xOf(nDraw[_q].dist), yOf(nDraw[_q].ele))
+                    };
+                    runs.forEach(function(r0) {
+                      ctx.beginPath(), ctx.moveTo(xOf(nDraw[r0[0]].dist), bottom), ctx.lineTo(xOf(nDraw[r0[0]].dist), yOf(nDraw[r0[0]].ele));
+                      for (var _q = r0[0] + 1; _q <= r0[1]; _q++) ctx.lineTo(xOf(nDraw[_q].dist), yOf(nDraw[_q].ele));
+                      ctx.lineTo(xOf(nDraw[r0[1]].dist), bottom), ctx.closePath(), ctx.fillStyle = ne(PM_SLOPE_COLORS[r0[2]], .22), ctx.fill()
+                    });
+                    ctx.lineWidth = 2.5, ctx.lineJoin = "round", ctx.lineCap = "round";
+                    runs.forEach(function(r0) {
+                      ctx.beginPath(), seg(r0), ctx.strokeStyle = PM_SLOPE_COLORS[r0[2]], ctx.stroke()
+                    });
+                    // Legend, top right, when there is room for it.
+                    if (plotW >= 380) {
+                      ctx.font = "9px system-ui,sans-serif", ctx.textAlign = "left";
+                      var labels = ["0–5", "5–10", "10–15", "15–25", "25–35", "35+ %"],
+                        widths = labels.map(function(lb) { return ctx.measureText(lb).width }),
+                        total = widths.reduce(function(x, y) { return x + y + 18 }, 0),
+                        lx = W - PR - total - 4,
+                        ly = PT + 2;
+                      ctx.fillStyle = "rgba(255,255,255,.85)", ctx.fillRect(lx - 4, ly - 1, total + 8, 13);
+                      labels.forEach(function(lb, li) {
+                        ctx.fillStyle = PM_SLOPE_COLORS[li], ctx.fillRect(lx, ly + 3, 10, 6), ctx.fillStyle = "#666", ctx.fillText(lb, lx + 13, ly + 9.5), lx += widths[li] + 18
+                      })
+                    }
+                  } else {
+                    var grad = ctx.createLinearGradient(0, PT, 0, PT + plotH);
+                    grad.addColorStop(0, ne(o, .5)), grad.addColorStop(1, ne(o, .04)), path(), ctx.lineTo(xOf(nDraw[nDraw.length - 1].dist), PT + plotH), ctx.lineTo(xOf(nDraw[0].dist), PT + plotH), ctx.closePath(), ctx.fillStyle = grad, ctx.fill(), path(), ctx.strokeStyle = o, ctx.lineWidth = 2, ctx.lineJoin = "round", ctx.stroke()
+                  }
                   // Keep a copy of the finished chart: hover only paints this back and adds
                   // the crosshair, instead of re-running the whole draw on every mouse move.
                   base.width = cv.width, base.height = cv.height, base.getContext("2d").drawImage(cv, 0, 0);
@@ -815,7 +1114,8 @@ jQuery(document).ready(function(e) {
                     PT: PT,
                     plotW: plotW,
                     plotH: plotH,
-                    dpr: dpr
+                    dpr: dpr,
+                    slope: useSlope
                   };
                 };
 
@@ -829,15 +1129,14 @@ jQuery(document).ready(function(e) {
                   raf && (cancelAnimationFrame(raf), raf = 0), st.marker && C.hasLayer(st.marker) && C.removeLayer(st.marker), restore()
                 }
 
-                function hover() {
-                  raf = 0;
-                  var ev = lastEv,
-                    g = st.geo,
+                // The profile point under the pointer, or null when it is outside the plot.
+                function pick(ev) {
+                  var g = st.geo,
                     n = st.n;
-                  if (!ev || !g || !n || !n.length) return;
+                  if (!ev || !g || !n || !n.length) return null;
                   var rect = cv.getBoundingClientRect(),
                     x = (ev.clientX - rect.left) * (g.W / rect.width);
-                  if (x < g.PL || x > g.W - g.PR) return void clear();
+                  if (x < g.PL || x > g.W - g.PR) return null;
                   // Nearest point by distance — binary search, `n` is sorted by distance.
                   var want = (x - g.PL) / g.plotW * st.span,
                     l0 = 0,
@@ -846,17 +1145,30 @@ jQuery(document).ready(function(e) {
                     var mid = l0 + h0 >> 1;
                     n[mid].dist < want ? l0 = mid : h0 = mid
                   }
-                  var c = Math.abs(n[l0].dist - want) <= Math.abs(n[h0].dist - want) ? n[l0] : n[h0],
+                  return Math.abs(n[l0].dist - want) <= Math.abs(n[h0].dist - want) ? n[l0] : n[h0]
+                }
+
+                function hover() {
+                  raf = 0;
+                  var c = pick(lastEv);
+                  c ? paint(c) : clear()
+                }
+
+                // Crosshair, dot and info box in the profile, plus the dot on the map, for one
+                // profile point — used both when the pointer is over the profile and when it
+                // is over the track on the map.
+                function paint(c) {
+                  var g = st.geo,
                     h = restore();
-                  if (!h) return;
+                  if (!h || !g) return;
                   var gx = g.xOf(c.dist),
                     gy = g.yOf(c.ele);
                   h.save(), h.strokeStyle = "rgba(0,0,0,.15)", h.lineWidth = 1, h.setLineDash([4, 4]), h.beginPath(), h.moveTo(gx, g.PT), h.lineTo(gx, g.PT + g.plotH), h.stroke(), h.restore(), h.beginPath(), h.arc(gx, gy, 5, 0, 2 * Math.PI), h.fillStyle = o, h.fill(), h.strokeStyle = "#fff", h.lineWidth = 2, h.stroke();
                   var bw = 130,
-                    bh = 44,
+                    bh = g.slope ? 58 : 44,
                     bx = gx + 10,
                     by = gy - bh / 2;
-                  bx + bw > g.W - g.PR && (bx = gx - bw - 10), by < g.PT && (by = g.PT), by + bh > g.PT + g.plotH && (by = g.PT + g.plotH - bh), h.save(), h.fillStyle = "rgba(255,255,255,.96)", oe(h, bx, by, bw, bh, 5), h.fill(), h.strokeStyle = "#ddd", h.lineWidth = 1, h.stroke(), h.fillStyle = "#222", h.font = "11px system-ui,sans-serif", h.textAlign = "left", h.fillText(c.ele.toFixed(0) + __(" m a.s.l.", "peakmaps"), bx + 8, by + 16), h.fillStyle = "#888", h.font = "10px system-ui,sans-serif", h.fillText(te(c.dist), bx + 8, by + 32), h.restore();
+                  bx + bw > g.W - g.PR && (bx = gx - bw - 10), by < g.PT && (by = g.PT), by + bh > g.PT + g.plotH && (by = g.PT + g.plotH - bh), h.save(), h.fillStyle = "rgba(255,255,255,.96)", oe(h, bx, by, bw, bh, 5), h.fill(), h.strokeStyle = "#ddd", h.lineWidth = 1, h.stroke(), h.fillStyle = "#222", h.font = "11px system-ui,sans-serif", h.textAlign = "left", h.fillText(c.ele.toFixed(0) + __(" m a.s.l.", "peakmaps"), bx + 8, by + 16), h.fillStyle = "#888", h.font = "10px system-ui,sans-serif", h.fillText(te(c.dist), bx + 8, by + 32), g.slope && (h.fillStyle = PM_SLOPE_COLORS[pmSlopeClass(c.sl)], h.fillText((c.sl >= 0 ? "↗ +" : "↘ −") + Math.round(Math.abs(c.sl) * 100) + " %", bx + 8, by + 47)), h.restore();
                   // One marker, moved — not a new Leaflet marker created per mouse move.
                   st.marker || (st.marker = L.marker([c.lat, c.lon], {
                     icon: L.divIcon({
@@ -875,6 +1187,38 @@ jQuery(document).ready(function(e) {
                 function move(ev) {
                   lastEv = ev, raf || (raf = requestAnimationFrame(hover))
                 }
+
+                // From the map: the profile point nearest to a position on the track (planar
+                // distance in metres around it — exact enough at this scale).
+                var mapRaf = 0,
+                  mapLL = null;
+                st.showAt = function(ll) {
+                  mapLL = ll, mapRaf || (mapRaf = requestAnimationFrame(function() {
+                    mapRaf = 0;
+                    var n = st.n;
+                    if (!mapLL || !n || !n.length) return;
+                    var k = Math.cos(mapLL.lat * Math.PI / 180),
+                      best = null,
+                      bd = 1 / 0;
+                    for (var _s = 0; _s < n.length; _s++) {
+                      var dy = n[_s].lat - mapLL.lat,
+                        dx = (n[_s].lon - mapLL.lng) * k,
+                        dd = dx * dx + dy * dy;
+                      dd < bd && (bd = dd, best = n[_s])
+                    }
+                    best && paint(best)
+                  }))
+                };
+                st.hideAt = function() {
+                  mapLL = null, mapRaf && (cancelAnimationFrame(mapRaf), mapRaf = 0), clear()
+                };
+                // A click (or tap) in the profile zooms the map to that spot on the track.
+                cv.addEventListener("click", function(ev) {
+                  var c = pick(ev);
+                  c && C.setView([c.lat, c.lon], Math.max(C.getZoom(), 15), {
+                    animate: !0
+                  })
+                });
                 cv.style.touchAction = "pan-y";
                 var usePointer = "PointerEvent" in window;
                 cv.addEventListener(usePointer ? "pointermove" : "mousemove", move), usePointer && cv.addEventListener("pointerdown", move), cv.addEventListener(usePointer ? "pointerleave" : "mouseleave", clear), usePointer && cv.addEventListener("pointercancel", clear);
@@ -923,6 +1267,24 @@ jQuery(document).ready(function(e) {
                 } catch (x) {}
               }
               return nuDecSep.v
+            }
+
+            // Steepness classes for colouring the profile: 0–5, 5–10, 10–15, 15–25, 25–35 and
+            // 35 %+ (uphill and downhill alike), from green to dark red.
+            var PM_SLOPE_COLORS = ["#3a9a4d", "#9cbd3a", "#e8b923", "#f08c2e", "#de4a2f", "#8e1d3c"];
+
+            function pmSlopeClass(sl) {
+              var a = Math.abs(sl || 0);
+              return a < .05 ? 0 : a < .1 ? 1 : a < .15 ? 2 : a < .25 ? 3 : a < .35 ? 4 : 5
+            }
+
+            // Estimated walking time (Naismith's rule): 5 km/h on the flat plus 1 hour per
+            // 600 m of ascent, rounded to 5 minutes — "3 h 25 min" / "45 min".
+            function pmHikeTime(m, asc) {
+              var min = Math.max(5, Math.round((m / 5e3 * 60 + (asc || 0) / 600 * 60) / 5) * 5),
+                h = Math.floor(min / 60),
+                r = min % 60;
+              return h ? h + " " + __("h", "peakmaps") + (r ? " " + r + " min" : "") : r + " min"
             }
 
             // Distance on the axis and in the hover box: metres below 1 km, else km with up

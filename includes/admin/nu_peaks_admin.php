@@ -50,7 +50,7 @@ class PeakMaps_Peaks_Admin {
             <legend><?php esc_html_e( 'Columns', 'peakmaps' ); ?></legend>
             <?php foreach ( $this->all_columns() as $ckey => $clabel ) : ?>
             <label>
-                <input type="checkbox" class="nu-col-check" data-col="<?php echo esc_attr( $ckey ); ?>" checked onchange="nuApplyCols()">
+                <input type="checkbox" class="nu-col-check" data-col="<?php echo esc_attr( $ckey ); ?>" checked>
                 <?php echo esc_html( $clabel ); ?>
             </label>
             <?php endforeach; ?>
@@ -199,8 +199,8 @@ class PeakMaps_Peaks_Admin {
                     style="width:320px;height:32px;padding:0 10px 0 32px;border:1px solid #c3c4c7;border-radius:6px;font-size:13px">
             </span>
             <span style="font-size:12px;color:#888"><?php esc_html_e('or click','peakmaps'); ?> <span class="dashicons dashicons-filter" style="font-size:14px;width:14px;height:14px;vertical-align:text-bottom"></span> <?php esc_html_e('in a column','peakmaps'); ?></span>
-            <button type="button" class="button" id="nu-active-filters" onclick="nuResetFilters()" style="display:none">✕ <?php esc_html_e('Clear all filters','peakmaps'); ?> (<span id="nu-active-count">0</span>)</button>
-            <button type="button" class="button button-primary" onclick="nuOpenPeakForm(0)" style="margin-left:auto">+ <?php esc_html_e('New peak','peakmaps'); ?></button>
+            <button type="button" class="button" id="nu-active-filters" style="display:none">✕ <?php esc_html_e('Clear all filters','peakmaps'); ?> (<span id="nu-active-count">0</span>)</button>
+            <button type="button" class="button button-primary" id="nu-new-peak" style="margin-left:auto">+ <?php esc_html_e('New peak','peakmaps'); ?></button>
         </div>
 
         <div id="nu-gpx-notice" class="notice notice-warning" style="display:none"><p></p></div>
@@ -214,13 +214,13 @@ class PeakMaps_Peaks_Admin {
         <div style="background:#fff;border-radius:6px;width:min(600px,95vw);max-height:90vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.3)">
             <div style="padding:16px 20px;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between">
                 <strong id="nu-modal-title" style="font-size:16px"><?php esc_html_e('Add new peak','peakmaps'); ?></strong>
-                <button type="button" onclick="nuCloseModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:#666">✕</button>
+                <button type="button" class="nu-modal-close" aria-label="<?php echo esc_attr__('Cancel','peakmaps'); ?>" style="background:none;border:none;font-size:20px;cursor:pointer;color:#666">✕</button>
             </div>
             <form id="nu-peak-form" style="padding:20px">
                 <input type="hidden" id="nu-peak-id" value="0">
                 <table class="form-table" style="margin:0">
                 <tr><th style="width:130px"><label for="nu-f-name"><?php esc_html_e('Name','peakmaps'); ?> *</label></th>
-                    <td><input type="text" id="nu-f-name" class="regular-text" required oninput="nuSuggestSlug(this.value)"></td></tr>
+                    <td><input type="text" id="nu-f-name" class="regular-text" required></td></tr>
                 <tr><th><label for="nu-f-slug"><?php esc_html_e('Slug (ID)','peakmaps'); ?> *</label></th>
                     <td><input type="text" id="nu-f-slug" class="regular-text" required pattern="[a-z0-9æøå\-]+" placeholder="<?php echo esc_attr__('e.g. gaustatoppen','peakmaps'); ?>">
                         <p class="description"><?php echo wp_kses_post( __('Unique. Used as the <code>loc</code> parameter.','peakmaps') ); ?></p></td></tr>
@@ -249,10 +249,10 @@ class PeakMaps_Peaks_Admin {
                 </table>
                 <div style="margin-top:20px;display:flex;gap:10px;align-items:center;border-top:1px solid #eee;padding-top:16px">
                     <button type="submit" class="button button-primary" id="nu-save-btn"><?php esc_html_e('Save','peakmaps'); ?></button>
-                    <button type="button" class="button" onclick="nuCloseModal()"><?php esc_html_e('Cancel','peakmaps'); ?></button>
+                    <button type="button" class="button nu-modal-close"><?php esc_html_e('Cancel','peakmaps'); ?></button>
                     <span id="nu-save-status" style="color:#555;font-size:13px"></span>
                     <button type="button" class="button button-link-delete" id="nu-delete-btn"
-                            style="margin-left:auto;display:none" onclick="nuDeletePeak()"><?php esc_html_e('Delete peak','peakmaps'); ?></button>
+                            style="margin-left:auto;display:none"><?php esc_html_e('Delete peak','peakmaps'); ?></button>
                 </div>
             </form>
         </div>
@@ -301,8 +301,8 @@ class PeakMaps_Peaks_Admin {
                . apply_filters( 'peakmaps_bulk_action_options', '' );
         $html .= '</select>'
                . '<input type="text" id="nu-bulk-value" placeholder="' . esc_attr__('Municipality or county name','peakmaps') . '" style="height:28px;width:220px;display:none">'
-               . '<button type="button" class="button button-primary" onclick="nuBulkApply()">' . esc_html__('Apply','peakmaps') . '</button>'
-               . '<button type="button" class="button" onclick="nuBulkClear()">' . esc_html__('Cancel','peakmaps') . '</button>'
+               . '<button type="button" class="button button-primary" id="nu-bulk-apply">' . esc_html__('Apply','peakmaps') . '</button>'
+               . '<button type="button" class="button" id="nu-bulk-clear">' . esc_html__('Cancel','peakmaps') . '</button>'
                . '</div>';
         // Kva kolonner er filtrerbare, og hva filter-type
         $filterable = apply_filters( 'peakmaps_filterable_columns', array(
@@ -432,7 +432,7 @@ class PeakMaps_Peaks_Admin {
 
             // Forrige
             if ( $current_page > 1 ) {
-                $html .= '<a href="#" class="nu-pag-btn nu-pag-arrow" onclick="event.preventDefault();nuLoadList(' . ( ($current_page-2)*$grense ) . ')">&#8249;</a>';
+                $html .= '<a href="#" class="nu-pag-btn nu-pag-arrow nu-pag-link" data-offset="' . ( ($current_page-2)*$grense ) . '">&#8249;</a>';
             } else {
                 $html .= '<span class="nu-pag-btn nu-pag-arrow nu-pag-dis">&#8249;</span>';
             }
@@ -445,13 +445,13 @@ class PeakMaps_Peaks_Admin {
                     $html .= '<span class="nu-pag-btn nu-pag-current">' . $item . '</span>';
                 } else {
                     $off = ( $item - 1 ) * $grense;
-                    $html .= '<a href="#" class="nu-pag-btn" onclick="event.preventDefault();nuLoadList(' . $off . ')">' . $item . '</a>';
+                    $html .= '<a href="#" class="nu-pag-btn nu-pag-link" data-offset="' . $off . '">' . $item . '</a>';
                 }
             }
 
             // Neste
             if ( $current_page < $total_pages ) {
-                $html .= '<a href="#" class="nu-pag-btn nu-pag-arrow" onclick="event.preventDefault();nuLoadList(' . ($current_page * $grense) . ')">&#8250;</a>';
+                $html .= '<a href="#" class="nu-pag-btn nu-pag-arrow nu-pag-link" data-offset="' . ($current_page * $grense) . '">&#8250;</a>';
             } else {
                 $html .= '<span class="nu-pag-btn nu-pag-arrow nu-pag-dis">&#8250;</span>';
             }
@@ -460,7 +460,7 @@ class PeakMaps_Peaks_Admin {
             $html .= '<span class="nu-pag-info">' . sprintf( esc_html__('Page %1$d of %2$d','peakmaps'), $current_page, $total_pages ) . '</span>';
             $html .= '<div class="nu-pag-perpage">';
             $html .= '<label style="font-size:12px;color:#646970">' . esc_html__('Show','peakmaps') . '&nbsp;'
-                   . '<select onchange="nuSetGrense(this.value)" style="height:28px;font-size:13px;border:1px solid #c3c4c7;border-radius:4px;padding:0 26px 0 8px;cursor:pointer">';
+                   . '<select class="nu-grense-sel" style="height:28px;font-size:13px;border:1px solid #c3c4c7;border-radius:4px;padding:0 26px 0 8px;cursor:pointer">';
             foreach ( array( 25, 50, 100, 200, 500, 9999 ) as $opt ) {
                 $label = $opt === 9999 ? esc_html__('all','peakmaps') : $opt;
                 $sel   = $opt === $grense ? ' selected' : '';
@@ -480,7 +480,7 @@ class PeakMaps_Peaks_Admin {
             if ( $total <= $grense || $total === 0 ) {
                 $html .= '<div class="nu-pag-perpage">';
                 $html .= '<label style="font-size:12px;color:#646970">' . esc_html__('Show','peakmaps') . '&nbsp;'
-                       . '<select onchange="nuSetGrense(this.value)" style="height:28px;font-size:13px;border:1px solid #c3c4c7;border-radius:4px;padding:0 26px 0 8px;cursor:pointer">';
+                       . '<select class="nu-grense-sel" style="height:28px;font-size:13px;border:1px solid #c3c4c7;border-radius:4px;padding:0 26px 0 8px;cursor:pointer">';
                 foreach ( array( 25, 50, 100, 200, 500, 9999 ) as $opt ) {
                     $label = $opt === 9999 ? esc_html__('all','peakmaps') : $opt;
                     $sel   = $opt === $grense ? ' selected' : '';
@@ -532,6 +532,7 @@ class PeakMaps_Peaks_Admin {
             'cluster_mode'=>'yes','cluster_radius'=>'0','show_cluster_btn'=>'yes','show_ruter'=>'yes',
             'show_punkter'=>'yes',
             'graph'=>'no','fullscreen'=>'yes','hires_gpx'=>'no',
+            'show_start_end'=>'yes','graph_time'=>'no','graph_slope'=>'no',
             'show_hidden_map'=>'yes','show_hidden_table'=>'no',
             'show_branding'=>'no',
             'scale_unit'=>'metric','date_format'=>'dd.mm.yyyy',
@@ -554,7 +555,7 @@ class PeakMaps_Peaks_Admin {
         if ( isset($input['line_color']) ) $c['line_color']   = sanitize_hex_color($input['line_color']) ?: '#d93025';
         if ( isset($input['graph_color']) ) $c['graph_color']  = sanitize_hex_color($input['graph_color']) ?: '#d93025';
         if ( isset($input['line_width']) )  $c['line_width']   = (string) min(12, max(1, absint($input['line_width']) ?: 3));
-        foreach ( array('cluster_mode','show_cluster_btn','show_ruter','show_punkter','graph','fullscreen','hires_gpx','show_hidden_map','show_hidden_table','show_branding') as $k ) {
+        foreach ( array('cluster_mode','show_cluster_btn','show_ruter','show_punkter','graph','fullscreen','hires_gpx','show_hidden_map','show_hidden_table','show_branding','show_start_end','graph_time','graph_slope') as $k ) {
             $c[$k] = isset($input[$k]) ? 'yes' : 'no';
         }
         $allowed_su = array('hide','metric','imperial','both');
@@ -628,6 +629,9 @@ class PeakMaps_Peaks_Admin {
             'show_ruter'       => __('GPX tracks — show routes on the map','peakmaps'),
             'show_punkter'     => __('Markers — show place markers','peakmaps'),
             'graph'            => __('Elevation profile — show below the map','peakmaps'),
+            'graph_slope'      => __('Steepness — colour the elevation profile by gradient','peakmaps'),
+            'graph_time'       => __('Walking time — show an estimated walking time with the elevation profile','peakmaps'),
+            'show_start_end'   => __('Start and finish — mark where the track starts and ends (maps with a single track)','peakmaps'),
             'fullscreen'       => __('Fullscreen button','peakmaps'),
             'hires_gpx'        => __('High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track maps','peakmaps'),
         );
@@ -703,7 +707,7 @@ class PeakMaps_Peaks_Admin {
         <tr><td><code>graph</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>"yes"</code> or <code>"no"</code> — overrides the elevation profile setting.','peakmaps') ); ?></td></tr>
         <tr><td><code>zoom</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('The start zoom (1–18).','peakmaps') ); ?></td></tr>
         <tr><td><code>line</code></td><td><em><?php esc_html_e('from settings (3)','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('Line width of the GPX track in pixels (1–12).','peakmaps') ); ?></td></tr>
-        <tr><td><code>fit</code></td><td><em>yes</em></td><td><?php echo wp_kses_post( __('<code>"no"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map).','peakmaps') ); ?></td></tr>
+        <tr><td><code>fit</code></td><td><em><?php esc_html_e('auto','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('On a map with a single GPX track, the map zooms to show the whole track once it has loaded (unless the visitor has already moved the map). On a map with several tracks the start zoom is kept. <code>"no"</code> never zooms to the track; <code>"yes"</code> also zooms to the track of the peak in <code>loc</code> on a map with several tracks.','peakmaps') ); ?></td></tr>
         <tr><td><code>markers</code></td><td><em><?php esc_html_e('from settings','peakmaps'); ?></em></td><td><?php echo wp_kses_post( __('<code>"no"</code> hides the peak markers while still drawing the GPX track — use it to show just the route, with no pin. <code>"yes"</code> forces markers on.','peakmaps') ); ?></td></tr>
         </table>
         <div class="nu-sc">[peakmaps_map loc="gaustatoppen"]
@@ -761,7 +765,7 @@ class PeakMaps_Peaks_Admin {
         <tr><td><code><?php esc_html_e('Track colour','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('The colour of the GPX track line.','peakmaps') ); ?></td></tr>
         <tr><td><code><?php esc_html_e('Line width','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Thickness of the GPX track line in pixels (1–12, default 3). Overridden per map in the block, or in a shortcode with <code>line="5"</code>.','peakmaps') ); ?></td></tr>
         <tr><td><code><?php esc_html_e('Background maps','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('The free version always offers OpenTopoMap and OpenStreetMap, with a layer switcher in the top-right of the map. Norwegian Kartverket maps are a Pro feature.','peakmaps') ); ?></td></tr>
-        <tr><td><code><?php esc_html_e('Show / hide','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Toggle cluster, GPX tracks, markers, elevation profile and fullscreen.','peakmaps') ); ?></td></tr>
+        <tr><td><code><?php esc_html_e('Show / hide','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen.','peakmaps') ); ?></td></tr>
         </table>
         <div class="note">🌍 <?php esc_html_e('International background maps are free and require no API key. Choose several layers to let visitors switch between them.','peakmaps'); ?></div>
         <?php do_action( 'peakmaps_help_page_extra' ); ?>
@@ -986,6 +990,37 @@ class PeakMaps_Peaks_Admin {
 
 
     /**
+     * What the server actually got when it tried to read a GPX file (stored by
+     * PeakMaps_Gpx_Stats as a short machine-readable note), as a sentence for the warning.
+     */
+    private static function gpx_note_text( $note ) {
+        if ( '' === $note ) { return ''; }
+        $parts = explode( '|', $note, 2 );
+        $how   = $parts[0];
+        $head  = isset( $parts[1] ) ? $parts[1] : '';
+        $what  = '';
+        if ( 'disk' === $how ) {
+            $what = __( 'The file was read from this site\'s own folder.', 'peakmaps' );
+        } elseif ( 'disk-missing' === $how ) {
+            $what = __( 'The file is not in the uploads folder.', 'peakmaps' );
+        } elseif ( 0 === strpos( $how, 'http-error:' ) ) {
+            /* translators: %s: error message from the HTTP request */
+            $what = sprintf( __( 'The server could not reach it: %s', 'peakmaps' ), substr( $how, 11 ) );
+        } elseif ( preg_match( '/^http:(\d+):(.*)$/', $how, $m ) ) {
+            /* translators: 1: HTTP status code, 2: content type, e.g. "text/html" */
+            $what = sprintf( __( 'The server got HTTP %1$s (%2$s).', 'peakmaps' ), $m[1], '' !== $m[2] ? $m[2] : '?' );
+            if ( false !== stripos( $m[2], 'html' ) ) {
+                $what .= ' ' . __( 'That is a web page, not the file — often a security check or bot protection at the web host.', 'peakmaps' );
+            }
+        }
+        if ( '' !== $head ) {
+            /* translators: %s: the first characters of what was received */
+            $what .= ' ' . sprintf( __( 'It begins: “%s”', 'peakmaps' ), $head );
+        }
+        return trim( $what );
+    }
+
+    /**
      * Works through peaks whose stored length/ascent are missing or out of date (new
      * peaks, CSV imports, edited GPX links), a few at a time. Called repeatedly by the
      * peaks list page until nothing is left.
@@ -1021,11 +1056,12 @@ class PeakMaps_Peaks_Admin {
     public static function gpx_warning( $row ) {
         if ( empty( $row['gpx_url'] ) || empty( $row['gpx_stats_key'] ) ) { return ''; }
         $status = (int) ( $row['gpx_status'] ?? 0 );
+        $detail = self::gpx_note_text( (string) ( $row['gpx_stats_note'] ?? '' ) );
         if ( PeakMaps_Gpx_Stats::FETCH_FAIL === $status ) {
-            return __( 'The GPX file could not be downloaded. Check the link.', 'peakmaps' );
+            return trim( __( 'The GPX file could not be downloaded. Check the link.', 'peakmaps' ) . ' ' . $detail );
         }
         if ( PeakMaps_Gpx_Stats::NOT_GPX === $status ) {
-            return __( 'The link does not point to a readable GPX file.', 'peakmaps' );
+            return trim( __( 'The link does not point to a readable GPX file.', 'peakmaps' ) . ' ' . $detail );
         }
         $far = isset( $row['spor_avstand_m'] ) && null !== $row['spor_avstand_m'] ? (float) $row['spor_avstand_m'] : null;
         $marker = ! isset( $row['vis_markor'] ) || (int) $row['vis_markor'];

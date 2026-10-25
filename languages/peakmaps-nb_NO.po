@@ -1214,3 +1214,63 @@ msgstr "Bare turer på høyst X km, f.eks. <code>max_length=\"10\"</code> for tu
 
 msgid "<code>\"no\"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map)."
 msgstr "<code>\"no\"</code> beholder startzoomen. Som standard zoomer kartet slik at hele GPX-sporet til toppen i <code>loc</code> vises når det er lastet (med mindre den besøkende allerede har flyttet kartet)."
+
+msgid "The file was read from this site's own folder."
+msgstr "Fila ble lest fra nettstedets egen mappe."
+
+msgid "The file is not in the uploads folder."
+msgstr "Fila finnes ikke i opplastingsmappen."
+
+#, php-format
+msgid "The server could not reach it: %s"
+msgstr "Serveren nådde den ikke: %s"
+
+#, php-format
+msgid "The server got HTTP %1$s (%2$s)."
+msgstr "Serveren fikk HTTP %1$s (%2$s)."
+
+msgid "That is a web page, not the file — often a security check or bot protection at the web host."
+msgstr "Det er en nettside, ikke fila – ofte en sikkerhetssjekk eller bot-beskyttelse hos webhotellet."
+
+#, php-format
+msgid "It begins: “%s”"
+msgstr "Den begynner slik: «%s»"
+
+msgid "Steepness — colour the elevation profile by gradient"
+msgstr "Bratthet — farg høydeprofilen etter stigningsgrad"
+
+msgid "Walking time — show an estimated walking time with the elevation profile"
+msgstr "Gangtid — vis estimert gangtid sammen med høydeprofilen"
+
+msgid "Start and finish — mark where the track starts and ends (maps with a single track)"
+msgstr "Start og mål — marker hvor sporet starter og slutter (kart med ett spor)"
+
+msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
+msgstr "Skru av/på klynging, GPX-spor, markører, start og mål, høydeprofil (med farger for bratthet og estimert gangtid) og fullskjerm."
+
+msgid "Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule)."
+msgstr "Estimert gangtid uten pauser: 5 km/t pluss 1 time per 600 høydemeter (Naismiths regel)."
+
+msgid "h"
+msgstr "t"
+
+msgid "Start and finish"
+msgstr "Start og mål"
+
+msgid "Finish"
+msgstr "Mål"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Show distance markers and direction"
+msgstr "Vis kilometermerker og retning"
+
+msgid "Hide distance markers and direction"
+msgstr "Skjul kilometermerker og retning"
+
+msgid "On a map with a single GPX track, the map zooms to show the whole track once it has loaded (unless the visitor has already moved the map). On a map with several tracks the start zoom is kept. <code>\"no\"</code> never zooms to the track; <code>\"yes\"</code> also zooms to the track of the peak in <code>loc</code> on a map with several tracks."
+msgstr "På et kart med ett GPX-spor zoomer kartet slik at hele sporet vises når det er lastet (med mindre den besøkende allerede har flyttet kartet). På et kart med flere spor beholdes startzoomen. <code>\"no\"</code> zoomer aldri til sporet; <code>\"yes\"</code> zoomer også til sporet til toppen i <code>loc</code> på et kart med flere spor."
+
+msgid "auto"
+msgstr "auto"
