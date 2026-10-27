@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class PeakMaps_Database {
 
-    const DB_VERSION  = '1.10'; // + gpx_stats_note (hva serveren fikk da GPX-fila ikke kunne leses)
+    const DB_VERSION  = '1.11'; // + bratthet_pct (bratteste 200 m av sporet, i prosent)
     const DB_OPTION   = 'nu_db_version';
     const TABLE_PEAKS = 'peakmaps_peaks';
 
@@ -53,6 +53,7 @@ class PeakMaps_Database {
             lengde_m       float                      DEFAULT NULL,
             stigning_m     float                      DEFAULT NULL,
             spor_avstand_m float                      DEFAULT NULL,
+            bratthet_pct   float                      DEFAULT NULL,
             gpx_status     tinyint(1)        NOT NULL DEFAULT 0,
             gpx_stats_key  varchar(32)       NOT NULL DEFAULT '',
             gpx_stats_note varchar(255)      NOT NULL DEFAULT '',
@@ -105,6 +106,9 @@ class PeakMaps_Database {
             }
             if ( ! in_array( 'spor_avstand_m', $existing, true ) ) {
                 $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN spor_avstand_m float DEFAULT NULL', $t ) );
+            }
+            if ( ! in_array( 'bratthet_pct', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN bratthet_pct float DEFAULT NULL', $t ) );
             }
             if ( ! in_array( 'gpx_status', $existing, true ) ) {
                 $wpdb->query( $wpdb->prepare( 'ALTER TABLE %i ADD COLUMN gpx_status tinyint(1) NOT NULL DEFAULT 0', $t ) );

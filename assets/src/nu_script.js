@@ -228,28 +228,39 @@ jQuery(document).ready(function(e) {
               }
             }), (z || O).addTo(C), l && (C.removeLayer(d), C.addLayer(m), m.on("spiderfied", function(e) {
               e.markers.forEach(function(e) {
-                e._nuGpxUrl && !h[e._nuGpxUrl] && (h[e._nuGpxUrl] = !0, V(e._nuGpxUrl, e._nuIsLoc || !1))
+                e._nuGpxUrl && !h[e._nuGpxUrl] && (h[e._nuGpxUrl] = !0, V(e._nuGpxUrl, pmIsLocUrl(e)))
               })
             }), y = function() {
               if (!x) {
-                var e = C.getBounds();
+                // Decided per GPX file, not per marker: several peaks can share one file (two
+                // summits on one hike). The track shows when any of its markers stands on its
+                // own; it is hidden only when none does and at least one is in a cluster.
+                // (Per marker, the last one processed won, so a peak standing alone could lose
+                // its track to another peak on the same file sitting in a cluster.)
+                var e = C.getBounds(),
+                  st = {};
                 m.getLayers().forEach(function(t) {
                   if (t._nuGpxUrl) {
-                    var n = m.getVisibleParent(t),
-                      o = g[t._nuGpxUrl];
-                    // The track of the map's own peak (data-loc) always stays on the map: it
-                    // used to be removed whenever that peak's marker — or another peak's marker
-                    // using the same GPX file (two summits on one hike) — was merged into a
-                    // cluster with nearby peaks, e.g. after zooming out to see the whole track.
-                    // Only on a peak's own map (see pmLocPinned); on an overview map the centre
-                    // peak's track clusters like every other track.
-                    if (pmLocPinned() && (t._nuIsLoc || pmLoc && pmLoc.gpx && t._nuGpxUrl === pmLoc.gpx)) h[t._nuGpxUrl] && o && !C.hasLayer(o) && C.addLayer(o);
-                    else if (n === t) h[t._nuGpxUrl] ? o && !C.hasLayer(o) && C.addLayer(o) : (h[t._nuGpxUrl] = !0, V(t._nuGpxUrl, t._nuIsLoc || !1));
-                    else if (n && n !== t) o && C.hasLayer(o) && C.removeLayer(o);
-                    else if (o && C.hasLayer(o)) {
-                      var a = v[t._nuGpxUrl];
-                      a && a.isValid() && e.intersects(a) || C.removeLayer(o)
-                    }
+                    var u = t._nuGpxUrl,
+                      n = m.getVisibleParent(t),
+                      s0 = st[u] || (st[u] = {
+                        own: 0,
+                        clu: 0,
+                        mk: t
+                      });
+                    n === t ? (s0.own = 1, s0.mk = t) : n && (s0.clu = 1)
+                  }
+                }), Object.keys(st).forEach(function(u) {
+                  var s0 = st[u],
+                    o = g[u];
+                  // The track of the map's own peak (data-loc) can be pinned: always on the
+                  // map, also while its marker is in a cluster (see pmLocPinned).
+                  if (pmLocPinned() && pmIsLocUrl(s0.mk)) h[u] && o && !C.hasLayer(o) && C.addLayer(o);
+                  else if (s0.own) h[u] ? o && !C.hasLayer(o) && C.addLayer(o) : (h[u] = !0, V(u, pmIsLocUrl(s0.mk)));
+                  else if (s0.clu) o && C.hasLayer(o) && C.removeLayer(o);
+                  else if (o && C.hasLayer(o)) {
+                    var a = v[u];
+                    a && a.isValid() && e.intersects(a) || C.removeLayer(o)
                   }
                 })
               }
@@ -267,8 +278,12 @@ jQuery(document).ready(function(e) {
                 else var o = setInterval(function() {
                   k.length && (clearInterval(o), n(k))
                 }, 200)
-              } else w && (w.innerHTML = '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><circle cx="2.5" cy="2.5" r="2"/><circle cx="13.5" cy="2.5" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="2.5" cy="13.5" r="2"/><circle cx="13.5" cy="13.5" r="2"/></svg>'), w && (w.title = __("Show all peaks and GPX tracks", "peakmaps")), w && e(w).removeClass("nu-showall-active"), b && (b.clearLayers(), C.removeLayer(b), b = null), Object.keys(g).forEach(function(e) {
-                C.hasLayer(g[e]) && C.removeLayer(g[e])
+              } else w && (w.innerHTML = '<svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><circle cx="2.5" cy="2.5" r="2"/><circle cx="13.5" cy="2.5" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="2.5" cy="13.5" r="2"/><circle cx="13.5" cy="13.5" r="2"/></svg>'), w && (w.title = __("Show all peaks and GPX tracks", "peakmaps")), w && e(w).removeClass("nu-showall-active"), b && (b.clearLayers(), C.removeLayer(b), b = null), k.forEach(function(e) {
+                // Only tracks that belong to a marker: y() puts back the ones whose marker is
+                // on show. Tracks of peaks without a marker have nothing to bring them back,
+                // so they stay (they used to vanish until the page was reloaded).
+                var o = e._nuGpxUrl && g[e._nuGpxUrl];
+                o && C.hasLayer(o) && C.removeLayer(o)
               }), C.addLayer(m), m.once("animationend", function() {
                 y()
               }), setTimeout(y, 600)
@@ -279,7 +294,7 @@ jQuery(document).ready(function(e) {
             }
 
             function R(e) {
-              e._nuGpxUrl && (h[e._nuGpxUrl] ? g[e._nuGpxUrl] && !C.hasLayer(g[e._nuGpxUrl]) && C.addLayer(g[e._nuGpxUrl]) : (h[e._nuGpxUrl] = !0, V(e._nuGpxUrl, !1)))
+              e._nuGpxUrl && (h[e._nuGpxUrl] ? g[e._nuGpxUrl] && !C.hasLayer(g[e._nuGpxUrl]) && C.addLayer(g[e._nuGpxUrl]) : (h[e._nuGpxUrl] = !0, V(e._nuGpxUrl, pmIsLocUrl(e))))
             }
             if (l && "no" !== r.show_cluster_btn) {
               var W = L.Control.extend({
@@ -414,9 +429,11 @@ jQuery(document).ready(function(e) {
                 } catch (e) {
                   return void console.error("[PeakMaps] data-peaks parse error:", e)
                 }
-                a && a.length && (pmTracks = a.filter(function(e) {
-                  return e.gpx_url
-                }).length, _ = 1 === pmTracks, Q(a, n))
+                // Distinct GPX files, not peaks with a file: two summits on one hike share a
+                // track, and that is still a single-track map.
+                a && a.length && (pmTracks = Object.keys(a.reduce(function(o, e) {
+                  return e.gpx_url && (o[e.gpx_url] = 1), o
+                }, {})).length, _ = 1 === pmTracks, Q(a, n))
               }
             }
 
@@ -468,7 +485,10 @@ jQuery(document).ready(function(e) {
             // visitor's choice is remembered in this browser.
             var pmDecor = null;
             function pmTrackDecor(gpx) {
-              if (pmDecor) return;
+              // Only on a map with a single GPX track: on an overview map with many tracks the
+              // centre peak's markers (and the "km" button) would be clutter — also when a
+              // visitor switched them on elsewhere, which is remembered for this browser.
+              if (pmDecor || pmTracks > 1) return;
               var segs = pmTrackSegs(gpx);
               if (!segs.length) return;
               var pts = [],
@@ -641,10 +661,18 @@ jQuery(document).ready(function(e) {
             // track there too, fit="no" never zooms.
             var pmTracks;
             // Is the centre peak's track pinned to the map (always loaded, never hidden in a
-            // cluster)? Yes on a map with a single GPX track, or with fit="yes"; no on an
-            // overview map with several tracks.
+            // cluster)? Yes on a map with a single GPX track, on a map with an elevation
+            // profile (the profile belongs to that track, so both show from the start), or
+            // with fit="yes"; no on an overview map with several tracks and no profile.
+            // Is this marker's GPX file the map's own peak's track? Also true for another peak
+            // that shares the file, so the track gets its profile and km markers whichever
+            // marker loads it.
+            function pmIsLocUrl(mk) {
+              return !!(mk && (mk._nuIsLoc || pmLoc && pmLoc.gpx && mk._nuGpxUrl === pmLoc.gpx))
+            }
+
             function pmLocPinned() {
-              return !(pmTracks > 1) || "yes" === r.fit_track
+              return !(pmTracks > 1) || "yes" === r.fit_track || !!e("#" + o).length
             }
             function pmFitTrack(b) {
               if ("no" === r.fit_track || "yes" !== r.fit_track && pmTracks > 1 || pmUserMoved || !b || !b.isValid()) return;

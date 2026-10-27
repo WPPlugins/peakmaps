@@ -3,7 +3,8 @@
  * PeakMaps — track statistics stored with each peak.
  *
  * When a peak's GPX file is saved, its length, total ascent and how close the track comes
- * to the peak's own position are worked out here, on the server, and stored on the peak
+ * to the peak's own position — and how steep its steepest stretch is — are worked out here,
+ * on the server, and stored on the peak
  * row. That lets the peaks table sort and filter by length/ascent, and lets the admin warn
  * about a GPX file that never reaches its peak (usually the wrong file).
  *
@@ -25,7 +26,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class PeakMaps_Gpx_Stats {
 
     /** Bump to recompute every peak after a change to the calculation itself. */
-    const VERSION = '2'; // 2: per-candidate fetch, local files outside uploads, diagnostics
+    const VERSION = '3'; // 2: per-candidate fetch, local files outside uploads, diagnostics; 3: steepness
+
+    /** Horizontal distance (m) over which the steepest stretch is measured. */
+    const STEEP_WINDOW = 200;
 
     /** gpx_status values. */
     const OK         = 0;
@@ -98,6 +102,7 @@ class PeakMaps_Gpx_Stats {
                 'lengde_m'       => null === $row['lengde_m'] ? null : (float) $row['lengde_m'],
                 'stigning_m'     => null === $row['stigning_m'] ? null : (float) $row['stigning_m'],
                 'spor_avstand_m' => null === $row['spor_avstand_m'] ? null : (float) $row['spor_avstand_m'],
+                'bratthet_pct'   => ! isset( $row['bratthet_pct'] ) ? null : (float) $row['bratthet_pct'],
                 'gpx_status'     => (int) $row['gpx_status'],
                 'gpx_stats_note' => (string) ( $row['gpx_stats_note'] ?? '' ),
             );
@@ -115,10 +120,10 @@ class PeakMaps_Gpx_Stats {
     /**
      * Fetch, parse and measure one GPX file.
      *
-     * @return array { lengde_m, stigning_m, spor_avstand_m, gpx_status } (floats or null).
+     * @return array { lengde_m, stigning_m, spor_avstand_m, bratthet_pct, gpx_status } (floats or null).
      */
     public static function compute( $gpx_url, $position ) {
-        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'gpx_status' => self::NO_GPX, 'gpx_stats_note' => '' );
+        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'bratthet_pct' => null, 'gpx_status' => self::NO_GPX, 'gpx_stats_note' => '' );
         if ( '' === trim( $gpx_url ) ) { return $empty; }
 
         // Same file the map draws: the high-resolution «F» variant first when that setting is
@@ -157,6 +162,7 @@ class PeakMaps_Gpx_Stats {
             'lengde_m'       => $m['length'] > 0 ? round( $m['length'], 1 ) : null,
             'stigning_m'     => ( null === $m['ascent'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['ascent'], 1 ),
             'spor_avstand_m' => $peak ? self::min_distance( $parsed, $peak[0], $peak[1] ) : null,
+            'bratthet_pct'   => ( null === $m['steep'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['steep'], 1 ),
             'gpx_status'     => self::OK,
             'gpx_stats_note' => '',
         );
@@ -405,10 +411,11 @@ class PeakMaps_Gpx_Stats {
     }
 
     /**
-     * Length (all points, within segments) and smoothed ascent (points with elevation),
-     * mirroring Y()/s() in assets/src/nu_script.js.
+     * Length (all points, within segments), smoothed ascent and steepness (points with
+     * elevation), mirroring Y()/s() in assets/src/nu_script.js.
      *
-     * @return array array( 'length' => float metres, 'ascent' => float|null metres )
+     * @return array array( 'length' => float metres, 'ascent' => float|null metres,
+     *                      'steep' => float|null percent )
      */
     public static function measure( $parsed ) {
         $use = $parsed['tracks'] ? $parsed['tracks'] : $parsed['routes'];
@@ -417,7 +424,8 @@ class PeakMaps_Gpx_Stats {
             // No elevation on the tracks: the map's profile falls back to the routes.
             list( , $prof ) = self::profile( $parsed['routes'] );
         }
-        return array( 'length' => $length, 'ascent' => self::ascent( $prof ) );
+        $sm = self::smooth( $prof );
+        return array( 'length' => $length, 'ascent' => self::ascent( $prof, $sm ), 'steep' => self::steepness( $prof, $sm ) );
     }
 
     /** @return array array( total length, list of array( dist, ele ) for points with elevation ) */
@@ -435,8 +443,14 @@ class PeakMaps_Gpx_Stats {
         return array( $dist, $prof );
     }
 
-    /** Smoothed ascent with a 2 m dead zone (port of the IIFE in nu_script.js s()). */
-    private static function ascent( $e ) {
+    /**
+     * Elevation smoothed over a window measured in metres (port of the IIFE in
+     * nu_script.js s()): GPS noise of a metre or two on every point is averaged out.
+     *
+     * @param array $e List of array( dist, ele ).
+     * @return float[]|null Smoothed elevation per point, or null with fewer than 2 points.
+     */
+    private static function smooth( $e ) {
         $n = count( $e );
         if ( $n < 2 ) { return null; }
         $sp = array();
@@ -453,6 +467,13 @@ class PeakMaps_Gpx_Stats {
             while ( $e[ $lo ][0] < $dd - $half ) { $sum -= $e[ $lo ][1]; $lo++; }
             $sm[ $j ] = $sum / ( $hi - $lo + 1 );
         }
+        return $sm;
+    }
+
+    /** Smoothed ascent with a 2 m dead zone (port of the IIFE in nu_script.js s()). */
+    private static function ascent( $e, $sm ) {
+        if ( null === $sm ) { return null; }
+        $n      = count( $e );
         $dead   = 2;
         $anchor = $sm[0];
         $peak   = $sm[0];
@@ -473,6 +494,33 @@ class PeakMaps_Gpx_Stats {
         }
         if ( 1 === $dir ) { $up += $peak - $anchor; }
         return $up;
+    }
+
+    /**
+     * The steepest stretch of the track: the largest rise or fall over STEEP_WINDOW metres
+     * (along the track), as a percentage of that distance, on the smoothed elevation. Over
+     * 200 m a single noisy point can't produce a spike, while a steep climb or descent of a
+     * few hundred metres still shows. A track shorter than the window uses its whole length.
+     *
+     * @return float|null Percent (e.g. 32.5), or null without elevation.
+     */
+    private static function steepness( $e, $sm ) {
+        if ( null === $sm ) { return null; }
+        $n    = count( $e );
+        $span = $e[ $n - 1 ][0] - $e[0][0];
+        if ( ! ( $span > 0 ) ) { return null; }
+        $w = min( (float) self::STEEP_WINDOW, $span );
+        $best = 0.0;
+        $k    = 0;
+        for ( $j = 0; $j < $n; $j++ ) {
+            if ( $k < $j ) { $k = $j; }
+            while ( $k < $n - 1 && $e[ $k ][0] - $e[ $j ][0] < $w ) { $k++; }
+            $d = $e[ $k ][0] - $e[ $j ][0];
+            if ( $d < $w * 0.999 ) { break; } // the rest of the track is shorter than the window
+            $g = abs( $sm[ $k ] - $sm[ $j ] ) / $d * 100;
+            if ( $g > $best ) { $best = $g; }
+        }
+        return $best;
     }
 
     /**

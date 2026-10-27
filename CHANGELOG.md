@@ -4,6 +4,24 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.71 =
+* Fixed: "The link does not point to a readable GPX file" could be shown for every peak. With the high-resolution GPX setting on, an «F» variant that answered with a web page stopped the normal file from being tried; files on the site itself are now always read from disk (also outside the uploads folder), never fetched over HTTP, where some hosts' bot protection returns a challenge page instead of the file; and servers without PHP's XMLReader extension can read GPX files too. All peaks are recalculated automatically.
+* The warning now says what the server actually got (HTTP status, web page or not, the first characters), so a remaining problem can be pinned down.
+
+= 2.9.70 =
+* New: a peak's map zooms to show its whole GPX track once loaded (unless the visitor has already moved the map). `fit="no"` on `[peakmaps_map]` keeps the start zoom.
+* New: track length and total ascent are worked out from each peak's GPX file and stored. Peaks table: new `length` and `ascent` columns, sorting, `min_length`/`max_length` (km) and a length filter field. Existing peaks are calculated automatically the next time the admin peaks list is opened.
+* New: the admin warns when a GPX file can't be read or never comes near its peak, in the list (⚠) and when saving.
+* Fixed (block themes): the peaks table's filters, sorting and paging did nothing, and maps could load without their GPX tracks.
+* Fixed: the track of the map's own peak disappeared when its marker joined a cluster.
+* Fixed: a database error on every plugin upgrade; the table's sort arrow showed the wrong column; a duplicate "per page" selector in the admin.
+
+= 2.9.69 =
+* Peaks list in the admin: clicking a peak's name now opens it for editing, like other WordPress admin lists. The peak's own post, when it has one, opens in a new tab from a small icon after the name. The separate edit button at the end of each row is gone.
+
+= 2.9.68 =
+* The map now passes the peak's registered height (`hoyde_m`) to the browser, and the elevation profile offers add-ons a hook for the value shown as ▲. PeakMaps Pro uses it for an optional "Summit height" setting. No visible change without an add-on.
+
 = 2.9.67 =
 * Audit of the elevation profile and track drawing, every case verified in a real browser.
 * Fixed: GPX files with several tracks (e.g. one per day) restarted the distance at 0 for each, so the profile drew the days on top of each other and the length/descent were wrong. Distance now runs continuously.

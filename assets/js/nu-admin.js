@@ -342,6 +342,14 @@
                 for (var xi = 1; xi <= 5; xi++) {
                     $('#nu-f-ex' + xi).val(p['ex' + xi] || '');
                 }
+                // Fields an add-on puts in the form (peakmaps_peak_form_fields) with a
+                // data-pm-field="<column>" attribute are filled from the peak's row here and
+                // sent back on save below — no add-on JavaScript needed for the form.
+                $('#nu-peak-form [data-pm-field]').each(function(){
+                    var k = this.getAttribute('data-pm-field');
+                    if (this.type === 'checkbox') { this.checked = !!p[k] && p[k] != '0'; }
+                    else if (p[k] !== undefined && p[k] !== null) { $(this).val(String(p[k])); }
+                });
             });
         }
         $('#nu-peak-modal').css('display', 'flex');
@@ -374,6 +382,9 @@
         for (var xi = 1; xi <= 5; xi++) {
             data['ex' + xi] = $('#nu-f-ex' + xi).val();
         }
+        $('#nu-peak-form [data-pm-field]').each(function(){
+            data[this.getAttribute('data-pm-field')] = this.type === 'checkbox' ? (this.checked ? 1 : 0) : $(this).val();
+        });
         $.ajax({ type:'POST', url:ajaxUrl, data:data,
             success:function(r){
                 $('#nu-save-btn').prop('disabled', false);

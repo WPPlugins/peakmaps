@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.77
+Stable tag: 2.9.82
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -156,6 +156,26 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.82 =
+* Distance markers, direction arrows and the «km» button are only shown on maps with a single GPX track. Overview maps with many tracks no longer show them for the centre peak's track, also when a visitor has switched them on elsewhere.
+
+= 2.9.81 =
+* Elevation profile: on a narrow screen the figures above the chart (height, ascent, length, walking time) wrap onto a second line instead of being cut off.
+
+= 2.9.80 =
+* Track statistics now include steepness: the steepest 200 m of the track (up or down), worked out from the GPX file together with length and ascent. Existing peaks are recalculated automatically the next time the peaks list is opened. Used by PeakMaps Pro's difficulty grade.
+* Peaks list: a table with many columns now scrolls sideways instead of running off the page.
+* For add-ons: fields an add-on adds to the peak form with a `data-pm-field` attribute are loaded and saved automatically.
+
+= 2.9.79 =
+* Fixed: when two peaks share a GPX file (two summits on one hike), a peak standing on its own could lose its track because the other peak's marker was in a cluster. Visibility is now decided per file.
+* Fixed: a map whose peaks all share one GPX file counted as a map with several tracks, so it did not zoom to the track or show start and finish. The map now counts distinct files.
+* Fixed: switching "Show all" off again removed the tracks of peaks without a marker until the page was reloaded.
+* The centre peak's track gets its km markers and profile link however it is loaded (via "Show all", a cluster, or another peak on the same file).
+
+= 2.9.78 =
+* A map with an elevation profile shows the centre peak's track from the start again, even when its marker is part of a cluster: the profile belongs to that track. Only overview maps without a profile let the centre peak's track cluster with the others (2.9.77).
+
 = 2.9.77 =
 * On an overview map with several tracks and clustering on, the centre peak's track now clusters like the others: it shows when the peak's marker stands on its own and is hidden while the marker is part of a cluster. On a peak's own map (a single track), or with `fit="yes"`, the track is still always shown.
 
@@ -179,23 +199,5 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 * New: start and finish markers on the map's own track (one marker for a round trip). All three can be switched off under Settings → Show / hide.
 * Fixed: the peaks table's filters, sorting and paging did nothing for logged-in visitors, and its REST request always failed (WordPress read its "_wpnonce" parameter as its own cookie nonce).
 * All inline onclick/onchange handlers removed from the admin and the peaks table; events are bound in the scripts instead.
-
-= 2.9.71 =
-* Fixed: "The link does not point to a readable GPX file" could be shown for every peak. With the high-resolution GPX setting on, an «F» variant that answered with a web page stopped the normal file from being tried; files on the site itself are now always read from disk (also outside the uploads folder), never fetched over HTTP, where some hosts' bot protection returns a challenge page instead of the file; and servers without PHP's XMLReader extension can read GPX files too. All peaks are recalculated automatically.
-* The warning now says what the server actually got (HTTP status, web page or not, the first characters), so a remaining problem can be pinned down.
-
-= 2.9.70 =
-* New: a peak's map zooms to show its whole GPX track once loaded (unless the visitor has already moved the map). `fit="no"` on `[peakmaps_map]` keeps the start zoom.
-* New: track length and total ascent are worked out from each peak's GPX file and stored. Peaks table: new `length` and `ascent` columns, sorting, `min_length`/`max_length` (km) and a length filter field. Existing peaks are calculated automatically the next time the admin peaks list is opened.
-* New: the admin warns when a GPX file can't be read or never comes near its peak, in the list (⚠) and when saving.
-* Fixed (block themes): the peaks table's filters, sorting and paging did nothing, and maps could load without their GPX tracks.
-* Fixed: the track of the map's own peak disappeared when its marker joined a cluster.
-* Fixed: a database error on every plugin upgrade; the table's sort arrow showed the wrong column; a duplicate "per page" selector in the admin.
-
-= 2.9.69 =
-* Peaks list in the admin: clicking a peak's name now opens it for editing, like other WordPress admin lists. The peak's own post, when it has one, opens in a new tab from a small icon after the name. The separate edit button at the end of each row is gone.
-
-= 2.9.68 =
-* The map now passes the peak's registered height (`hoyde_m`) to the browser, and the elevation profile offers add-ons a hook for the value shown as ▲. PeakMaps Pro uses it for an optional "Summit height" setting. No visible change without an add-on.
 
 For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).

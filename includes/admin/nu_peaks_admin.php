@@ -140,6 +140,8 @@ class PeakMaps_Peaks_Admin {
         #nu-peaks-table .nu-open-post .dashicons { font-size:15px; width:15px; height:15px; vertical-align:text-bottom; }
         #nu-peaks-table .nu-gpx-warn { color:#d63638; font-size:16px; width:16px; height:16px; vertical-align:text-bottom; cursor:help; }
         #nu-gpx-progress { font-size:12px; color:#646970; margin:0 0 8px; }
+        /* Many columns (add-on columns too) scroll sideways instead of running off the page. */
+        #nu-list-wrap { overflow-x:auto; }
         #nu-gpx-notice { margin:0 0 12px; }
         #nu-f-gpx-warn { margin:4px 0 0; color:#b32d2e; font-size:12px; }
         ' );
