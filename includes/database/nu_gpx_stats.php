@@ -15,10 +15,14 @@
  *  - ascent is smoothed over a window measured in metres and integrated with a 2 m dead
  *    zone, so GPS noise doesn't pile up.
  *
+ * The numbers always come from the detailed «F» variant of the GPX file when there is one
+ * (aksla.gpx → akslaF.gpx), otherwise from the file itself; see hires_url().
+ *
  * Each row carries a fingerprint (gpx_stats_key) of what its numbers were computed from —
- * GPX URL, position and the high-resolution GPX setting. A row whose fingerprint no longer
- * matches (new peak, CSV import, edited GPX link or position, changed setting) is picked up
- * and recomputed by the admin list page in small batches; see pending_ids().
+ * GPX URL, position and the calculation version. A row whose fingerprint no longer matches
+ * (new peak, CSV import, edited GPX link or position) is picked up and recomputed by the
+ * admin list page in small batches; see pending_ids(). An F file added later is picked up by
+ * the "Recalculate length and ascent" bulk action.
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -26,10 +30,15 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 class PeakMaps_Gpx_Stats {
 
     /** Bump to recompute every peak after a change to the calculation itself. */
-    const VERSION = '3'; // 2: per-candidate fetch, local files outside uploads, diagnostics; 3: steepness
+    const VERSION = '5'; // 2: per-candidate fetch, local files outside uploads, diagnostics; 3: steepness; 4: distance above 1000 m; 5: always the «F» variant first
 
     /** Horizontal distance (m) over which the steepest stretch is measured. */
     const STEEP_WINDOW = 200;
+
+    /** Height (m above sea level) above which the track counts as high-mountain terrain. */
+    public static function high_altitude() {
+        return (float) apply_filters( 'peakmaps_gpx_high_altitude', 1000 );
+    }
 
     /** gpx_status values. */
     const OK         = 0;
@@ -45,14 +54,21 @@ class PeakMaps_Gpx_Stats {
         return (float) apply_filters( 'peakmaps_gpx_far_threshold', 250 );
     }
 
-    /** Whether the map loads the high-resolution «F» variant of each GPX file. */
-    private static function hires() {
-        return 'yes' === PeakMaps_Database::setting( 'hires_gpx', 'no' );
+    /**
+     * The high-resolution «F» variant of a GPX link (aksla.gpx → akslaF.gpx), or null when the
+     * link already points to one. Many sites keep a light copy of each track for quick maps
+     * with many tracks and a detailed «F» copy next to it; the numbers always come from the
+     * detailed one when it exists, whatever the map shows.
+     */
+    public static function hires_url( $url ) {
+        if ( preg_match( '/F\.gpx(\?|#|$)/', (string) $url ) ) { return null; }
+        $hi = preg_replace( '/(\.gpx)(\?|#|$)/i', 'F$1$2', (string) $url, 1 );
+        return ( $hi && $hi !== $url ) ? $hi : null;
     }
 
     /** The fingerprint suffix shared by PHP (stats_key) and SQL (pending_ids). */
     private static function key_suffix() {
-        return '|' . ( self::hires() ? 'F' : '' ) . '|v' . self::VERSION;
+        return '|F|v' . self::VERSION;
     }
 
     /** Fingerprint of what a row's numbers are computed from. */
@@ -103,6 +119,7 @@ class PeakMaps_Gpx_Stats {
                 'stigning_m'     => null === $row['stigning_m'] ? null : (float) $row['stigning_m'],
                 'spor_avstand_m' => null === $row['spor_avstand_m'] ? null : (float) $row['spor_avstand_m'],
                 'bratthet_pct'   => ! isset( $row['bratthet_pct'] ) ? null : (float) $row['bratthet_pct'],
+                'hoyfjell_m'     => ! isset( $row['hoyfjell_m'] ) ? null : (float) $row['hoyfjell_m'],
                 'gpx_status'     => (int) $row['gpx_status'],
                 'gpx_stats_note' => (string) ( $row['gpx_stats_note'] ?? '' ),
             );
@@ -120,20 +137,18 @@ class PeakMaps_Gpx_Stats {
     /**
      * Fetch, parse and measure one GPX file.
      *
-     * @return array { lengde_m, stigning_m, spor_avstand_m, bratthet_pct, gpx_status } (floats or null).
+     * @return array { lengde_m, stigning_m, spor_avstand_m, bratthet_pct, hoyfjell_m, gpx_status } (floats or null).
      */
     public static function compute( $gpx_url, $position ) {
-        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'bratthet_pct' => null, 'gpx_status' => self::NO_GPX, 'gpx_stats_note' => '' );
+        $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'bratthet_pct' => null, 'hoyfjell_m' => null, 'gpx_status' => self::NO_GPX, 'gpx_stats_note' => '' );
         if ( '' === trim( $gpx_url ) ) { return $empty; }
 
-        // Same file the map draws: the high-resolution «F» variant first when that setting is
-        // on, then the plain file. Each candidate is tried on its own — a variant that turns
-        // out not to be GPX no longer stops the plain file from being used.
+        // Always the detailed «F» variant first (aksla.gpx → akslaF.gpx), then the plain file —
+        // also when the map itself shows the light file. Each candidate is tried on its own: an
+        // F variant that is missing, or turns out not to be GPX, never stops the plain file.
         $candidates = array();
-        if ( self::hires() ) {
-            $hi = preg_replace( '/(\.gpx)(\?|#|$)/i', 'F$1$2', $gpx_url, 1 );
-            if ( $hi !== $gpx_url ) { $candidates[] = $hi; }
-        }
+        $hi         = self::hires_url( $gpx_url );
+        if ( $hi ) { $candidates[] = $hi; }
         $candidates[] = $gpx_url;
 
         wp_raise_memory_limit( 'admin' ); // a very long track (100 000+ points) needs room
@@ -163,6 +178,7 @@ class PeakMaps_Gpx_Stats {
             'stigning_m'     => ( null === $m['ascent'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['ascent'], 1 ),
             'spor_avstand_m' => $peak ? self::min_distance( $parsed, $peak[0], $peak[1] ) : null,
             'bratthet_pct'   => ( null === $m['steep'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['steep'], 1 ),
+            'hoyfjell_m'     => ( null === $m['high'] || ! ( $m['length'] > 0 ) ) ? null : round( $m['high'] ),
             'gpx_status'     => self::OK,
             'gpx_stats_note' => '',
         );
@@ -415,7 +431,7 @@ class PeakMaps_Gpx_Stats {
      * elevation), mirroring Y()/s() in assets/src/nu_script.js.
      *
      * @return array array( 'length' => float metres, 'ascent' => float|null metres,
-     *                      'steep' => float|null percent )
+     *                      'steep' => float|null percent, 'high' => float|null metres above high_altitude() )
      */
     public static function measure( $parsed ) {
         $use = $parsed['tracks'] ? $parsed['tracks'] : $parsed['routes'];
@@ -425,7 +441,7 @@ class PeakMaps_Gpx_Stats {
             list( , $prof ) = self::profile( $parsed['routes'] );
         }
         $sm = self::smooth( $prof );
-        return array( 'length' => $length, 'ascent' => self::ascent( $prof, $sm ), 'steep' => self::steepness( $prof, $sm ) );
+        return array( 'length' => $length, 'ascent' => self::ascent( $prof, $sm ), 'steep' => self::steepness( $prof, $sm ), 'high' => self::high_distance( $prof, $sm ) );
     }
 
     /** @return array array( total length, list of array( dist, ele ) for points with elevation ) */
@@ -494,6 +510,32 @@ class PeakMaps_Gpx_Stats {
         }
         if ( 1 === $dir ) { $up += $peak - $anchor; }
         return $up;
+    }
+
+    /**
+     * How far (metres, along the track) the track runs above high_altitude(), on the
+     * smoothed elevation. A stretch between two points that crosses the line counts in
+     * proportion. Gaps between segments are not counted (the profile's distance skips them).
+     *
+     * @return float|null Metres, or null without elevation.
+     */
+    private static function high_distance( $e, $sm ) {
+        if ( null === $sm ) { return null; }
+        $h   = self::high_altitude();
+        $sum = 0.0;
+        $n   = count( $e );
+        for ( $k = 1; $k < $n; $k++ ) {
+            $d = $e[ $k ][0] - $e[ $k - 1 ][0];
+            if ( ! ( $d > 0 ) ) { continue; }
+            $a = $sm[ $k - 1 ];
+            $b = $sm[ $k ];
+            if ( $a >= $h && $b >= $h ) {
+                $sum += $d;
+            } elseif ( $a >= $h || $b >= $h ) {
+                $sum += $d * ( max( $a, $b ) - $h ) / abs( $b - $a );
+            }
+        }
+        return $sum;
     }
 
     /**

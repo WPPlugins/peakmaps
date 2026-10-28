@@ -1041,13 +1041,6 @@ msgid "PeakMaps map"
 msgstr "PeakMaps-kart"
 
 msgid ""
-"Possible: name, elevation, municipality, county, visited, id, position, gpx,"
-" link"
-msgstr ""
-"Mulige: name, elevation, municipality, county, visited, id, position, gpx, "
-"link"
-
-msgid ""
 "The free version always offers OpenTopoMap and OpenStreetMap, with a layer "
 "switcher in the top-right of the map. Norwegian Kartverket maps are a Pro "
 "feature."
@@ -1061,9 +1054,6 @@ msgid ""
 msgstr ""
 "Gratisversjonen bruker én enkelt standardmarkør (grønn nål). Å velge "
 "markørstil, farge eller eget bilde er en Pro-funksjon."
-
-msgid "Toggle cluster, GPX tracks, markers, elevation profile and fullscreen."
-msgstr "Skru av/på klynging, GPX-spor, markører, høydeprofil og fullskjerm."
 
 msgid "total"
 msgstr "totalt"
@@ -1121,15 +1111,6 @@ msgstr "Min./maks. høyde"
 
 msgid "Which fields to show in the filter row"
 msgstr "Hvilke felt som vises i filterraden"
-
-msgid ""
-"Which individual fields show in the filter row — comma-separated, any subset"
-" of: search, municipality, county, height. The filter row itself only "
-"appears when at least one is set."
-msgstr ""
-"Hvilke enkeltfelt som vises i filterraden — kommaseparert, en hvilken som "
-"helst delmengde av: search, municipality, county, height. Selve filterraden "
-"vises kun når minst ett felt er satt."
 
 msgid ""
 "The filter row itself only appears once at least one field below is checked."
@@ -1200,20 +1181,11 @@ msgstr "f.eks. 10"
 msgid "Min./max. length"
 msgstr "Min./maks. lengde"
 
-msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
-msgstr "Mulige: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Lengde og stigning beregnes fra toppens GPX-fil når den lagres. Navnekolonnen lenker allerede til toppen, så <code>link</code> (en egen «Les mer»-kolonne) er av som standard – legg den til selv om du vil ha den."
-
-msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
-msgstr "Hvilke enkeltfelt som vises i filterraden – kommaseparert, et hvilket som helst utvalg av: search, municipality, county, height, length. Selve filterraden vises bare når minst ett er satt."
-
 msgid "Only tracks at least X km long (decimals allowed: <code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
 msgstr "Bare turer på minst X km (desimaler går an: <code>min_length=\"7.5\"</code>). Topper uten GPX-spor tas ikke med."
 
 msgid "Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes under 10 km."
 msgstr "Bare turer på høyst X km, f.eks. <code>max_length=\"10\"</code> for turer under 10 km."
-
-msgid "<code>\"no\"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map)."
-msgstr "<code>\"no\"</code> beholder startzoomen. Som standard zoomer kartet slik at hele GPX-sporet til toppen i <code>loc</code> vises når det er lastet (med mindre den besøkende allerede har flyttet kartet)."
 
 msgid "The file was read from this site's own folder."
 msgstr "Fila ble lest fra nettstedets egen mappe."
@@ -1239,14 +1211,8 @@ msgstr "Den begynner slik: «%s»"
 msgid "Steepness — colour the elevation profile by gradient"
 msgstr "Bratthet — farg høydeprofilen etter stigningsgrad"
 
-msgid "Walking time — show an estimated walking time with the elevation profile"
-msgstr "Gangtid — vis estimert gangtid sammen med høydeprofilen"
-
 msgid "Start and finish — mark where the track starts and ends (maps with a single track)"
 msgstr "Start og mål — marker hvor sporet starter og slutter (kart med ett spor)"
-
-msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
-msgstr "Skru av/på klynging, GPX-spor, markører, start og mål, høydeprofil (med farger for bratthet og estimert gangtid) og fullskjerm."
 
 msgid "Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule)."
 msgstr "Estimert gangtid uten pauser: 5 km/t pluss 1 time per 600 høydemeter (Naismiths regel)."
@@ -1274,3 +1240,42 @@ msgstr "På et kart med ett GPX-spor zoomer kartet slik at hele sporet vises nå
 
 msgid "auto"
 msgstr "auto"
+
+msgid "Below the map"
+msgstr "Under kartet"
+
+msgid "What a map with a GPX track shows underneath: the elevation profile, and the figures on the line above it."
+msgstr "Hva et kart med GPX-spor viser under seg: høydeprofilen, og tallene på linjen over den."
+
+msgid "Figures above the profile"
+msgstr "Tall over høydeprofilen"
+
+msgid "Lowest point"
+msgstr "Laveste punkt"
+
+msgid "Highest point"
+msgstr "Høyeste punkt"
+
+msgid "Total ascent"
+msgstr "Total stigning"
+
+msgid "Total descent"
+msgstr "Total nedstigning"
+
+msgid "Walking time (estimated: 5 km/h plus 1 hour per 600 m of ascent)"
+msgstr "Gangtid (beregnet: 5 km/t pluss 1 time per 600 m stigning)"
+
+msgid "With everything switched off, the line above the profile is not shown at all."
+msgstr "Er alt slått av, vises ikke linjen over høydeprofilen i det hele tatt."
+
+msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
+msgstr "Mulige: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Lengde og stigning beregnes fra toppens GPX-fil når den lagres. Navnekolonnen lenker allerede til toppen, så <code>link</code> (en egen «Les mer»-kolonne) er av som standard – legg den til selv om du vil ha den."
+
+msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
+msgstr "Hvilke enkeltfelt som vises i filterraden – kommaseparert, et hvilket som helst utvalg av: search, municipality, county, height, length. Selve filterraden vises bare når minst ett er satt."
+
+msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
+msgstr "Skru av/på klynging, GPX-spor, markører, start og mål, høydeprofil (med farger for bratthet og estimert gangtid) og fullskjerm."
+
+msgid "A GPX download link on this line is available with the PeakMaps Pro add-on."
+msgstr "En lenke for nedlasting av GPX-fil på denne linjen finnes i tillegget PeakMaps Pro."

@@ -127,6 +127,11 @@ function peakmaps_kart_block_render( $attrs ) {
         'show_start_end'   => ( ( $nu_global['show_start_end'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
         'graph_time'       => ( ( $nu_global['graph_time'] ?? 'no' ) === 'yes' ) ? 'yes' : 'no',
         'graph_slope'      => ( ( $nu_global['graph_slope'] ?? 'no' ) === 'yes' ) ? 'yes' : 'no',
+        'stat_min'         => ( ( $nu_global['stat_min'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
+        'stat_max'         => ( ( $nu_global['stat_max'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
+        'stat_up'          => ( ( $nu_global['stat_up'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
+        'stat_down'        => ( ( $nu_global['stat_down'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
+        'stat_len'         => ( ( $nu_global['stat_len'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
         'scale_unit'       => ( in_array( ( $nu_global['scale_unit'] ?? 'metric' ), array('metric','imperial','both'), true ) ? ( $nu_global['scale_unit'] ?? 'metric' ) : 'metric' ),
         'graph_color'      => ( sanitize_hex_color( $nu_global['graph_color'] ?? '' ) ?: '#d93025' ),
     );

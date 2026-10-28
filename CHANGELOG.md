@@ -4,6 +4,20 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.74 =
+* New: map → profile. Pointing at the track on the map shows that spot in the elevation profile (a tap on a phone does the same); clicking the profile zooms the map to that point.
+* New: a «km» button on the map shows distance markers (every 1 km; 0.5 to 10 km depending on the length) and arrows in the walking direction. Off by default; each visitor's choice is remembered. Markers that would overlap are hidden, in order along the track, so an out-and-back hike stays readable.
+
+= 2.9.73 =
+* Steepness colours and the estimated walking time in the elevation profile are now off by default. Switch them on under PeakMaps → Settings → Show / hide.
+
+= 2.9.72 =
+* New: estimated walking time (Naismith's rule: 5 km/h plus 1 hour per 600 m of ascent) next to the elevation profile's totals.
+* New: the elevation profile is coloured by steepness, measured over 100 m or more so GPS noise doesn't show; a legend is shown and the hover box gives the gradient.
+* New: start and finish markers on the map's own track (one marker for a round trip). All three can be switched off under Settings → Show / hide.
+* Fixed: the peaks table's filters, sorting and paging did nothing for logged-in visitors, and its REST request always failed (WordPress read its "_wpnonce" parameter as its own cookie nonce).
+* All inline onclick/onchange handlers removed from the admin and the peaks table; events are bound in the scripts instead.
+
 = 2.9.71 =
 * Fixed: "The link does not point to a readable GPX file" could be shown for every peak. With the high-resolution GPX setting on, an «F» variant that answered with a web page stopped the normal file from being tried; files on the site itself are now always read from disk (also outside the uploads folder), never fetched over HTTP, where some hosts' bot protection returns a challenge page instead of the file; and servers without PHP's XMLReader extension can read GPX files too. All peaks are recalculated automatically.
 * The warning now says what the server actually got (HTTP status, web page or not, the first characters), so a remaining problem can be pinned down.

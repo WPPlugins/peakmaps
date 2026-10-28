@@ -6,12 +6,3 @@
     background: #f8fbf9;
 }
 
-.nu-block-placeholder {
-    display: flex;
-    align-items: center;
-    padding: 20px;
-    flex-wrap: wrap;
-    font-family: system-ui, -apple-system, sans-serif;
-    color: #2d6a4f;
-    font-weight: 600;
-}

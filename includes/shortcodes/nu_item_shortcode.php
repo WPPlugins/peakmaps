@@ -127,6 +127,11 @@ class PeakMaps_Item_Shortcode {
             'show_start_end' => 'yes',
             'graph_time'   => 'no',
             'graph_slope'  => 'no',
+            'stat_min'     => 'yes',
+            'stat_max'     => 'yes',
+            'stat_up'      => 'yes',
+            'stat_down'    => 'yes',
+            'stat_len'     => 'yes',
             'scale_unit'   => 'metric',
             'graph_color'  => '#d93025',
         );

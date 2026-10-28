@@ -780,7 +780,9 @@ jQuery(document).ready(function(e) {
             function V(t, n) {
               if (t) {
                 var a = t;
-                "yes" === r.hires_gpx && _ && (a = t.replace(/(\.gpx)(\?|#|$)/i, "F$1$2")), nuLoadGpxScripts(function() {
+                // The detailed «F» variant (aksla.gpx → akslaF.gpx) on single-track maps — not when the
+                // link already points to one (no "akslaFF.gpx" request).
+                "yes" === r.hires_gpx && _ && !/F\.gpx(\?|#|$)/.test(t) && (a = t.replace(/(\.gpx)(\?|#|$)/i, "F$1$2")), nuLoadGpxScripts(function() {
                   var i = L.layerGroup().addTo(C);
 
                   function l(a, l) {
@@ -990,8 +992,18 @@ jQuery(document).ready(function(e) {
                     _sm && "number" == typeof _sm.ele && isFinite(_sm.ele) && (topShown = _sm.ele, topTitle = _sm.title || "")
                   } catch (x) {}
                 }
-                t.find(".nu-elev-stats").html("<span>▼ <b>" + r.toFixed(0) + " m</b></span><span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span><span>↑ <b>+" + s.toFixed(0) + " m</b></span><span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span><span>📏 <b>" + tk(totalLen) + "</b></span>" + // Off unless switched on under Settings → Show / hide.
-                ("yes" === mapSettings.graph_time ? '<span title="' + nuEscHtml(__("Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule).", "peakmaps")) + '">⏱ <b>' + pmHikeTime(totalLen, s) + "</b></span>" : ""));
+                // Each figure can be switched off under Settings → Below the map (walking time is
+                // off unless switched on). With none left, the line is hidden — unless an add-on
+                // has put something of its own on it (PeakMaps Pro's GPX download link).
+                var on = function(k) { return "no" !== mapSettings[k] },
+                  figs = (on("stat_min") ? "<span>▼ <b>" + r.toFixed(0) + " m</b></span>" : "") +
+                  (on("stat_max") ? "<span" + (topTitle ? ' title="' + nuEscHtml(topTitle) + '"' : "") + ">▲ <b>" + topShown.toFixed(0) + " m</b></span>" : "") +
+                  (on("stat_up") ? "<span>↑ <b>+" + s.toFixed(0) + " m</b></span>" : "") +
+                  (on("stat_down") ? "<span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span>" : "") +
+                  (on("stat_len") ? "<span>📏 <b>" + tk(totalLen) + "</b></span>" : "") +
+                  ("yes" === mapSettings.graph_time ? '<span title="' + nuEscHtml(__("Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule).", "peakmaps")) + '">⏱ <b>' + pmHikeTime(totalLen, s) + "</b></span>" : "");
+                t.find(".nu-elev-stats").html(figs);
+                t.find(".nu-elev-header").toggleClass("nu-elev-nofigs", !figs);
                 var st = t.data("pmElev");
                 st || (st = {}, t.data("pmElev", st), pmElevSetup(st));
                 st.n = n, st.min = r, st.max = l, st.span = i, st.draw();

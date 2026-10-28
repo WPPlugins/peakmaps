@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.82
+Stable tag: 2.9.86
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -95,21 +95,6 @@ Bulk-load or update peaks from a spreadsheet, with insert mode (add new entries)
 * Hiking clubs maintaining a shared, browsable peak list
 * Personal peak-bagging logs for trackers working through a summit list
 
-= External services =
-
-This plugin connects to external services to display maps, elevation profiles, and GPX tracks. Details for each service are below.
-
-**Map tiles (loaded directly by the visitor's browser)**
-
-When a map is shown, the visitor's browser requests map tile images (small square map images) directly from one or more of the following providers, depending on which background map is selected. Only standard tile-image requests are sent (map coordinates, zoom level, and the browser's normal request headers such as IP address and user agent) — no personal data, peak data, or site content is transmitted beyond what a normal image request contains.
-
-* **OpenStreetMap** (tile.openstreetmap.org) — open, community-maintained world map. Terms: https://operations.osmfoundation.org/policies/tiles/ — Privacy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
-* **OpenTopoMap** (tile.opentopomap.org) — open topographic map based on OpenStreetMap and elevation data. Terms/usage: https://opentopomap.org/about#verwendung
-
-**GPX file proxy (server-side request)**
-
-The server also fetches GPX track files, via a proxy, from the URLs stored on each peak (so the file can be shown on a map without cross-origin browser restrictions). The proxy only fetches URLs that exactly match a `gpx_url` already saved on a peak in this site's own database; no other URL can be requested through it. Where a GPX file is hosted determines which third party (if any) receives that request — this is set by the site owner when adding a peak, not by this plugin's own servers.
-
 == Source Code ==
 
 This plugin's own frontend script, `assets/js/nu_script.js`, is shipped as a whitespace-minified build for faster loading. Its full human-readable source — same code, same behavior, just formatted — is included in this plugin at `assets/src/nu_script.js`. No bundler, transpiler, or other build step is used beyond whitespace minification; regenerating the minified file from the source is a single pass through any standard JS minifier.
@@ -120,12 +105,22 @@ Bundled third-party libraries (Leaflet, Leaflet.markercluster, Leaflet.fullscree
 
 == External services ==
 
-This plugin's map displays background map tiles from a small set of publicly available tile providers, selectable per-site under PeakMaps → Settings → Background maps. Each provider's tiles are only loaded when the site owner has selected that specific layer to be shown on the map — no data is sent to any of them unless a map using that layer is actually displayed to a visitor. The data sent in every case is limited to what any map-tile request needs: the visitor's browser requests image tiles for the map area currently in view (an approximate geographic tile coordinate, not the visitor's precise location), the same as loading any other embedded map.
+PeakMaps connects to the following services. Nothing is sent to any of them unless a map is shown, or a peak with a GPX link is saved or recalculated.
 
-* **OpenStreetMap** — the default background map. Tiles are requested from `tile.openstreetmap.org`. [Terms of use](https://operations.osmfoundation.org/policies/tiles/) · [Privacy policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy)
-* **OpenTopoMap** — a topographic map style built on OpenStreetMap data. Tiles are requested from `tile.opentopomap.org`. [Usage policy](https://opentopomap.org/about) · [OpenStreetMap privacy policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy) (OpenTopoMap does not publish a separate one)
-* **Esri** — satellite and topographic map styles. Tiles are requested from `server.arcgisonline.com`. [Terms of use](https://www.esri.com/en-us/legal/terms/full-master-agreement) · [Privacy policy](https://www.esri.com/en-us/privacy/overview)
-* **CARTO** — light and dark map styles. Tiles are requested from `basemaps.cartocdn.com`. [Terms of use](https://carto.com/legal/) · [Privacy policy](https://carto.com/privacy/)
+**Map tiles — requested by the visitor's browser when a map is shown**
+
+The browser asks the tile provider of the background map in use for the image tiles of the area in view. Each request carries only what any image request carries: the tile coordinates and zoom level, plus the browser's normal request data (IP address, user agent). No peak data, site content or personal data is sent.
+
+* **OpenTopoMap** — the default background map, a topographic map built on OpenStreetMap data. Tiles from `tile.opentopomap.org`. [Usage policy](https://opentopomap.org/about) · [OpenStreetMap privacy policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy) (OpenTopoMap does not publish a separate one)
+* **OpenStreetMap** — the second background map in the layer switcher. Tiles from `tile.openstreetmap.org`. [Tile usage policy](https://operations.osmfoundation.org/policies/tiles/) · [Privacy policy](https://wiki.osmfoundation.org/wiki/Privacy_Policy)
+* **Esri** (satellite, topographic) and **CARTO** (light, dark) — part of the plugin's layer list, but only shown when an add-on such as PeakMaps Pro switches them on. Tiles from `server.arcgisonline.com` and `basemaps.cartocdn.com`. Esri: [Terms of use](https://www.esri.com/en-us/legal/terms/full-master-agreement) · [Privacy policy](https://www.esri.com/en-us/privacy/overview). CARTO: [Terms of use](https://carto.com/legal/) · [Privacy policy](https://carto.com/privacy/)
+
+**GPX files — requested by this site's server**
+
+* *For the map:* GPX files hosted on another site are fetched through this site's own proxy, so the browser can draw them. The proxy only fetches URLs that exactly match a GPX link saved on a peak in this site's database.
+* *For track statistics:* when a peak is saved, imported or recalculated, the server reads its GPX file (and the detailed «F» variant next to it, if there is one) to work out length, ascent, steepness and distance above 1000 m. A file on this site is read straight from disk; a file elsewhere is requested from the address given in the peak's GPX link.
+
+Which third party, if any, receives a GPX request depends only on where the site owner hosts the files; the plugin's author runs no server involved in any of this.
 
 == Installation ==
 
@@ -156,6 +151,22 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.86 =
+* Peaks list: the "Show N peaks" choice is remembered in the browser again (the code for it was there but never called).
+* The GPX proxy now uses wp_safe_remote_get(), so it can never reach addresses on the server's own network, and is capped at the same file size as the track statistics.
+* The map no longer requests "trackFF.gpx" when a peak's GPX link already points to an «F» file.
+* readme: one "External services" section, now also describing the server reading GPX files for track statistics.
+* Housekeeping: unused CSS and translations removed; the settings page mentions the Pro download link as text instead of a disabled checkbox.
+
+= 2.9.85 =
+* Track statistics (length, ascent, steepness, distance above 1000 m) are now always worked out from the detailed «F» variant of the GPX file when there is one (aksla.gpx → akslaF.gpx), also when the map shows the light file. A missing or unreadable F file falls back to the normal one. All peaks are recalculated automatically the next time the peaks list is opened; an F file added later is picked up by the "Recalculate length and ascent" bulk action.
+
+= 2.9.84 =
+* Track statistics now include how far the track runs above 1000 m (filter `peakmaps_gpx_high_altitude`). Existing peaks are recalculated automatically the next time the peaks list is opened. Used by PeakMaps Pro's difficulty remarks for high-mountain terrain.
+
+= 2.9.83 =
+* New settings section "Below the map": the elevation profile, its steepness colours, and each figure on the line above it — lowest and highest point, total ascent and descent, length and walking time — can be switched on and off one by one. With all of them off, the line is hidden. Existing sites keep showing what they showed before.
+
 = 2.9.82 =
 * Distance markers, direction arrows and the «km» button are only shown on maps with a single GPX track. Overview maps with many tracks no longer show them for the centre peak's track, also when a visitor has switched them on elsewhere.
 
@@ -185,19 +196,5 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 = 2.9.75 =
 * Fixed: since 2.9.70, a map with a centre peak and a fixed zoom level zoomed in to that peak's track even when the map showed many peaks and tracks. The map now only zooms to fit the track when it shows a single GPX track; maps with several tracks keep the centre peak and start zoom. New `fit="yes"` forces zoom-to-track on such maps, and `fit="no"` turns it off everywhere.
 * Fixed: when the high-resolution ("F") variant of a GPX file is not a usable track, the map falls back to the normal file.
-
-= 2.9.74 =
-* New: map → profile. Pointing at the track on the map shows that spot in the elevation profile (a tap on a phone does the same); clicking the profile zooms the map to that point.
-* New: a «km» button on the map shows distance markers (every 1 km; 0.5 to 10 km depending on the length) and arrows in the walking direction. Off by default; each visitor's choice is remembered. Markers that would overlap are hidden, in order along the track, so an out-and-back hike stays readable.
-
-= 2.9.73 =
-* Steepness colours and the estimated walking time in the elevation profile are now off by default. Switch them on under PeakMaps → Settings → Show / hide.
-
-= 2.9.72 =
-* New: estimated walking time (Naismith's rule: 5 km/h plus 1 hour per 600 m of ascent) next to the elevation profile's totals.
-* New: the elevation profile is coloured by steepness, measured over 100 m or more so GPS noise doesn't show; a legend is shown and the hover box gives the gradient.
-* New: start and finish markers on the map's own track (one marker for a round trip). All three can be switched off under Settings → Show / hide.
-* Fixed: the peaks table's filters, sorting and paging did nothing for logged-in visitors, and its REST request always failed (WordPress read its "_wpnonce" parameter as its own cookie nonce).
-* All inline onclick/onchange handlers removed from the admin and the peaks table; events are bound in the scripts instead.
 
 For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).

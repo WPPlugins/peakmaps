@@ -60,23 +60,19 @@
     }
 
     /* ── Toppeliste ─────────────────────────────────────────────────────── */
-    var _nuGrense = 50; // standard
-
-    window.nuSetGrense = function(val) {
-        _nuGrense = parseInt(val, 10) || 50;
-        nuLoadList(0);
-    };
-
+    // Peaks per page: the choice in "Show N peaks" is remembered in this browser.
     var GRENSE_KEY = 'peakmaps_admin_grense';
     function getAdminGrense() {
-        try { return parseInt(localStorage.getItem(GRENSE_KEY)) || 50; } catch(e) { return 50; }
+        try { return parseInt(localStorage.getItem(GRENSE_KEY), 10) || 50; } catch(e) { return 50; }
     }
     function setAdminGrense(v) {
         try { localStorage.setItem(GRENSE_KEY, v); } catch(e) {}
     }
+    var _nuGrense = getAdminGrense();
 
-    window.nuAdminPerPage = function(val) {
-        setAdminGrense(parseInt(val));
+    window.nuSetGrense = function(val) {
+        _nuGrense = parseInt(val, 10) || 50;
+        setAdminGrense(_nuGrense);
         nuLoadList(0);
     };
 

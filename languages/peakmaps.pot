@@ -979,11 +979,6 @@ msgid "PeakMaps map"
 msgstr ""
 
 msgid ""
-"Possible: name, elevation, municipality, county, visited, id, position, gpx,"
-" link"
-msgstr ""
-
-msgid ""
 "The free version always offers OpenTopoMap and OpenStreetMap, with a layer "
 "switcher in the top-right of the map. Norwegian Kartverket maps are a Pro "
 "feature."
@@ -992,9 +987,6 @@ msgstr ""
 msgid ""
 "The free version uses a single standard marker (green pin). Choosing a "
 "marker style, colour, or custom image is a Pro feature."
-msgstr ""
-
-msgid "Toggle cluster, GPX tracks, markers, elevation profile and fullscreen."
 msgstr ""
 
 msgid "total"
@@ -1052,12 +1044,6 @@ msgid "Min./max. height"
 msgstr ""
 
 msgid "Which fields to show in the filter row"
-msgstr ""
-
-msgid ""
-"Which individual fields show in the filter row — comma-separated, any subset"
-" of: search, municipality, county, height. The filter row itself only "
-"appears when at least one is set."
 msgstr ""
 
 msgid ""
@@ -1128,19 +1114,10 @@ msgstr ""
 msgid "Min./max. length"
 msgstr ""
 
-msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
-msgstr ""
-
-msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
-msgstr ""
-
 msgid "Only tracks at least X km long (decimals allowed: <code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
 msgstr ""
 
 msgid "Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes under 10 km."
-msgstr ""
-
-msgid "<code>\"no\"</code> keeps the start zoom. By default the map zooms to show the whole GPX track of the peak given in <code>loc</code> once it has loaded (unless the visitor has already moved the map)."
 msgstr ""
 
 msgid "The file was read from this site's own folder."
@@ -1167,13 +1144,7 @@ msgstr ""
 msgid "Steepness — colour the elevation profile by gradient"
 msgstr ""
 
-msgid "Walking time — show an estimated walking time with the elevation profile"
-msgstr ""
-
 msgid "Start and finish — mark where the track starts and ends (maps with a single track)"
-msgstr ""
-
-msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
 msgstr ""
 
 msgid "Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule)."
@@ -1201,4 +1172,43 @@ msgid "On a map with a single GPX track, the map zooms to show the whole track o
 msgstr ""
 
 msgid "auto"
+msgstr ""
+
+msgid "Below the map"
+msgstr ""
+
+msgid "What a map with a GPX track shows underneath: the elevation profile, and the figures on the line above it."
+msgstr ""
+
+msgid "Figures above the profile"
+msgstr ""
+
+msgid "Lowest point"
+msgstr ""
+
+msgid "Highest point"
+msgstr ""
+
+msgid "Total ascent"
+msgstr ""
+
+msgid "Total descent"
+msgstr ""
+
+msgid "Walking time (estimated: 5 km/h plus 1 hour per 600 m of ascent)"
+msgstr ""
+
+msgid "With everything switched off, the line above the profile is not shown at all."
+msgstr ""
+
+msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
+msgstr ""
+
+msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
+msgstr ""
+
+msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
+msgstr ""
+
+msgid "A GPX download link on this line is available with the PeakMaps Pro add-on."
 msgstr ""

@@ -1,42 +1,4 @@
-#nu_statistic .select2 {
-    width: 50% !important;
-  }
-  .nu_preview_panel table {
-    width: 100%;
-  }
-  .nu_preview_panel table thead th {
-    padding: 10px 10px;
-  }
-  .nu_preview_panel table {
-    font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
-    border-collapse: collapse;
-    width: 100%;
-  }
-  
-  .nu_preview_panel table td, .nu_preview_panel table th {
-    border: 1px solid #ddd;
-    padding: 8px;
-  }
-  
-  .nu_preview_panel table tr:nth-child(even) {
-    background-color: #f2f2f2;
-  }
-  
-  .nu_preview_panel table tr:hover {
-    background-color: #ddd;
-  }
-  
-  .nu_preview_panel table th {
-    padding-top: 12px;
-    padding-bottom: 12px;
-    text-align: left;
-    background-color: #fff;
-    color: #000;
-  }
-  
 .nu-map-container .nu-map {
-    -min-width: 100%;
-    -min-height: 400px;
 	min-height: 1px !important;
 	display: block;
 }
@@ -45,18 +7,6 @@
 	text-align: center;
 }
 
-.nu-map:-webkit-full-screen.map-scroll:before,
-.nu-map:-webkit-full-screen.map-scroll:after,
-.nu-map:-ms-fullscreen.map-scroll:before,
-.nu-map:-ms-fullscreen.map-scroll:after,
-.nu-map:full-screen.map-scroll:before,
-.nu-map:full-screen.map-scroll:after  {
-	display: none !important;
-	z-index: -1 !important;
-}
-
-/* .map-scroll CSS er fjernet — JS-hint-div med pointer-events:none
-   brukes nå i stedet (se nu_script.js) */
 .nu-map-container .leaflet-top a {
 	text-decoration: none !important;
 }
@@ -166,6 +116,11 @@
 }
 .nu-elev-stats span {
     white-space: nowrap;
+}
+/* Every figure switched off (Settings → Below the map): hide the line, unless an add-on
+   has put something of its own on it (e.g. PeakMaps Pro's GPX download link). */
+.nu-elev-header.nu-elev-nofigs:not(:has(.nu-gpx-dl)) {
+    display: none;
 }
 .nu-elev-stats b {
     color:       #333;

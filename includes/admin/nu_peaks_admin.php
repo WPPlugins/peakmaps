@@ -535,6 +535,7 @@ class PeakMaps_Peaks_Admin {
             'show_punkter'=>'yes',
             'graph'=>'no','fullscreen'=>'yes','hires_gpx'=>'no',
             'show_start_end'=>'yes','graph_time'=>'no','graph_slope'=>'no',
+            'stat_min'=>'yes','stat_max'=>'yes','stat_up'=>'yes','stat_down'=>'yes','stat_len'=>'yes',
             'show_hidden_map'=>'yes','show_hidden_table'=>'no',
             'show_branding'=>'no',
             'scale_unit'=>'metric','date_format'=>'dd.mm.yyyy',
@@ -557,7 +558,7 @@ class PeakMaps_Peaks_Admin {
         if ( isset($input['line_color']) ) $c['line_color']   = sanitize_hex_color($input['line_color']) ?: '#d93025';
         if ( isset($input['graph_color']) ) $c['graph_color']  = sanitize_hex_color($input['graph_color']) ?: '#d93025';
         if ( isset($input['line_width']) )  $c['line_width']   = (string) min(12, max(1, absint($input['line_width']) ?: 3));
-        foreach ( array('cluster_mode','show_cluster_btn','show_ruter','show_punkter','graph','fullscreen','hires_gpx','show_hidden_map','show_hidden_table','show_branding','show_start_end','graph_time','graph_slope') as $k ) {
+        foreach ( array('cluster_mode','show_cluster_btn','show_ruter','show_punkter','graph','fullscreen','hires_gpx','show_hidden_map','show_hidden_table','show_branding','show_start_end','graph_time','graph_slope','stat_min','stat_max','stat_up','stat_down','stat_len') as $k ) {
             $c[$k] = isset($input[$k]) ? 'yes' : 'no';
         }
         $allowed_su = array('hide','metric','imperial','both');
@@ -630,9 +631,6 @@ class PeakMaps_Peaks_Admin {
             'show_cluster_btn' => __('Cluster button — show «Show all/Cluster» button','peakmaps'),
             'show_ruter'       => __('GPX tracks — show routes on the map','peakmaps'),
             'show_punkter'     => __('Markers — show place markers','peakmaps'),
-            'graph'            => __('Elevation profile — show below the map','peakmaps'),
-            'graph_slope'      => __('Steepness — colour the elevation profile by gradient','peakmaps'),
-            'graph_time'       => __('Walking time — show an estimated walking time with the elevation profile','peakmaps'),
             'show_start_end'   => __('Start and finish — mark where the track starts and ends (maps with a single track)','peakmaps'),
             'fullscreen'       => __('Fullscreen button','peakmaps'),
             'hires_gpx'        => __('High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track maps','peakmaps'),
@@ -678,6 +676,52 @@ class PeakMaps_Peaks_Admin {
             <input type="checkbox" name="peakmaps_kart_defaults[show_branding]" value="yes" <?php checked($s['show_branding'] ?? 'no', 'yes'); ?>>
             <?php esc_html_e('Show a small «Powered by PeakMaps» credit link below maps and peak tables (off by default)','peakmaps'); ?>
         </label>
+        </td></tr>
+        </table>
+
+        <h2 style="margin-top:28px"><?php esc_html_e('Below the map','peakmaps'); ?></h2>
+        <p><?php esc_html_e('What a map with a GPX track shows underneath: the elevation profile, and the figures on the line above it.','peakmaps'); ?></p>
+        <table class="form-table" role="presentation">
+        <?php
+        $below = array(
+            'graph'       => __('Elevation profile — show below the map','peakmaps'),
+            'graph_slope' => __('Steepness — colour the elevation profile by gradient','peakmaps'),
+        );
+        foreach ( $below as $key => $label ) :
+        ?>
+        <tr><th></th><td><label>
+            <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? 'no', 'yes'); ?>>
+            <?php echo esc_html($label); ?>
+        </label></td></tr>
+        <?php endforeach; ?>
+        <tr><th><?php esc_html_e('Figures above the profile','peakmaps'); ?></th><td>
+            <?php
+            $figures = array(
+                'stat_min'   => '▼ ' . __('Lowest point','peakmaps'),
+                'stat_max'   => '▲ ' . __('Highest point','peakmaps'),
+                'stat_up'    => '↑ ' . __('Total ascent','peakmaps'),
+                'stat_down'  => '↓ ' . __('Total descent','peakmaps'),
+                'stat_len'   => '📏 ' . __('Length','peakmaps'),
+                'graph_time' => '⏱ ' . __('Walking time (estimated: 5 km/h plus 1 hour per 600 m of ascent)','peakmaps'),
+            );
+            foreach ( $figures as $key => $label ) :
+            ?>
+            <label style="display:block;margin-bottom:6px">
+                <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? ( 'graph_time' === $key ? 'no' : 'yes' ), 'yes'); ?>>
+                <?php echo esc_html($label); ?>
+            </label>
+            <?php endforeach; ?>
+            <?php
+            /**
+             * Add-ons add their own items here (PeakMaps Pro: the GPX download link, which
+             * sits on the same line as the figures).
+             */
+            do_action( 'peakmaps_below_map_settings', $s );
+            if ( ! has_action( 'peakmaps_below_map_settings' ) ) :
+            ?>
+            <p class="description" style="margin:0 0 6px">⬇ <?php esc_html_e('A GPX download link on this line is available with the PeakMaps Pro add-on.','peakmaps'); ?></p>
+            <?php endif; ?>
+            <p class="description"><?php esc_html_e('With everything switched off, the line above the profile is not shown at all.','peakmaps'); ?></p>
         </td></tr>
         </table>
 

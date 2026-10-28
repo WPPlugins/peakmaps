@@ -5,7 +5,7 @@
  * Description: Map plugin with GPX tracks, markers, elevation profile, and its own peak database.
  * Author:      consigno
  * Author URI:  https://consigno.no
- * Version:     2.9.82
+ * Version:     2.9.86
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Text Domain: peakmaps
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'PEAKMAPS_VERSION',    '2.9.82' );
+define( 'PEAKMAPS_VERSION',    '2.9.86' );
 define( 'PEAKMAPS_URL',        plugin_dir_url( __FILE__ ) );
 define( 'PEAKMAPS_PATH',       plugin_dir_path( __FILE__ ) );
 define( 'PEAKMAPS_ASSETS_URL', PEAKMAPS_URL . 'assets/' );
@@ -292,7 +292,10 @@ function peakmaps_rest_gpx_proxy( $req ) {
     $cache_key = 'peakmaps_gpx_' . md5( $url );
     $body      = get_transient( $cache_key );
     if ( false === $body ) {
-        $resp = wp_remote_get( $url, array( 'timeout' => 15, 'redirection' => 3 ) );
+        // wp_safe_remote_get(): refuses addresses on the server's own network (localhost,
+        // private ranges), so the proxy can never be pointed at an internal service. Capped at
+        // the same size as the track statistics read (PeakMaps_Gpx_Stats::MAX_BYTES).
+        $resp = wp_safe_remote_get( $url, array( 'timeout' => 15, 'redirection' => 3, 'limit_response_size' => PeakMaps_Gpx_Stats::MAX_BYTES ) );
         if ( is_wp_error( $resp ) || 200 !== (int) wp_remote_retrieve_response_code( $resp ) ) {
             return new WP_REST_Response( array( 'error' => 'fetch failed' ), 502 );
         }
