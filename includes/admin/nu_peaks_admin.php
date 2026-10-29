@@ -81,6 +81,7 @@ class PeakMaps_Peaks_Admin {
         if ( ! $load ) { return; }
         wp_enqueue_media();
         wp_enqueue_script( 'jquery' );
+        if ( false !== strpos( $hook, 'nu-kart-settings' ) ) { self::enqueue_settings_tabs(); }
         wp_register_style( 'peakmaps-admin-inline', false, array(), PEAKMAPS_VERSION );
         wp_enqueue_style( 'peakmaps-admin-inline' );
         // Must be attached here (during admin_enqueue_scripts), not later inside a render_*
@@ -512,20 +513,9 @@ class PeakMaps_Peaks_Admin {
      * at brukeren må tømme cachen manuelt. Kjører bare for plugins som faktisk er aktive.
      */
     public function purge_caches() {
-        // WP-Optimize — tøm sidecachen via det offentlige API-et.
-        if ( function_exists( 'WP_Optimize' ) ) {
-            $wpo = WP_Optimize();
-            if ( is_object( $wpo ) && method_exists( $wpo, 'get_page_cache' ) ) {
-                $pc = $wpo->get_page_cache();
-                if ( is_object( $pc ) && method_exists( $pc, 'purge' ) ) { $pc->purge(); }
-            }
-        }
-        // Andre vanlege side-cache-pluginar.
-        if ( function_exists( 'wp_cache_clear_cache' ) ) { wp_cache_clear_cache(); }            // WP Super Cache
-        if ( function_exists( 'w3tc_flush_all' ) )       { w3tc_flush_all(); }                  // W3 Total Cache
-        if ( function_exists( 'rocket_clean_domain' ) )  { rocket_clean_domain(); }             // WP Rocket
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- 'litespeed_purge_all' is LiteSpeed Cache's own action hook (this triggers their cache purge as an integration point); it isn't a hook this plugin defines, so it can't carry our prefix.
-        if ( has_action( 'litespeed_purge_all' ) )       { do_action( 'litespeed_purge_all' ); } // LiteSpeed Cache
+        // One list of cache plugins for every purge (settings saved, peaks changed): see
+        // PeakMaps_Database::purge_page_cache().
+        PeakMaps_Database::purge_page_cache();
     }
 
     public static function default_map_settings() {
@@ -573,16 +563,110 @@ class PeakMaps_Peaks_Admin {
         return $c;
     }
 
+    /**
+     * The settings page's tabs: id => label. Add-ons add their own through the
+     * peakmaps_settings_tabs filter and fill them (and add to the built-in ones) through the
+     * peakmaps_settings_tab_{id} action.
+     */
+    public static function settings_tabs() {
+        $tabs = array(
+            'general' => __('General','peakmaps'),
+            'map'     => __('Map','peakmaps'),
+            'layers'  => __('Background maps','peakmaps'),
+            'below'   => __('Below the map','peakmaps'),
+        );
+        $extra = apply_filters( 'peakmaps_settings_tabs', array() );
+        foreach ( (array) $extra as $id => $label ) {
+            $id = sanitize_key( $id );
+            if ( '' !== $id && ! isset( $tabs[ $id ] ) ) { $tabs[ $id ] = wp_strip_all_tags( (string) $label ); }
+        }
+        // Add-ons written before the tabs put their sections at the end of the page.
+        if ( has_action( 'peakmaps_settings_page_extra' ) ) { $tabs['more'] = __('More','peakmaps'); }
+        return $tabs;
+    }
+
+    /**
+     * Tabs on the settings page. Every tab is part of the one form, so saving always sends the
+     * settings of all tabs; switching tabs only shows and hides them. The tab in use goes into
+     * the address (…&tab=map) and into the form's return address, so after saving the page
+     * comes back on the same tab. A field the browser refuses (e.g. a number out of range) on
+     * a hidden tab opens that tab, so the save isn't silently blocked.
+     */
+    private static function enqueue_settings_tabs() {
+        wp_add_inline_style( 'peakmaps-admin-inline', '
+        .nu-set-tabs { margin-bottom: 0; }
+        .nu-set-panel { padding-top: 8px; }
+        .nu-set-panel[hidden] { display: none; }
+        .nu-set-panel > h2 { margin-top: 24px; }
+        .nu-set-panel > h2:first-child { margin-top: 16px; }
+        ' );
+        wp_register_script( 'peakmaps-settings-tabs', false, array(), PEAKMAPS_VERSION, true );
+        wp_enqueue_script( 'peakmaps-settings-tabs' );
+        wp_add_inline_script( 'peakmaps-settings-tabs', '(function () {
+    var nav = document.querySelector(".nu-set-tabs"), form = document.getElementById("nu-settings-form");
+    if (!nav || !form) { return; }
+    var links = [].slice.call(nav.querySelectorAll("a[data-tab]"));
+    var panels = [].slice.call(form.querySelectorAll(".nu-set-panel"));
+    var ref = form.querySelector("input[name=_wp_http_referer]");
+    function show(id, push) {
+        if (!panels.some(function (p) { return p.getAttribute("data-tab") === id; })) { return; }
+        panels.forEach(function (p) { p.hidden = p.getAttribute("data-tab") !== id; });
+        links.forEach(function (a) {
+            var on = a.getAttribute("data-tab") === id;
+            a.classList.toggle("nav-tab-active", on);
+            if (on) { a.setAttribute("aria-current", "page"); } else { a.removeAttribute("aria-current"); }
+        });
+        try {
+            var u = new URL(location.href);
+            u.searchParams.set("tab", id);
+            u.searchParams.delete("settings-updated");
+            if (push) { history.replaceState(null, "", u.pathname + u.search); }
+            if (ref) {
+                var r = new URL(ref.value, location.href);
+                r.searchParams.set("tab", id);
+                r.searchParams.delete("settings-updated");
+                ref.value = r.pathname + r.search;
+            }
+        } catch (e) {}
+    }
+    links.forEach(function (a) {
+        a.addEventListener("click", function (e) { e.preventDefault(); show(a.getAttribute("data-tab"), true); });
+    });
+    form.addEventListener("invalid", function (e) {
+        var p = e.target.closest && e.target.closest(".nu-set-panel");
+        if (p && p.hidden) { show(p.getAttribute("data-tab"), true); }
+    }, true);
+    var cur = links.filter(function (a) { return a.classList.contains("nav-tab-active"); })[0];
+    if (cur) { show(cur.getAttribute("data-tab"), false); }
+})();' );
+    }
+
     public function render_settings_page() {
         if ( ! current_user_can('manage_options') ) return;
-        $s = self::get_map_settings();
+        $s    = self::get_map_settings();
+        $tabs = self::settings_tabs();
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks which tab is shown first; nothing is changed.
+        $cur  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+        if ( ! isset( $tabs[ $cur ] ) ) { $cur = 'general'; }
+        $panel = function( $id ) use ( $cur ) {
+            echo '<div class="nu-set-panel" id="nu-set-' . esc_attr( $id ) . '" data-tab="' . esc_attr( $id ) . '"' . ( $id === $cur ? '' : ' hidden' ) . '>';
+        };
         ?>
         <div class="wrap">
         <h1>🗺 <?php esc_html_e('PeakMaps — Map settings', 'peakmaps'); ?></h1>
+        <?php settings_errors(); // "Settings saved." (pages outside Settings don't get it by themselves) ?>
         <p><?php esc_html_e('Default values for shortcodes in older posts. Gutenberg blocks have their own settings.', 'peakmaps'); ?></p>
-        <form method="post" action="options.php">
+        <nav class="nav-tab-wrapper nu-set-tabs" aria-label="<?php esc_attr_e('Settings sections','peakmaps'); ?>">
+            <?php foreach ( $tabs as $id => $label ) : ?>
+            <a href="<?php echo esc_url( add_query_arg( array( 'page' => 'nu-kart-settings', 'tab' => $id ), admin_url( 'admin.php' ) ) ); ?>"
+               class="nav-tab<?php echo $id === $cur ? ' nav-tab-active' : ''; ?>" data-tab="<?php echo esc_attr( $id ); ?>"<?php echo $id === $cur ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <form method="post" action="options.php" id="nu-settings-form">
         <?php settings_fields('peakmaps_kart_settings'); ?>
-        <table class="form-table">
+
+        <?php $panel( 'general' ); ?>
+        <table class="form-table" role="presentation">
         <tr><th><label for="nu-s-lang"><?php esc_html_e('Language', 'peakmaps'); ?></label></th>
             <td><?php $pl = $s['plugin_lang'] ?? 'auto'; ?>
                 <select id="nu-s-lang" name="peakmaps_kart_defaults[plugin_lang]">
@@ -591,6 +675,39 @@ class PeakMaps_Peaks_Admin {
                     <option value="en_US" <?php selected($pl,'en_US'); ?>><?php esc_html_e('English', 'peakmaps'); ?></option>
                 </select>
                 <p class="description"><?php esc_html_e('Language for this plugin. «Automatic» uses the WordPress site language.', 'peakmaps'); ?></p></td></tr>
+        <tr><th><label for="nu-s-utmzone"><?php esc_html_e('Default UTM zone', 'peakmaps'); ?></label></th>
+            <td><input type="number" id="nu-s-utmzone" name="peakmaps_kart_defaults[utm_zone]" value="<?php echo esc_attr($s['utm_zone'] ?? '33'); ?>" min="1" max="60" style="width:70px"> N
+                <p class="description"><?php esc_html_e('Zone for positions stored as «East, North» (Norway: 32–35; the rest of the country uses 33). Individual peaks can override this by prefixing the position with a zone, e.g. «32V 355200 6631132».','peakmaps'); ?></p></td></tr>
+        <tr><th><?php esc_html_e('Date format (Visited field)','peakmaps'); ?></th><td>
+            <select name="peakmaps_kart_defaults[date_format]">
+                <option value="dd.mm.yyyy" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'dd.mm.yyyy'); ?>><?php esc_html_e('Day first — dd.mm.yyyy','peakmaps'); ?></option>
+                <option value="dd.mm.yy"   <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'dd.mm.yy'); ?>><?php esc_html_e('Day first, 2-digit year — dd.mm.yy','peakmaps'); ?></option>
+                <option value="dd/mm/yyyy" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'dd/mm/yyyy'); ?>><?php esc_html_e('Day first, slash — dd/mm/yyyy','peakmaps'); ?></option>
+                <option value="mm/dd/yyyy" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'mm/dd/yyyy'); ?>><?php esc_html_e('Month first — mm/dd/yyyy','peakmaps'); ?></option>
+                <option value="yyyy-mm-dd" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'yyyy-mm-dd'); ?>><?php esc_html_e('ISO — yyyy-mm-dd','peakmaps'); ?></option>
+            </select>
+            <p class="description"><?php esc_html_e('Controls how the Visited field is sorted by date. Use one consistent format in all fields. The field may also contain other text — then date sorting is not meaningful, which is fine.','peakmaps'); ?></p>
+        </td></tr>
+        <tr><th><?php esc_html_e('Hidden peaks','peakmaps'); ?></th><td><label>
+            <input type="checkbox" name="peakmaps_kart_defaults[show_hidden_map]" value="yes" <?php checked($s['show_hidden_map'] ?? 'yes', 'yes'); ?>>
+            <?php esc_html_e('Show hidden peaks on maps (default: on)','peakmaps'); ?>
+        </label><br>
+        <label>
+            <input type="checkbox" name="peakmaps_kart_defaults[show_hidden_table]" value="yes" <?php checked($s['show_hidden_table'] ?? 'no', 'yes'); ?>>
+            <?php esc_html_e('Show hidden peaks in tables (default: off)','peakmaps'); ?>
+        </label></td></tr>
+        <tr><th><?php esc_html_e('Branding','peakmaps'); ?></th><td><label>
+            <input type="checkbox" name="peakmaps_kart_defaults[show_branding]" value="yes" <?php checked($s['show_branding'] ?? 'no', 'yes'); ?>>
+            <?php esc_html_e('Show a small «Powered by PeakMaps» credit link below maps and peak tables (off by default)','peakmaps'); ?>
+        </label>
+        </td></tr>
+        </table>
+        <?php do_action( 'peakmaps_settings_tab_general', $s ); ?>
+        </div>
+
+        <?php $panel( 'map' ); ?>
+        <h2><?php esc_html_e('Size and start view','peakmaps'); ?></h2>
+        <table class="form-table" role="presentation">
         <tr><th><label for="nu-s-width"><?php esc_html_e('Map width', 'peakmaps'); ?></label></th>
             <td><input type="text" id="nu-s-width" name="peakmaps_kart_defaults[width]" value="<?php echo esc_attr($s['width']); ?>" style="width:120px">
                 <p class="description"><?php
@@ -604,17 +721,14 @@ class PeakMaps_Peaks_Admin {
         <tr><th><label for="nu-s-zoom"><?php esc_html_e('Default zoom', 'peakmaps'); ?></label></th>
             <td><input type="number" id="nu-s-zoom" name="peakmaps_kart_defaults[zoom]" value="<?php echo esc_attr($s['zoom']); ?>" min="1" max="18" style="width:70px">
                 <p class="description"><?php esc_html_e('1–18. Recommended 7–10.','peakmaps'); ?></p></td></tr>
-        <tr><th><label for="nu-s-utmzone"><?php esc_html_e('Default UTM zone', 'peakmaps'); ?></label></th>
-            <td><input type="number" id="nu-s-utmzone" name="peakmaps_kart_defaults[utm_zone]" value="<?php echo esc_attr($s['utm_zone'] ?? '33'); ?>" min="1" max="60" style="width:70px"> N
-                <p class="description"><?php esc_html_e('Zone for positions stored as «East, North» (Norway: 32–35; the rest of the country uses 33). Individual peaks can override this by prefixing the position with a zone, e.g. «32V 355200 6631132».','peakmaps'); ?></p></td></tr>
         <tr><th><label for="nu-s-clusterradius"><?php esc_html_e('Cluster radius (px)', 'peakmaps'); ?></label></th>
             <td><input type="number" id="nu-s-clusterradius" name="peakmaps_kart_defaults[cluster_radius]" value="<?php echo esc_attr($s['cluster_radius'] ?? '0'); ?>" min="0" max="400" style="width:70px">
                 <p class="description"><?php esc_html_e('How close markers must be (in screen pixels) to be grouped into a cluster. Higher = peaks cluster together from farther apart, so fewer end up as lone markers. 0 = automatic (adapts to zoom level). Try 80–120 if single markers appear next to clusters.','peakmaps'); ?></p></td></tr>
+        </table>
+        <h2><?php esc_html_e('Track and markers','peakmaps'); ?></h2>
+        <table class="form-table" role="presentation">
         <tr><th><label for="nu-s-color"><?php esc_html_e('Track colour', 'peakmaps'); ?></label></th>
             <td><input type="color" id="nu-s-color" name="peakmaps_kart_defaults[line_color]" value="<?php echo esc_attr($s['line_color']); ?>"></td></tr>
-        <tr><th><label for="nu-s-graphcolor"><?php esc_html_e('Elevation graph colour', 'peakmaps'); ?></label></th>
-            <td><input type="color" id="nu-s-graphcolor" name="peakmaps_kart_defaults[graph_color]" value="<?php echo esc_attr($s['graph_color'] ?? '#d93025'); ?>">
-                <p class="description"><?php esc_html_e('Main colour of the elevation profile — the line and the gradient area under it.','peakmaps'); ?></p></td></tr>
         <tr><th><label for="nu-s-linewidth"><?php esc_html_e('Line width', 'peakmaps'); ?></label></th>
             <td><input type="number" id="nu-s-linewidth" name="peakmaps_kart_defaults[line_width]" value="<?php echo esc_attr($s['line_width'] ?? '3'); ?>" min="1" max="12" style="width:70px"> px
                 <p class="description"><?php esc_html_e('Thickness of the GPX track line (1–12). Default: 3.','peakmaps'); ?></p></td></tr>
@@ -623,8 +737,9 @@ class PeakMaps_Peaks_Admin {
             <td><p class="description"><?php esc_html_e('The free version uses a single standard marker (green pin). Choosing a marker style, colour, or custom image is a Pro feature.','peakmaps'); ?></p></td></tr>
         <?php endif; ?>
         <?php do_action( 'peakmaps_marker_settings_row', $s ); ?>
-        <h2 style="margin-top:20px"><?php esc_html_e('Show / hide','peakmaps'); ?></h2>
-        <table class="form-table">
+        </table>
+        <h2><?php esc_html_e('Show / hide','peakmaps'); ?></h2>
+        <table class="form-table" role="presentation">
         <?php
         $toggles = array(
             'cluster_mode'     => __('Cluster mode — group nearby markers','peakmaps'),
@@ -635,14 +750,15 @@ class PeakMaps_Peaks_Admin {
             'fullscreen'       => __('Fullscreen button','peakmaps'),
             'hires_gpx'        => __('High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track maps','peakmaps'),
         );
-        foreach ( $toggles as $key => $label ) :
         ?>
-        <tr><th></th><td><label>
-            <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes"
-                   <?php checked($s[$key] ?? 'no', 'yes'); ?>>
-            <?php echo esc_html($label); ?>
-        </label></td></tr>
+        <tr><th><?php esc_html_e('On the map','peakmaps'); ?></th><td>
+        <?php foreach ( $toggles as $key => $label ) : ?>
+            <label style="display:block;margin-bottom:6px">
+                <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? 'no', 'yes'); ?>>
+                <?php echo esc_html($label); ?>
+            </label>
         <?php endforeach; ?>
+        </td></tr>
         <tr><th><?php esc_html_e('Scale units','peakmaps'); ?></th><td>
             <select name="peakmaps_kart_defaults[scale_unit]">
                 <option value="metric"   <?php selected($s['scale_unit'] ?? 'metric', 'metric'); ?>><?php esc_html_e('Metric (m / km)','peakmaps'); ?></option>
@@ -652,34 +768,18 @@ class PeakMaps_Peaks_Admin {
             </select>
             <p class="description"><?php esc_html_e('Unit shown on the scale bar at the bottom-left of the map.','peakmaps'); ?></p>
         </td></tr>
-        <tr><th><?php esc_html_e('Date format (Visited field)','peakmaps'); ?></th><td>
-            <select name="peakmaps_kart_defaults[date_format]">
-                <option value="dd.mm.yyyy" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'dd.mm.yyyy'); ?>><?php esc_html_e('Day first — dd.mm.yyyy','peakmaps'); ?></option>
-                <option value="dd.mm.yy"   <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'dd.mm.yy'); ?>><?php esc_html_e('Day first, 2-digit year — dd.mm.yy','peakmaps'); ?></option>
-                <option value="dd/mm/yyyy" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'dd/mm/yyyy'); ?>><?php esc_html_e('Day first, slash — dd/mm/yyyy','peakmaps'); ?></option>
-                <option value="mm/dd/yyyy" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'mm/dd/yyyy'); ?>><?php esc_html_e('Month first — mm/dd/yyyy','peakmaps'); ?></option>
-                <option value="yyyy-mm-dd" <?php selected($s['date_format'] ?? 'dd.mm.yyyy', 'yyyy-mm-dd'); ?>><?php esc_html_e('ISO — yyyy-mm-dd','peakmaps'); ?></option>
-            </select>
-            <p class="description"><?php esc_html_e('Controls how the Visited field is sorted by date. Use one consistent format in all fields. The field may also contain other text — then date sorting is not meaningful, which is fine.','peakmaps'); ?></p>
-        </td></tr>
-        <tr><th colspan="2" style="padding-top:12px;border-top:1px solid #eee;font-size:12px;color:#888"><?php esc_html_e('Hidden peaks','peakmaps'); ?></th></tr>
-        <tr><th></th><td><label>
-            <input type="checkbox" name="peakmaps_kart_defaults[show_hidden_map]" value="yes" <?php checked($s['show_hidden_map'] ?? 'yes', 'yes'); ?>>
-            <?php esc_html_e('Show hidden peaks on maps (default: on)','peakmaps'); ?>
-        </label></td></tr>
-        <tr><th></th><td><label>
-            <input type="checkbox" name="peakmaps_kart_defaults[show_hidden_table]" value="yes" <?php checked($s['show_hidden_table'] ?? 'no', 'yes'); ?>>
-            <?php esc_html_e('Show hidden peaks in tables (default: off)','peakmaps'); ?>
-        </label></td></tr>
-        <tr><th colspan="2" style="padding-top:12px;border-top:1px solid #eee;font-size:12px;color:#888"><?php esc_html_e('Branding','peakmaps'); ?></th></tr>
-        <tr><th></th><td><label>
-            <input type="checkbox" name="peakmaps_kart_defaults[show_branding]" value="yes" <?php checked($s['show_branding'] ?? 'no', 'yes'); ?>>
-            <?php esc_html_e('Show a small «Powered by PeakMaps» credit link below maps and peak tables (off by default)','peakmaps'); ?>
-        </label>
-        </td></tr>
         </table>
+        <?php do_action( 'peakmaps_settings_tab_map', $s ); ?>
+        </div>
 
-        <h2 style="margin-top:28px"><?php esc_html_e('Below the map','peakmaps'); ?></h2>
+        <?php $panel( 'layers' ); ?>
+        <p><?php esc_html_e('The free version always offers OpenTopoMap and OpenStreetMap, with a layer switcher in the top-right of the map. Norwegian Kartverket maps are a Pro feature.','peakmaps'); ?></p>
+        <?php do_action( 'peakmaps_background_maps_settings', $s ); ?>
+        <?php do_action( 'peakmaps_settings_tab_layers', $s ); ?>
+        </div>
+
+        <?php $panel( 'below' ); ?>
+        <h2><?php esc_html_e('Elevation profile and figures','peakmaps'); ?></h2>
         <p><?php esc_html_e('What a map with a GPX track shows underneath: the elevation profile, and the figures on the line above it.','peakmaps'); ?></p>
         <table class="form-table" role="presentation">
         <?php
@@ -687,13 +787,18 @@ class PeakMaps_Peaks_Admin {
             'graph'       => __('Elevation profile — show below the map','peakmaps'),
             'graph_slope' => __('Steepness — colour the elevation profile by gradient','peakmaps'),
         );
-        foreach ( $below as $key => $label ) :
         ?>
-        <tr><th></th><td><label>
-            <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? 'no', 'yes'); ?>>
-            <?php echo esc_html($label); ?>
-        </label></td></tr>
+        <tr><th><?php esc_html_e('Elevation profile','peakmaps'); ?></th><td>
+        <?php foreach ( $below as $key => $label ) : ?>
+            <label style="display:block;margin-bottom:6px">
+                <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? 'no', 'yes'); ?>>
+                <?php echo esc_html($label); ?>
+            </label>
         <?php endforeach; ?>
+        </td></tr>
+        <tr><th><label for="nu-s-graphcolor"><?php esc_html_e('Elevation graph colour', 'peakmaps'); ?></label></th>
+            <td><input type="color" id="nu-s-graphcolor" name="peakmaps_kart_defaults[graph_color]" value="<?php echo esc_attr($s['graph_color'] ?? '#d93025'); ?>">
+                <p class="description"><?php esc_html_e('Main colour of the elevation profile — the line and the gradient area under it.','peakmaps'); ?></p></td></tr>
         <tr><th><?php esc_html_e('Figures above the profile','peakmaps'); ?></th><td>
             <?php
             $figures = array(
@@ -724,12 +829,21 @@ class PeakMaps_Peaks_Admin {
             <p class="description"><?php esc_html_e('With everything switched off, the line above the profile is not shown at all.','peakmaps'); ?></p>
         </td></tr>
         </table>
+        <?php do_action( 'peakmaps_settings_tab_below', $s ); ?>
+        </div>
 
-        <h2 style="margin-top:28px"><?php esc_html_e('Background maps (tile servers)','peakmaps'); ?></h2>
-        <p><?php esc_html_e('The free version always offers OpenTopoMap and OpenStreetMap, with a layer switcher in the top-right of the map. Norwegian Kartverket maps are a Pro feature.','peakmaps'); ?></p>
-        <?php do_action( 'peakmaps_background_maps_settings', $s ); ?>
-
-        <?php do_action( 'peakmaps_settings_page_extra', $s ); ?>
+        <?php
+        foreach ( array_keys( $tabs ) as $id ) {
+            if ( in_array( $id, array( 'general', 'map', 'layers', 'below' ), true ) ) { continue; }
+            $panel( $id );
+            if ( 'more' === $id ) {
+                do_action( 'peakmaps_settings_page_extra', $s );
+            } else {
+                do_action( 'peakmaps_settings_tab_' . $id, $s );
+            }
+            echo '</div>';
+        }
+        ?>
 
         <?php submit_button(__('Save settings','peakmaps')); ?>
         </form>
@@ -804,14 +918,13 @@ class PeakMaps_Peaks_Admin {
 
         <h2 style="margin-top:30px"><?php esc_html_e('Settings (PeakMaps → Settings)','peakmaps'); ?></h2>
         <p><?php esc_html_e('These options set defaults for all maps. The map block can override most of them per map.','peakmaps'); ?></p>
+        <p><?php esc_html_e('The settings page is divided into tabs:','peakmaps'); ?></p>
         <table class="nr">
-        <tr><th><?php esc_html_e('Setting','peakmaps'); ?></th><th><?php esc_html_e('Explanation','peakmaps'); ?></th></tr>
-        <tr><td><code><?php esc_html_e('Width / Height','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Map size, e.g. <code>100%</code> and <code>500px</code>.','peakmaps') ); ?></td></tr>
-        <tr><td><code><?php esc_html_e('Start zoom','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Zoom level when the map opens (1–18, recommended 7–10).','peakmaps') ); ?></td></tr>
-        <tr><td><code><?php esc_html_e('Track colour','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('The colour of the GPX track line.','peakmaps') ); ?></td></tr>
-        <tr><td><code><?php esc_html_e('Line width','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Thickness of the GPX track line in pixels (1–12, default 3). Overridden per map in the block, or in a shortcode with <code>line="5"</code>.','peakmaps') ); ?></td></tr>
+        <tr><th><?php esc_html_e('Tab','peakmaps'); ?></th><th><?php esc_html_e('What is there','peakmaps'); ?></th></tr>
+        <tr><td><code><?php esc_html_e('General','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Language, UTM zone for positions, date format of the Visited field, whether hidden peaks show on maps and in tables, and the small «Powered by PeakMaps» credit.','peakmaps') ); ?></td></tr>
+        <tr><td><code><?php esc_html_e('Map','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Size, start zoom and cluster radius; track colour, line width (overridden per map in the block, or in a shortcode with <code>line="5"</code>) and marker; and what the map shows: clusters, GPX tracks, markers, start and finish, the fullscreen button, high-resolution «F» files and the scale bar.','peakmaps') ); ?></td></tr>
         <tr><td><code><?php esc_html_e('Background maps','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('The free version always offers OpenTopoMap and OpenStreetMap, with a layer switcher in the top-right of the map. Norwegian Kartverket maps are a Pro feature.','peakmaps') ); ?></td></tr>
-        <tr><td><code><?php esc_html_e('Show / hide','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen.','peakmaps') ); ?></td></tr>
+        <tr><td><code><?php esc_html_e('Below the map','peakmaps'); ?></code></td><td><?php echo wp_kses_post( __('The elevation profile, its colour and steepness colours, and which figures show on the line above it: lowest and highest point, ascent, descent, length and estimated walking time.','peakmaps') ); ?></td></tr>
         </table>
         <div class="note">🌍 <?php esc_html_e('International background maps are free and require no API key. Choose several layers to let visitors switch between them.','peakmaps'); ?></div>
         <?php do_action( 'peakmaps_help_page_extra' ); ?>

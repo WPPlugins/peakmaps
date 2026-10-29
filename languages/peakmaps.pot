@@ -23,16 +23,10 @@ msgstr ""
 msgid "Map height"
 msgstr ""
 
-msgid "Start zoom"
-msgstr ""
-
 msgid "Track colour"
 msgstr ""
 
 msgid "Line width"
-msgstr ""
-
-msgid "Background maps (tile servers)"
 msgstr ""
 
 msgid "Show / hide"
@@ -377,12 +371,6 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-msgid "Setting"
-msgstr ""
-
-msgid "Explanation"
-msgstr ""
-
 msgid "Filters"
 msgstr ""
 
@@ -419,12 +407,6 @@ msgid "Max rows per page (1–1000)"
 msgstr ""
 
 msgid "Extra CSS class added to the table wrapper, for custom styling."
-msgstr ""
-
-msgid "Zoom level when the map opens (1–18, recommended 7–10)."
-msgstr ""
-
-msgid "The colour of the GPX track line."
 msgstr ""
 
 msgid ""
@@ -555,9 +537,6 @@ msgstr ""
 msgid "all"
 msgstr ""
 
-msgid "Width / Height"
-msgstr ""
-
 msgid "Background maps"
 msgstr ""
 
@@ -607,9 +586,6 @@ msgid "All"
 msgstr ""
 
 msgid "per page"
-msgstr ""
-
-msgid "Map size, e.g. <code>100%</code> and <code>500px</code>."
 msgstr ""
 
 msgid "Download GPX"
@@ -723,11 +699,6 @@ msgid ""
 "same way in the map block and the map shortcode. Prefix a value with "
 "<code>!</code> to exclude, e.g. <code>municipality=\"!Bergen\"</code>. "
 "<code>county</code> works the same way."
-msgstr ""
-
-msgid ""
-"Thickness of the GPX track line in pixels (1–12, default 3). Overridden per "
-"map in the block, or in a shortcode with <code>line=\"5\"</code>."
 msgstr ""
 
 msgid ""
@@ -1207,8 +1178,47 @@ msgstr ""
 msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
 msgstr ""
 
-msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
+msgid "A GPX download link on this line is available with the PeakMaps Pro add-on."
 msgstr ""
 
-msgid "A GPX download link on this line is available with the PeakMaps Pro add-on."
+msgid "General"
+msgstr ""
+
+msgid "Map"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "Settings sections"
+msgstr ""
+
+msgid "Size and start view"
+msgstr ""
+
+msgid "Track and markers"
+msgstr ""
+
+msgid "On the map"
+msgstr ""
+
+msgid "Elevation profile and figures"
+msgstr ""
+
+msgid "The settings page is divided into tabs:"
+msgstr ""
+
+msgid "Tab"
+msgstr ""
+
+msgid "What is there"
+msgstr ""
+
+msgid "Language, UTM zone for positions, date format of the Visited field, whether hidden peaks show on maps and in tables, and the small «Powered by PeakMaps» credit."
+msgstr ""
+
+msgid "Size, start zoom and cluster radius; track colour, line width (overridden per map in the block, or in a shortcode with <code>line=\"5\"</code>) and marker; and what the map shows: clusters, GPX tracks, markers, start and finish, the fullscreen button, high-resolution «F» files and the scale bar."
+msgstr ""
+
+msgid "The elevation profile, its colour and steepness colours, and which figures show on the line above it: lowest and highest point, ascent, descent, length and estimated walking time."
 msgstr ""

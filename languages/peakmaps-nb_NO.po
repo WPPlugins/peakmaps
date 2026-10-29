@@ -23,17 +23,11 @@ msgstr "Kartbredde"
 msgid "Map height"
 msgstr "Karthøyde"
 
-msgid "Start zoom"
-msgstr "Startzoom"
-
 msgid "Track colour"
 msgstr "Sporfarge"
 
 msgid "Line width"
 msgstr "Strekbredde"
-
-msgid "Background maps (tile servers)"
-msgstr "Bakgrunnskart (tile-servere)"
 
 msgid "Show / hide"
 msgstr "Vis / skjul"
@@ -379,12 +373,6 @@ msgstr "Standard"
 msgid "Description"
 msgstr "Beskriving"
 
-msgid "Setting"
-msgstr "Innstilling"
-
-msgid "Explanation"
-msgstr "Forklaring"
-
 msgid "Filters"
 msgstr "Filter"
 
@@ -425,12 +413,6 @@ msgstr "Maks rader per side (1–1000)"
 
 msgid "Extra CSS class added to the table wrapper, for custom styling."
 msgstr "Ekstra CSS-klasse lagt til tabellens omslag, for egendefinert styling."
-
-msgid "Zoom level when the map opens (1–18, recommended 7–10)."
-msgstr "Zoomnivå når kartet åpner (1–18, anbefalt 7–10)."
-
-msgid "The colour of the GPX track line."
-msgstr "Fargen på GPX-sporlinjen."
 
 msgid ""
 "These options set defaults for all maps. The map block can override most of "
@@ -566,9 +548,6 @@ msgstr "Vis"
 msgid "all"
 msgstr "alle"
 
-msgid "Width / Height"
-msgstr "Bredde / Høyde"
-
 msgid "Background maps"
 msgstr "Bakgrunnskart"
 
@@ -619,9 +598,6 @@ msgstr "Alle"
 
 msgid "per page"
 msgstr "per side"
-
-msgid "Map size, e.g. <code>100%</code> and <code>500px</code>."
-msgstr "Størrelse på kartet, f.eks. <code>100%</code> og <code>500px</code>."
 
 msgid "Download GPX"
 msgstr "Last ned GPX"
@@ -752,13 +728,6 @@ msgstr ""
 "måte i kart-blokka og kart-shortcoden. Sett <code>!</code> foran en verdi "
 "for å ekskludere, f.eks. <code>municipality=\"!Bergen\"</code>. "
 "<code>county</code> fungerer på samme måte."
-
-msgid ""
-"Thickness of the GPX track line in pixels (1–12, default 3). Overridden per "
-"map in the block, or in a shortcode with <code>line=\"5\"</code>."
-msgstr ""
-"Tykkelse på GPX-sporlinjen i piksler (1–12, standard 3). Overstyres per kart"
-" i blokka, eller i shortcode med <code>line=\"5\"</code>."
 
 msgid ""
 "High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track "
@@ -1274,8 +1243,47 @@ msgstr "Mulige: name, elevation, length, ascent, municipality, county, visited, 
 msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
 msgstr "Hvilke enkeltfelt som vises i filterraden – kommaseparert, et hvilket som helst utvalg av: search, municipality, county, height, length. Selve filterraden vises bare når minst ett er satt."
 
-msgid "Toggle cluster, GPX tracks, markers, start and finish, elevation profile (with steepness colours and estimated walking time) and fullscreen."
-msgstr "Skru av/på klynging, GPX-spor, markører, start og mål, høydeprofil (med farger for bratthet og estimert gangtid) og fullskjerm."
-
 msgid "A GPX download link on this line is available with the PeakMaps Pro add-on."
 msgstr "En lenke for nedlasting av GPX-fil på denne linjen finnes i tillegget PeakMaps Pro."
+
+msgid "General"
+msgstr "Generelt"
+
+msgid "Map"
+msgstr "Kart"
+
+msgid "More"
+msgstr "Mer"
+
+msgid "Settings sections"
+msgstr "Deler av innstillingene"
+
+msgid "Size and start view"
+msgstr "Størrelse og startvisning"
+
+msgid "Track and markers"
+msgstr "Spor og markører"
+
+msgid "On the map"
+msgstr "På kartet"
+
+msgid "Elevation profile and figures"
+msgstr "Høydeprofil og tall"
+
+msgid "The settings page is divided into tabs:"
+msgstr "Innstillingssiden er delt inn i faner:"
+
+msgid "Tab"
+msgstr "Fane"
+
+msgid "What is there"
+msgstr "Hva som ligger der"
+
+msgid "Language, UTM zone for positions, date format of the Visited field, whether hidden peaks show on maps and in tables, and the small «Powered by PeakMaps» credit."
+msgstr "Språk, UTM-sone for posisjoner, datoformat for Besøkt-feltet, om skjulte topper vises på kart og i tabeller, og den lille «Levert av PeakMaps»-krediteringen."
+
+msgid "Size, start zoom and cluster radius; track colour, line width (overridden per map in the block, or in a shortcode with <code>line=\"5\"</code>) and marker; and what the map shows: clusters, GPX tracks, markers, start and finish, the fullscreen button, high-resolution «F» files and the scale bar."
+msgstr "Størrelse, startzoom og klynge-radius; sporfarge, strekbredde (overstyres per kart i blokken, eller i en kortkode med <code>line=\"5\"</code>) og markør; og hva kartet viser: klynger, GPX-spor, markører, start og mål, fullskjermknappen, høyoppløste «F»-filer og målestokken."
+
+msgid "The elevation profile, its colour and steepness colours, and which figures show on the line above it: lowest and highest point, ascent, descent, length and estimated walking time."
+msgstr "Høydeprofilen, fargen og bratthetsfargene, og hvilke tall som vises på linjen over den: laveste og høyeste punkt, stigning, nedstigning, lengde og beregnet gangtid."

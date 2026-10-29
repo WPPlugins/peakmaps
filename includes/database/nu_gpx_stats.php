@@ -66,9 +66,17 @@ class PeakMaps_Gpx_Stats {
         return ( $hi && $hi !== $url ) ? $hi : null;
     }
 
-    /** The fingerprint suffix shared by PHP (stats_key) and SQL (pending_ids). */
+    /**
+     * The fingerprint suffix shared by PHP (stats_key) and SQL (pending_ids).
+     *
+     * An add-on that changes where the heights come from (see peakmaps_gpx_stats_profile in
+     * measure()) adds a short tag for its setting through peakmaps_gpx_stats_key_extra, so
+     * changing that setting marks every peak as out of date and the numbers are worked out
+     * again.
+     */
     private static function key_suffix() {
-        return '|F|v' . self::VERSION;
+        $extra = preg_replace( '/[^a-z0-9|_-]/i', '', (string) apply_filters( 'peakmaps_gpx_stats_key_extra', '' ) );
+        return '|F|v' . self::VERSION . substr( $extra, 0, 40 );
     }
 
     /** Fingerprint of what a row's numbers are computed from. */
@@ -125,10 +133,22 @@ class PeakMaps_Gpx_Stats {
             );
         }
         $stats = self::compute( (string) $row['gpx_url'], (string) $row['position'] );
+        /**
+         * Extra columns an add-on stores with the numbers, worked out from the same profile.
+         * Only return keys for columns the add-on has added to the peaks table.
+         *
+         * @param array      $extra   Column => value (empty).
+         * @param array|null $profile array( list of array( dist, ele, lat, lon ), smoothed
+         *                            elevation per point ) — null without a usable profile.
+         * @param array      $row     The peak.
+         */
+        $extra = apply_filters( 'peakmaps_gpx_stats_store', array(), self::$last_profile, $row );
+        $extra = is_array( $extra ) ? array_diff_key( $extra, $stats, array( 'id' => 1, 'gpx_stats_key' => 1 ) ) : array();
+        self::$last_profile = null;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $wpdb->update() is the WP-core-recommended way to update our own custom table; there is no WP API for it, and updates are never cached.
         $wpdb->update(
             PeakMaps_Database::table(),
-            array_merge( $stats, array( 'gpx_stats_key' => $key ) ),
+            array_merge( $stats, $extra, array( 'gpx_stats_key' => $key ) ),
             array( 'id' => (int) $id )
         );
         return $stats;
@@ -140,6 +160,7 @@ class PeakMaps_Gpx_Stats {
      * @return array { lengde_m, stigning_m, spor_avstand_m, bratthet_pct, hoyfjell_m, gpx_status } (floats or null).
      */
     public static function compute( $gpx_url, $position ) {
+        self::$last_profile = null;
         $empty = array( 'lengde_m' => null, 'stigning_m' => null, 'spor_avstand_m' => null, 'bratthet_pct' => null, 'hoyfjell_m' => null, 'gpx_status' => self::NO_GPX, 'gpx_stats_note' => '' );
         if ( '' === trim( $gpx_url ) ) { return $empty; }
 
@@ -171,7 +192,9 @@ class PeakMaps_Gpx_Stats {
             return array_merge( $empty, array( 'gpx_status' => $got ? self::NOT_GPX : self::FETCH_FAIL, 'gpx_stats_note' => substr( $note, 0, 250 ) ) );
         }
 
-        $m    = self::measure( $parsed );
+        $m    = self::measure( $parsed, array( 'gpx_url' => $gpx_url ) );
+        self::$last_profile = null === $m['smooth'] ? null : array( $m['profile'], $m['smooth'] );
+        unset( $m['profile'], $m['smooth'] );
         $peak = self::position_latlon( $position );
         return array(
             'lengde_m'       => $m['length'] > 0 ? round( $m['length'], 1 ) : null,
@@ -191,6 +214,13 @@ class PeakMaps_Gpx_Stats {
      * @var string
      */
     private static $last_note = '';
+
+    /**
+     * The profile behind the numbers compute() last worked out (for peakmaps_gpx_stats_store).
+     *
+     * @var array|null
+     */
+    private static $last_profile = null;
 
     /** The first characters of a file, as plain text, for the admin warning. */
     private static function snippet( $body ) {
@@ -430,21 +460,48 @@ class PeakMaps_Gpx_Stats {
      * Length (all points, within segments), smoothed ascent and steepness (points with
      * elevation), mirroring Y()/s() in assets/src/nu_script.js.
      *
+     * @param array $parsed  See parse().
+     * @param array $context Passed on to peakmaps_gpx_stats_profile: 'gpx_url' (the peak's GPX link).
      * @return array array( 'length' => float metres, 'ascent' => float|null metres,
-     *                      'steep' => float|null percent, 'high' => float|null metres above high_altitude() )
+     *                      'steep' => float|null percent, 'high' => float|null metres above high_altitude(),
+     *                      'profile' => list of array( dist, ele, lat, lon ), 'smooth' => float[]|null )
      */
-    public static function measure( $parsed ) {
+    public static function measure( $parsed, $context = array() ) {
         $use = $parsed['tracks'] ? $parsed['tracks'] : $parsed['routes'];
         list( $length, $prof ) = self::profile( $use );
         if ( count( $prof ) < 2 && $parsed['tracks'] && $parsed['routes'] ) {
             // No elevation on the tracks: the map's profile falls back to the routes.
             list( , $prof ) = self::profile( $parsed['routes'] );
         }
+        if ( count( $prof ) >= 2 && has_filter( 'peakmaps_gpx_stats_profile' ) ) {
+            /**
+             * The elevation profile the stored numbers are worked out from, before smoothing.
+             * An add-on that corrects the map's elevation profile (e.g. with terrain heights)
+             * uses this so ascent, steepness and the high-mountain distance match what the
+             * profile under the map shows. Return the list unchanged to keep the GPX heights.
+             *
+             * @param array $prof    List of array( distance m, elevation m, lat, lon ).
+             * @param array $context 'gpx_url' => the peak's GPX link.
+             */
+            $alt = apply_filters( 'peakmaps_gpx_stats_profile', $prof, (array) $context );
+            if ( is_array( $alt ) && count( $alt ) === count( $prof ) ) {
+                foreach ( $alt as $k => $pt ) {
+                    if ( isset( $pt[1] ) && is_numeric( $pt[1] ) ) { $prof[ $k ][1] = (float) $pt[1]; }
+                }
+            }
+        }
         $sm = self::smooth( $prof );
-        return array( 'length' => $length, 'ascent' => self::ascent( $prof, $sm ), 'steep' => self::steepness( $prof, $sm ), 'high' => self::high_distance( $prof, $sm ) );
+        return array(
+            'length'  => $length,
+            'ascent'  => self::ascent( $prof, $sm ),
+            'steep'   => self::steepness( $prof, $sm ),
+            'high'    => self::high_distance( $prof, $sm ),
+            'profile' => $prof,
+            'smooth'  => $sm,
+        );
     }
 
-    /** @return array array( total length, list of array( dist, ele ) for points with elevation ) */
+    /** @return array array( total length, list of array( dist, ele, lat, lon ) for points with elevation ) */
     private static function profile( $segments ) {
         $dist = 0.0;
         $prof = array();
@@ -453,7 +510,7 @@ class PeakMaps_Gpx_Stats {
             foreach ( $seg as $p ) {
                 if ( $prev ) { $dist += self::haversine( $prev[0], $prev[1], $p[0], $p[1] ); }
                 $prev = $p;
-                if ( null !== $p[2] ) { $prof[] = array( $dist, $p[2] ); }
+                if ( null !== $p[2] ) { $prof[] = array( $dist, $p[2], $p[0], $p[1] ); }
             }
         }
         return array( $dist, $prof );

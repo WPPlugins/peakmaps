@@ -653,21 +653,36 @@ class PeakMaps_Database {
      * om den aktuelle pluginen ikke er aktiv.
      */
     public static function purge_page_cache() {
+        // Page-cache plugins usually keep a separate copy of each page for phones; every call
+        // below empties the whole cache, mobile copies included. Each is only reached when that
+        // plugin is active (function_exists / class_exists, or an action nobody else listens to).
+        // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- these are the cache plugins' own hooks (their documented way to trigger a purge); they aren't hooks this plugin defines, so they can't carry our prefix.
         // WP-Optimize
-        if ( function_exists( 'wpo_cache_flush' ) ) {
+        if ( function_exists( 'WP_Optimize' ) && is_object( WP_Optimize() ) && method_exists( WP_Optimize(), 'get_page_cache' ) ) {
+            $pc = WP_Optimize()->get_page_cache();
+            if ( is_object( $pc ) && method_exists( $pc, 'purge' ) ) { $pc->purge(); }
+        } elseif ( function_exists( 'wpo_cache_flush' ) ) {
             wpo_cache_flush();
         } elseif ( class_exists( 'WPO_Page_Cache' ) && method_exists( 'WPO_Page_Cache', 'delete_cache' ) ) {
             \WPO_Page_Cache::delete_cache();
         }
-        // WP Rocket
-        if ( function_exists( 'rocket_clean_domain' ) ) { rocket_clean_domain(); }
-        // W3 Total Cache
-        if ( function_exists( 'w3tc_flush_all' ) ) { w3tc_flush_all(); }
-        // WP Super Cache
-        if ( function_exists( 'wp_cache_clear_cache' ) ) { wp_cache_clear_cache(); }
-        // LiteSpeed Cache
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- 'litespeed_purge_all' is LiteSpeed Cache's own action hook (this triggers their cache purge as an integration point); it isn't a hook this plugin defines, so it can't carry our prefix.
-        do_action( 'litespeed_purge_all' );
+        if ( function_exists( 'rocket_clean_domain' ) )      { rocket_clean_domain(); }      // WP Rocket
+        if ( function_exists( 'w3tc_flush_all' ) )           { w3tc_flush_all(); }           // W3 Total Cache
+        if ( function_exists( 'wp_cache_clear_cache' ) )     { wp_cache_clear_cache(); }     // WP Super Cache
+        if ( function_exists( 'sg_cachepress_purge_cache' ) ) { sg_cachepress_purge_cache(); } // SiteGround Speed Optimizer
+        if ( class_exists( 'comet_cache' ) && method_exists( 'comet_cache', 'clear' ) ) { \comet_cache::clear(); } // Comet Cache
+        if ( class_exists( 'WpeCommon' ) ) {                                                  // WP Engine
+            if ( method_exists( 'WpeCommon', 'purge_memcached' ) )     { \WpeCommon::purge_memcached(); }
+            if ( method_exists( 'WpeCommon', 'purge_varnish_cache' ) ) { \WpeCommon::purge_varnish_cache(); }
+        }
+        do_action( 'litespeed_purge_all' );                  // LiteSpeed Cache
+        do_action( 'wpfc_clear_all_cache' );                 // WP Fastest Cache
+        do_action( 'cache_enabler_clear_complete_cache' );   // Cache Enabler
+        do_action( 'breeze_clear_all_cache' );               // Breeze (Cloudways)
+        do_action( 'wphb_clear_page_cache' );                // Hummingbird
+        do_action( 'rt_nginx_helper_purge_all' );            // Nginx Helper
+        do_action( 'swcfpc_purge_cache' );                   // Super Page Cache for Cloudflare
+        // phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
         // La andre hekte seg på egen tømming
         do_action( 'peakmaps_peaks_changed' );
     }

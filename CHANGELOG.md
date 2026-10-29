@@ -4,6 +4,27 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.79 =
+* Fixed: when two peaks share a GPX file (two summits on one hike), a peak standing on its own could lose its track because the other peak's marker was in a cluster. Visibility is now decided per file.
+* Fixed: a map whose peaks all share one GPX file counted as a map with several tracks, so it did not zoom to the track or show start and finish. The map now counts distinct files.
+* Fixed: switching "Show all" off again removed the tracks of peaks without a marker until the page was reloaded.
+* The centre peak's track gets its km markers and profile link however it is loaded (via "Show all", a cluster, or another peak on the same file).
+
+= 2.9.78 =
+* A map with an elevation profile shows the centre peak's track from the start again, even when its marker is part of a cluster: the profile belongs to that track. Only overview maps without a profile let the centre peak's track cluster with the others (2.9.77).
+
+= 2.9.77 =
+* On an overview map with several tracks and clustering on, the centre peak's track now clusters like the others: it shows when the peak's marker stands on its own and is hidden while the marker is part of a cluster. On a peak's own map (a single track), or with `fit="yes"`, the track is still always shown.
+
+= 2.9.76 =
+* Start and finish markers are now only drawn on maps with a single GPX track. Overview maps with several tracks no longer show them.
+
+For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
+
+= 2.9.75 =
+* Fixed: since 2.9.70, a map with a centre peak and a fixed zoom level zoomed in to that peak's track even when the map showed many peaks and tracks. The map now only zooms to fit the track when it shows a single GPX track; maps with several tracks keep the centre peak and start zoom. New `fit="yes"` forces zoom-to-track on such maps, and `fit="no"` turns it off everywhere.
+* Fixed: when the high-resolution ("F") variant of a GPX file is not a usable track, the map falls back to the normal file.
+
 = 2.9.74 =
 * New: map → profile. Pointing at the track on the map shows that spot in the elevation profile (a tap on a phone does the same); clicking the profile zooms the map to that point.
 * New: a «km» button on the map shows distance markers (every 1 km; 0.5 to 10 km depending on the length) and arrows in the walking direction. Off by default; each visitor's choice is remembered. Markers that would overlap are hidden, in order along the track, so an out-and-back hike stays readable.

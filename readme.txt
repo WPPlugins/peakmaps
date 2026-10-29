@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.86
+Stable tag: 2.9.90
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -151,6 +151,20 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.90 =
+* The settings page is divided into tabs — General, Map, Background maps and Below the map — instead of one long page. All tabs are saved together, the page comes back on the same tab after saving, and a "Settings saved" notice now shows. Add-ons can add their own tabs (`peakmaps_settings_tabs` filter, `peakmaps_settings_tab_{id}` action); sections from older add-ons appear on a "More" tab.
+* The elevation graph colour moved to "Below the map", next to the elevation profile.
+* Shortcode help: the settings overview describes the tabs.
+
+= 2.9.89 =
+* New filter for add-ons: `peakmaps_gpx_stats_store` lets an add-on store its own figures (in its own columns) worked out from the same elevation profile as the peak's ascent and steepness. PeakMaps Pro uses it to describe how steep a hike is in its difficulty box.
+
+= 2.9.88 =
+* New filters for add-ons: `peakmaps_gpx_stats_profile` lets an add-on replace the heights the stored ascent, steepness and high-mountain distance are worked out from (PeakMaps Pro uses it so these numbers match its Kartverket-calibrated elevation profile), and `peakmaps_gpx_stats_key_extra` marks the stored numbers as out of date when such a setting changes.
+
+= 2.9.87 =
+* Saving the settings (or changing peaks) now also empties the page cache of SiteGround Speed Optimizer, WP Fastest Cache, Cache Enabler, Breeze, Hummingbird, Nginx Helper, Comet Cache, WP Engine and Super Page Cache for Cloudflare — besides WP-Optimize, WP Rocket, W3 Total Cache, WP Super Cache and LiteSpeed. Their separate copies for phones are emptied too, so a changed setting (e.g. which figures show above the elevation profile) no longer lingers on mobile.
+
 = 2.9.86 =
 * Peaks list: the "Show N peaks" choice is remembered in the browser again (the code for it was there but never called).
 * The GPX proxy now uses wp_safe_remote_get(), so it can never reach addresses on the server's own network, and is capped at the same file size as the track statistics.
@@ -177,24 +191,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 * Track statistics now include steepness: the steepest 200 m of the track (up or down), worked out from the GPX file together with length and ascent. Existing peaks are recalculated automatically the next time the peaks list is opened. Used by PeakMaps Pro's difficulty grade.
 * Peaks list: a table with many columns now scrolls sideways instead of running off the page.
 * For add-ons: fields an add-on adds to the peak form with a `data-pm-field` attribute are loaded and saved automatically.
-
-= 2.9.79 =
-* Fixed: when two peaks share a GPX file (two summits on one hike), a peak standing on its own could lose its track because the other peak's marker was in a cluster. Visibility is now decided per file.
-* Fixed: a map whose peaks all share one GPX file counted as a map with several tracks, so it did not zoom to the track or show start and finish. The map now counts distinct files.
-* Fixed: switching "Show all" off again removed the tracks of peaks without a marker until the page was reloaded.
-* The centre peak's track gets its km markers and profile link however it is loaded (via "Show all", a cluster, or another peak on the same file).
-
-= 2.9.78 =
-* A map with an elevation profile shows the centre peak's track from the start again, even when its marker is part of a cluster: the profile belongs to that track. Only overview maps without a profile let the centre peak's track cluster with the others (2.9.77).
-
-= 2.9.77 =
-* On an overview map with several tracks and clustering on, the centre peak's track now clusters like the others: it shows when the peak's marker stands on its own and is hidden while the marker is part of a cluster. On a peak's own map (a single track), or with `fit="yes"`, the track is still always shown.
-
-= 2.9.76 =
-* Start and finish markers are now only drawn on maps with a single GPX track. Overview maps with several tracks no longer show them.
-
-= 2.9.75 =
-* Fixed: since 2.9.70, a map with a centre peak and a fixed zoom level zoomed in to that peak's track even when the map showed many peaks and tracks. The map now only zooms to fit the track when it shows a single GPX track; maps with several tracks keep the centre peak and start zoom. New `fit="yes"` forces zoom-to-track on such maps, and `fit="no"` turns it off everywhere.
-* Fixed: when the high-resolution ("F") variant of a GPX file is not a usable track, the map falls back to the normal file.
-
-For older versions, see CHANGELOG.md in the plugin's files (this section is trimmed to stay under WordPress.org's 5000-character readme changelog limit).
