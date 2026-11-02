@@ -1287,3 +1287,8 @@ msgstr "Størrelse, startzoom og klynge-radius; sporfarge, strekbredde (overstyr
 
 msgid "The elevation profile, its colour and steepness colours, and which figures show on the line above it: lowest and highest point, ascent, descent, length and estimated walking time."
 msgstr "Høydeprofilen, fargen og bratthetsfargene, og hvilke tall som vises på linjen over den: laveste og høyeste punkt, stigning, nedstigning, lengde og beregnet gangtid."
+
+#: assets/src/nu_script.js
+#, php-format
+msgid "Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of ascent (Naismith’s rule)."
+msgstr "Estimert gangtid uten pauser: %1$s km/t pluss 1 time per %2$s høydemeter (Naismiths regel)."

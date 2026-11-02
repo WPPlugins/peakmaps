@@ -116,6 +116,10 @@ class PeakMaps_Peaks_Admin {
         .nu-sort-arrow { font-size:10px; color:#2d6a4f; }
         .nu-colfilter.dashicons { font-size:14px; width:14px; height:14px; }
         #nu-peaks-table th { white-space:nowrap; }
+        /* Short codes (the ID/slug, the position) stay on one line. WordPress lets <code> break
+           between any two letters on small screens, so on a phone the ID column shrank to the
+           width of one letter and every row grew tall with the slug stacked letter by letter. */
+        #nu-peaks-table td[data-col="slug"], #nu-peaks-table td code { white-space:nowrap; word-break:normal; overflow-wrap:normal; }
         .nu-filter-pop {
             position:absolute; z-index:9999; background:#fff; border:1px solid #c3c4c7;
             border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,.15); padding:12px; min-width:200px;
@@ -162,6 +166,9 @@ class PeakMaps_Peaks_Admin {
 
     public function render_page() {
         if ( ! current_user_can( 'manage_options' ) ) { return; }
+        // GPX files replaced under the same name since last time: their peaks are marked out
+        // of date, so the background recalculation below picks them up.
+        if ( class_exists( 'PeakMaps_Gpx_Stats' ) ) { PeakMaps_Gpx_Stats::check_files(); }
         $total    = PeakMaps_Database::count( array( 'synlig' => 'all' ) );
         $kommuner = PeakMaps_Database::get_kommuner();
         $fylker   = PeakMaps_Database::get_fylker();

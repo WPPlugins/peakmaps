@@ -21,8 +21,11 @@
  * Each row carries a fingerprint (gpx_stats_key) of what its numbers were computed from —
  * GPX URL, position and the calculation version. A row whose fingerprint no longer matches
  * (new peak, CSV import, edited GPX link or position) is picked up and recomputed by the
- * admin list page in small batches; see pending_ids(). An F file added later is picked up by
- * the "Recalculate length and ascent" bulk action.
+ * admin list page in small batches; see pending_ids(). A GPX file on this site that is
+ * replaced by a new one with the same name — or gets an F file next to it — is noticed by its
+ * size and modification time (gpx_file_sig, see check_files()) when the list page is opened.
+ * Files on other sites are not watched: for those, the "Recalculate length and ascent" bulk
+ * action.
  */
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -110,6 +113,56 @@ class PeakMaps_Gpx_Stats {
     }
 
     /**
+     * What the GPX file(s) behind a link look like on disk right now: name, size and time
+     * of the «F» variant and the file itself, when they are on this site. '' for a file on
+     * another site (not watched) or a link without files.
+     *
+     * @param string $url The peak's GPX link.
+     * @return string
+     */
+    public static function file_sig( $url ) {
+        if ( '' === trim( (string) $url ) ) { return ''; }
+        $parts = array();
+        foreach ( array_filter( array( self::hires_url( $url ), $url ) ) as $u ) {
+            $f = self::local_file( $u );
+            if ( $f ) { $parts[] = basename( $f ) . ':' . (int) filesize( $f ) . ':' . (int) filemtime( $f ); }
+        }
+        return $parts ? substr( md5( implode( '|', $parts ) ), 0, 16 ) : '';
+    }
+
+    /**
+     * Marks for recalculation the peaks whose GPX file on this site has changed since their
+     * numbers were worked out: replaced by a new file with the same name, or an F file added
+     * or removed. Called when the peaks list opens, before it starts working through the
+     * peaks that are out of date. A peak whose file was never recorded (numbers from before
+     * PeakMaps 2.9.96) just gets it recorded — no recalculation of every peak at once.
+     *
+     * @return int Number of peaks marked.
+     */
+    public static function check_files() {
+        global $wpdb;
+        $t = PeakMaps_Database::table();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- our own custom table, no WP API; must reflect the live table state, so not cached.
+        $rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT id, gpx_url, gpx_file_sig FROM %i WHERE gpx_url <> ''", $t ), ARRAY_A );
+        if ( ! $rows ) { return 0; }
+        clearstatcache();
+        $seen   = array();
+        $marked = 0;
+        foreach ( $rows as $r ) {
+            $url = (string) $r['gpx_url'];
+            if ( ! isset( $seen[ $url ] ) ) { $seen[ $url ] = self::file_sig( $url ); }
+            $sig = $seen[ $url ];
+            $old = (string) $r['gpx_file_sig'];
+            if ( $sig === $old ) { continue; }
+            $set = array( 'gpx_file_sig' => $sig );
+            if ( '' !== $old ) { $set['gpx_stats_key'] = ''; $marked++; }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $wpdb->update() is the WP-core-recommended way to update our own custom table; there is no WP API for it, and updates are never cached.
+            $wpdb->update( $t, $set, array( 'id' => (int) $r['id'] ) );
+        }
+        return $marked;
+    }
+
+    /**
      * Compute and store the numbers for one peak.
      *
      * @param int  $id    Peak ID.
@@ -148,7 +201,7 @@ class PeakMaps_Gpx_Stats {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $wpdb->update() is the WP-core-recommended way to update our own custom table; there is no WP API for it, and updates are never cached.
         $wpdb->update(
             PeakMaps_Database::table(),
-            array_merge( $stats, $extra, array( 'gpx_stats_key' => $key ) ),
+            array_merge( $stats, $extra, array( 'gpx_stats_key' => $key, 'gpx_file_sig' => self::file_sig( (string) $row['gpx_url'] ) ) ),
             array( 'id' => (int) $id )
         );
         return $stats;

@@ -1222,3 +1222,8 @@ msgstr ""
 
 msgid "The elevation profile, its colour and steepness colours, and which figures show on the line above it: lowest and highest point, ascent, descent, length and estimated walking time."
 msgstr ""
+
+#: assets/src/nu_script.js
+#, php-format
+msgid "Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of ascent (Naismith’s rule)."
+msgstr ""

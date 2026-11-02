@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 class PeakMaps_Database {
 
-    const DB_VERSION  = '1.12'; // + hoyfjell_m (strekning av sporet over 1000 moh.)
+    const DB_VERSION  = '1.13'; // + gpx_file_sig (size and time of the GPX file on disk, so a replaced file is noticed)
     const DB_OPTION   = 'nu_db_version';
     const TABLE_PEAKS = 'peakmaps_peaks';
 
@@ -58,6 +58,7 @@ class PeakMaps_Database {
             gpx_status     tinyint(1)        NOT NULL DEFAULT 0,
             gpx_stats_key  varchar(32)       NOT NULL DEFAULT '',
             gpx_stats_note varchar(255)      NOT NULL DEFAULT '',
+            gpx_file_sig   varchar(40)       NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
             UNIQUE KEY   uq_hash    (import_hash),
             UNIQUE KEY   uq_slug    (slug),
@@ -122,6 +123,9 @@ class PeakMaps_Database {
             }
             if ( ! in_array( 'gpx_stats_note', $existing, true ) ) {
                 $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN gpx_stats_note varchar(255) NOT NULL DEFAULT ''", $t ) );
+            }
+            if ( ! in_array( 'gpx_file_sig', $existing, true ) ) {
+                $wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD COLUMN gpx_file_sig varchar(40) NOT NULL DEFAULT ''", $t ) );
             }
             // Legg til manglende indekser. dbDelta() over skal normalt allerede ha lagt
             // til uq_slug/idx_fylke/idx_synlig hvis de manglet (de står i CREATE TABLE-
@@ -563,8 +567,9 @@ class PeakMaps_Database {
                 // CASE-guard keeps MySQL from warning on the non-numeric rows.
                 $num        = "CAST(CASE WHEN IFNULL($sorter,'') REGEXP '^[[:space:]]*-?[0-9]+([.,][0-9]+)?[[:space:]]*$' THEN REPLACE(REPLACE($sorter,' ',''),',','.') ELSE NULL END AS DECIMAL(20,6))";
                 $order_expr = "$num $retning, " . $txt( $sorter ) . " $retning";
-            } elseif ( in_array( $sorter, array( 'lengde_m', 'stigning_m' ), true ) ) {
-                // Peaks without a track (no value) last, in both directions.
+            } elseif ( 'number' === $type || in_array( $sorter, array( 'lengde_m', 'stigning_m', 'bratthet_pct' ), true ) ) {
+                // Peaks without a value (no track) last, in both directions — also for an
+                // add-on's numeric column.
                 $order_expr = "($sorter IS NULL) ASC, $sorter $retning";
             } else {
                 $order_expr = "$sorter $retning";

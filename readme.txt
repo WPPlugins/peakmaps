@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.90
+Stable tag: 2.9.99
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -151,6 +151,35 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.9.99 =
+* Hike maps over several days: a map with `view` counts as a hike map with up to seven GPX tracks (a week, a track per day) instead of four — every peak shown on its own and all tracks shown from the start.
+
+= 2.9.98 =
+* Sorting: peaks without a value (no track) now come last in both directions also for steepness and for numeric columns added by an add-on (PeakMaps Pro sorts the peaks list by steepness, walking time and difficulty grade).
+
+= 2.9.97 =
+* The estimated walking time under the elevation profile follows a walking-time rule an add-on sets in the map settings (`walk_kmh`, `walk_climb_m` — PeakMaps Pro's difficulty limits); 5 km/h plus 1 hour per 600 m of ascent as before otherwise.
+
+= 2.9.96 =
+* A GPX file on this site that is replaced by a new file with the same name — or gets a detailed «F» file next to it, or loses one — is now noticed by its size and time when the peaks list is opened, and the length, ascent and steepness of its peaks are worked out again automatically. Before, that needed the "Recalculate length and ascent" bulk action, which is still there for GPX files on other sites. (New column `gpx_file_sig`; existing peaks just get their file recorded, with no recalculation of everything at once.)
+
+= 2.9.95 =
+* The add-on hook for the elevation profile's highest point (`peakmapsProElevSummit`) also gets every peak on the map with its registered height and position, so on a hike over several peaks the right summit can be chosen (PeakMaps Pro: the highest one the track passes, not the centre peak).
+
+= 2.9.94 =
+* Hike maps over several days: a map with `view` and up to four GPX tracks (a track per day) now counts as a hike map too — every peak shown on its own, all tracks shown from the start, and the map zoomed to show them all. Before, the tracks stayed hidden while their peaks sat in a cluster.
+* Fixed: the hike-map setting from 2.9.93 was reset right after the map was set up, so it only partly worked.
+
+= 2.9.93 =
+* A hike map — one GPX track, with the peaks chosen for it (`view`) or only a few peaks — shows every peak on its own from the start instead of gathering them in a cluster that had to be clicked open. The cluster button still gathers them. Overview maps cluster as before.
+* The map shortcode marks maps with `view` (`data-view`), so add-ons can tell a hike map from an overview map.
+
+= 2.9.92 =
+* Peaks list on phones: the ID column no longer breaks the ID letter by letter, which stacked the text down the cell and made every row tall.
+
+= 2.9.91 =
+* A map with several peaks but a single GPX track now treats that track as the map's own, also when it belongs to another of the peaks than the centre peak (loc), or the map has no centre peak: it loads straight away and gets the elevation profile, start and finish — before, it only loaded when its peak was clicked, and the profile never showed.
+
 = 2.9.90 =
 * The settings page is divided into tabs — General, Map, Background maps and Below the map — instead of one long page. All tabs are saved together, the page comes back on the same tab after saving, and a "Settings saved" notice now shows. Add-ons can add their own tabs (`peakmaps_settings_tabs` filter, `peakmaps_settings_tab_{id}` action); sections from older add-ons appear on a "More" tab.
 * The elevation graph colour moved to "Below the map", next to the elevation profile.
@@ -164,30 +193,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 = 2.9.87 =
 * Saving the settings (or changing peaks) now also empties the page cache of SiteGround Speed Optimizer, WP Fastest Cache, Cache Enabler, Breeze, Hummingbird, Nginx Helper, Comet Cache, WP Engine and Super Page Cache for Cloudflare — besides WP-Optimize, WP Rocket, W3 Total Cache, WP Super Cache and LiteSpeed. Their separate copies for phones are emptied too, so a changed setting (e.g. which figures show above the elevation profile) no longer lingers on mobile.
-
-= 2.9.86 =
-* Peaks list: the "Show N peaks" choice is remembered in the browser again (the code for it was there but never called).
-* The GPX proxy now uses wp_safe_remote_get(), so it can never reach addresses on the server's own network, and is capped at the same file size as the track statistics.
-* The map no longer requests "trackFF.gpx" when a peak's GPX link already points to an «F» file.
-* readme: one "External services" section, now also describing the server reading GPX files for track statistics.
-* Housekeeping: unused CSS and translations removed; the settings page mentions the Pro download link as text instead of a disabled checkbox.
-
-= 2.9.85 =
-* Track statistics (length, ascent, steepness, distance above 1000 m) are now always worked out from the detailed «F» variant of the GPX file when there is one (aksla.gpx → akslaF.gpx), also when the map shows the light file. A missing or unreadable F file falls back to the normal one. All peaks are recalculated automatically the next time the peaks list is opened; an F file added later is picked up by the "Recalculate length and ascent" bulk action.
-
-= 2.9.84 =
-* Track statistics now include how far the track runs above 1000 m (filter `peakmaps_gpx_high_altitude`). Existing peaks are recalculated automatically the next time the peaks list is opened. Used by PeakMaps Pro's difficulty remarks for high-mountain terrain.
-
-= 2.9.83 =
-* New settings section "Below the map": the elevation profile, its steepness colours, and each figure on the line above it — lowest and highest point, total ascent and descent, length and walking time — can be switched on and off one by one. With all of them off, the line is hidden. Existing sites keep showing what they showed before.
-
-= 2.9.82 =
-* Distance markers, direction arrows and the «km» button are only shown on maps with a single GPX track. Overview maps with many tracks no longer show them for the centre peak's track, also when a visitor has switched them on elsewhere.
-
-= 2.9.81 =
-* Elevation profile: on a narrow screen the figures above the chart (height, ascent, length, walking time) wrap onto a second line instead of being cut off.
-
-= 2.9.80 =
-* Track statistics now include steepness: the steepest 200 m of the track (up or down), worked out from the GPX file together with length and ascent. Existing peaks are recalculated automatically the next time the peaks list is opened. Used by PeakMaps Pro's difficulty grade.
-* Peaks list: a table with many columns now scrolls sideways instead of running off the page.
-* For add-ons: fields an add-on adds to the peak form with a `data-pm-field` attribute are loaded and saved automatically.

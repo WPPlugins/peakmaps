@@ -433,7 +433,14 @@ jQuery(document).ready(function(e) {
                 // track, and that is still a single-track map.
                 a && a.length && (pmTracks = Object.keys(a.reduce(function(o, e) {
                   return e.gpx_url && (o[e.gpx_url] = 1), o
-                }, {})).length, _ = 1 === pmTracks, Q(a, n))
+                }, {})).length, _ = 1 === pmTracks,
+                // A hike map: the peaks chosen for it (view=) with at most seven tracks (a hike
+                // over several days, a track per day), or one track and only a few peaks.
+                // Its peaks are shown each on its own, never gathered in a cluster — a hike
+                // over three summits shouldn't show a "3" bubble that has to be clicked open —
+                // and all its tracks show from the start.
+                pmHike = pmTracks >= 1 && ("1" === e(t).attr("data-view") ? pmTracks <= 7 : 1 === pmTracks && a.length <= 15),
+                Q(a, n))
               }
             }
 
@@ -659,7 +666,8 @@ jQuery(document).ready(function(e) {
             // peaks/tracks the configured centre peak and zoom level are what the site owner
             // chose and are kept — fit="yes" on the shortcode zooms to the centre peak's
             // track there too, fit="no" never zooms.
-            var pmTracks;
+            // No initializers: this line runs after j() has set them (see pmLoc below).
+            var pmTracks, pmHike;
             // Is the centre peak's track pinned to the map (always loaded, never hidden in a
             // cluster)? Yes on a map with a single GPX track, on a map with an elevation
             // profile (the profile belongs to that track, so both show from the start), or
@@ -674,8 +682,16 @@ jQuery(document).ready(function(e) {
             function pmLocPinned() {
               return !(pmTracks > 1) || "yes" === r.fit_track || !!e("#" + o).length
             }
+            // All the tracks loaded so far, together (a hike over several days: the map shows
+            // the whole hike, not just the centre peak).
+            function pmAllTracks() {
+              var u = null;
+              Object.keys(v).forEach(function(k) { v[k] && v[k].isValid() && (u ? u.extend(v[k]) : u = L.latLngBounds(v[k].getSouthWest(), v[k].getNorthEast())) });
+              return u
+            }
+
             function pmFitTrack(b) {
-              if ("no" === r.fit_track || "yes" !== r.fit_track && pmTracks > 1 || pmUserMoved || !b || !b.isValid()) return;
+              if ("no" === r.fit_track || "yes" !== r.fit_track && pmTracks > 1 && !pmHike || pmUserMoved || !b || !b.isValid()) return;
               var ll = pmLoc && pmLoc.latlng;
               ll && b.pad(1).contains(ll) && (b = L.latLngBounds(b.getSouthWest(), b.getNorthEast()).extend(ll));
               var go = function() {
@@ -699,7 +715,9 @@ jQuery(document).ready(function(e) {
             // its registered height and position, so an add-on can relate the profile to it.
             // Declared without an initializer on purpose: this line runs AFTER Q() has
             // already been called during map setup, and "= null" here would wipe the value.
-            var pmLoc;
+            // pmPeaks: every peak on the map with its registered height and position (for the
+            // same add-on: the hike's highest summit may be another peak than the centre one).
+            var pmLoc, pmPeaks;
 
             function Q(e, t) {
               var n = null;
@@ -719,6 +737,15 @@ jQuery(document).ready(function(e) {
                   C.setView(c, nz)
                 }
               }
+              pmPeaks = e.map(function(p) {
+                var hm = null == p.hoyde_m || "" === p.hoyde_m ? NaN : parseFloat(p.hoyde_m), ll = p.position ? H(p.position) : null;
+                return isFinite(hm) && hm > 0 && ll ? { name: p.name || "", hoyde_m: hm, latlng: ll } : null
+              }).filter(Boolean);
+              // The map's own track: the centre peak's, or — when the map shows a single track
+              // that belongs to another of its peaks (or the map has no centre peak) — that
+              // one. It loads up front and gets the elevation profile, start and finish.
+              var pmMainUrl = n && n.gpx_url ? n.gpx_url : (1 === pmTracks ? ((e.filter(function(p) { return p.gpx_url })[0] || {}).gpx_url || "") : ""),
+                pmIsMain = function(p) { return !!pmMainUrl && p.gpx_url === pmMainUrl };
               for (var u = 0; u < e.length; u++) {
                 var d = e[u];
                 if (d.position) {
@@ -729,13 +756,13 @@ jQuery(document).ready(function(e) {
                     // summit. Default is on: only an explicit "0" turns it off.
                     if (d.vis_markor != null && (d.vis_markor === 0 || d.vis_markor === "0")) {
                       var xNoMk = d.gpx_url || "";
-                      if (xNoMk && !h[xNoMk]) { h[xNoMk] = !0; V(xNoMk, null !== n && n === d); }
+                      if (xNoMk && !h[xNoMk]) { h[xNoMk] = !0; V(xNoMk, pmIsMain(d)); }
                       continue;
                     }
                     var g = '<div class="l-popup">' + (d.link_url ? '<label><a href="' + nuEscHtml(d.link_url) + '">' + nuEscHtml(d.name) + "</a></label>" : "<label>" + nuEscHtml(d.name) + "</label>") + "<br><span>" + nuEscHtml(d.hoyde_tekst || "") + "</span></div>",
                       v = B(m).bindPopup(g),
                       x = d.gpx_url || "",
-                      _ = null !== n && n === d;
+                      _ = pmIsMain(d);
                     _proAllMarkers.push(v);
                     v.on("mouseover", function() {
                       this.openPopup()
@@ -751,9 +778,10 @@ jQuery(document).ready(function(e) {
                   }
                 }
               }
-              // The centre peak's track is loaded up front, except on a clustered overview
-              // map, where it loads when its marker is shown on its own (like the others).
-              n && n.gpx_url && !h[n.gpx_url] && (!l || pmLocPinned()) && (h[n.gpx_url] = !0, V(n.gpx_url, !0)), l && (setTimeout(y, 300), s && I(!0))
+              // The map's own track is loaded up front, except on a clustered overview map,
+              // where it loads when its marker is shown on its own (like the others). A hike
+              // map starts with every peak shown (the cluster button still gathers them).
+              pmMainUrl && !h[pmMainUrl] && (!l || pmLocPinned()) && (h[pmMainUrl] = !0, V(pmMainUrl, !0)), l && (setTimeout(y, 300), (s || pmHike) && I(!0))
             }
 
             function q(n, o, a) {
@@ -818,7 +846,7 @@ jQuery(document).ready(function(e) {
                         $(e, i), e.points.forEach(function(e) {
                           p.push([e.lat, e.lon])
                         })
-                      }), n && pmTrackHit(c, i), n && pmTrackDecor(c), n && "no" !== r.show_start_end && !(pmTracks > 1) && pmStartFinish(c, i), p.length && (v[t] = L.latLngBounds(p)), n && p.length && pmFitTrack(v[t]), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
+                      }), n && pmTrackHit(c, i), n && pmTrackDecor(c), n && "no" !== r.show_start_end && !(pmTracks > 1) && pmStartFinish(c, i), p.length && (v[t] = L.latLngBounds(p)), p.length && (pmHike && pmTracks > 1 ? pmFitTrack(pmAllTracks()) : n && pmFitTrack(v[t])), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
                     }
                   }
                   // Own name for l(): inside it, "l" is the URL parameter.
@@ -988,7 +1016,7 @@ jQuery(document).ready(function(e) {
                 var topShown = l, topTitle = "";
                 if ("function" == typeof window.peakmapsProElevSummit) {
                   try {
-                    var _sm = window.peakmapsProElevSummit(n, pmLoc, mapSettings, l);
+                    var _sm = window.peakmapsProElevSummit(n, pmLoc, mapSettings, l, pmPeaks || []);
                     _sm && "number" == typeof _sm.ele && isFinite(_sm.ele) && (topShown = _sm.ele, topTitle = _sm.title || "")
                   } catch (x) {}
                 }
@@ -1001,7 +1029,7 @@ jQuery(document).ready(function(e) {
                   (on("stat_up") ? "<span>↑ <b>+" + s.toFixed(0) + " m</b></span>" : "") +
                   (on("stat_down") ? "<span>↓ <b>" + (Math.round(c) > 0 ? "-" : "") + c.toFixed(0) + " m</b></span>" : "") +
                   (on("stat_len") ? "<span>📏 <b>" + tk(totalLen) + "</b></span>" : "") +
-                  ("yes" === mapSettings.graph_time ? '<span title="' + nuEscHtml(__("Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule).", "peakmaps")) + '">⏱ <b>' + pmHikeTime(totalLen, s) + "</b></span>" : "");
+                  ("yes" === mapSettings.graph_time ? '<span title="' + nuEscHtml(pmWalkTitle(mapSettings)) + '">⏱ <b>' + pmHikeTime(totalLen, s, mapSettings) + "</b></span>" : "");
                 t.find(".nu-elev-stats").html(figs);
                 t.find(".nu-elev-header").toggleClass("nu-elev-nofigs", !figs);
                 var st = t.data("pmElev");
@@ -1319,9 +1347,23 @@ jQuery(document).ready(function(e) {
             }
 
             // Estimated walking time (Naismith's rule): 5 km/h on the flat plus 1 hour per
-            // 600 m of ascent, rounded to 5 minutes — "3 h 25 min" / "45 min".
-            function pmHikeTime(m, asc) {
-              var min = Math.max(5, Math.round((m / 5e3 * 60 + (asc || 0) / 600 * 60) / 5) * 5),
+            // 600 m of ascent, rounded to 5 minutes — "3 h 25 min" / "45 min". An add-on can
+            // set its own rule through the map settings (walk_kmh, walk_climb_m — PeakMaps Pro).
+            function pmWalkRule(ms) {
+              var k = parseFloat(ms && ms.walk_kmh), c = parseFloat(ms && ms.walk_climb_m);
+              return [k >= 1 ? k : 5, c >= 100 ? c : 600]
+            }
+
+            function pmWalkTitle(ms) {
+              var w = pmWalkRule(ms);
+              if (5 === w[0] && 600 === w[1]) return __("Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule).", "peakmaps");
+              var f = function(v) { return nuNum(v, 1) };
+              return __("Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of ascent (Naismith’s rule).", "peakmaps").replace("%1$s", f(w[0])).replace("%2$s", f(w[1]))
+            }
+
+            function pmHikeTime(m, asc, ms) {
+              var w = pmWalkRule(ms),
+                min = Math.max(5, Math.round((m / (w[0] * 1e3) * 60 + (asc || 0) / w[1] * 60) / 5) * 5),
                 h = Math.floor(min / 60),
                 r = min % 60;
               return h ? h + " " + __("h", "peakmaps") + (r ? " " + r + " min" : "") : r + " min"

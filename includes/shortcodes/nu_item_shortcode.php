@@ -256,6 +256,7 @@ class PeakMaps_Item_Shortcode {
              data-zoom="<?php echo absint( $settings['zoom'] ?: 7 ); ?>"
              data-peaks="<?php echo esc_attr( wp_json_encode( self::slim_peaks( $peaks ) ) ); ?>"
              data-loc="<?php echo esc_attr( $loc_slug ?: $loc ); ?>"
+             <?php if ( '' !== $view ) : // the peaks were chosen for this map: a hike, not an overview (see nu_script.js) ?>data-view="1"<?php endif; ?>
              data-center="<?php echo esc_attr( $center ); ?>"
              data-proxy="<?php echo esc_url( rest_url( 'peakmaps/v1/gpx' ) ); ?>"
              <?php // The filter takes and returns an ARRAY of attribute name => value — never a markup string — and peakmaps_build_attrs() escapes every name and value at the point of output, so a callback cannot inject attributes or markup of its own.
