@@ -127,6 +127,8 @@ function peakmaps_kart_block_render( $attrs ) {
         'show_start_end'   => ( ( $nu_global['show_start_end'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
         'graph_time'       => ( ( $nu_global['graph_time'] ?? 'no' ) === 'yes' ) ? 'yes' : 'no',
         'graph_slope'      => ( ( $nu_global['graph_slope'] ?? 'no' ) === 'yes' ) ? 'yes' : 'no',
+        'graph_peaks'      => ( ( $nu_global['graph_peaks'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
+        'line_slope'       => ( ( $nu_global['line_slope'] ?? 'no' ) === 'yes' ) ? 'yes' : 'no',
         'stat_min'         => ( ( $nu_global['stat_min'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
         'stat_max'         => ( ( $nu_global['stat_max'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',
         'stat_up'          => ( ( $nu_global['stat_up'] ?? 'yes' ) === 'no' ) ? 'no' : 'yes',

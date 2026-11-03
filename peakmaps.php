@@ -5,7 +5,7 @@
  * Description: Map plugin with GPX tracks, markers, elevation profile, and its own peak database.
  * Author:      consigno
  * Author URI:  https://consigno.no
- * Version:     2.9.99
+ * Version:     2.12.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Text Domain: peakmaps
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'PEAKMAPS_VERSION',    '2.9.99' );
+define( 'PEAKMAPS_VERSION',    '2.12.0' );
 define( 'PEAKMAPS_URL',        plugin_dir_url( __FILE__ ) );
 define( 'PEAKMAPS_PATH',       plugin_dir_path( __FILE__ ) );
 define( 'PEAKMAPS_ASSETS_URL', PEAKMAPS_URL . 'assets/' );
@@ -114,6 +114,30 @@ function peakmaps_js_locale_is_no() {
     $loc = get_locale();
     return ( strpos( $loc, 'nb' ) === 0 || strpos( $loc, 'nn' ) === 0 || strpos( $loc, 'no' ) === 0 );
 }
+
+/**
+ * Keep the version on PeakMaps' own script and style links. Some speed plugins and hosts
+ * («Remove query strings from static resources») strip ?ver= from every link; a browser or
+ * CDN then keeps serving the old nu_script.js after an update, and new map features don't
+ * show until its cache runs out. Only files with a handle starting with "peakmaps" (this
+ * plugin's own, and its add-ons') get it back — as the very last filter, after the stripping.
+ *
+ * @param string $src    The file's URL.
+ * @param string $handle Its script or style handle.
+ * @return string
+ */
+function peakmaps_keep_asset_version( $src, $handle ) {
+    if ( ! is_string( $src ) || '' === $src || 0 !== strpos( (string) $handle, 'peakmaps' ) || false !== strpos( $src, 'ver=' ) ) {
+        return $src;
+    }
+    $deps = 'style_loader_src' === current_filter() ? wp_styles() : wp_scripts();
+    $ver  = isset( $deps->registered[ $handle ] ) && is_string( $deps->registered[ $handle ]->ver ) && '' !== $deps->registered[ $handle ]->ver
+        ? $deps->registered[ $handle ]->ver
+        : PEAKMAPS_VERSION;
+    return add_query_arg( 'ver', rawurlencode( $ver ), $src );
+}
+add_filter( 'script_loader_src', 'peakmaps_keep_asset_version', PHP_INT_MAX, 2 );
+add_filter( 'style_loader_src', 'peakmaps_keep_asset_version', PHP_INT_MAX, 2 );
 
 function peakmaps_add_js_translations( $handle ) {
     if ( ! peakmaps_js_locale_is_no() ) { return; }

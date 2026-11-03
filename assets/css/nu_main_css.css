@@ -228,3 +228,13 @@
 .leaflet-bar a.nu-km-btn.nu-km-active { background: #e9f7ef; color: #1e7d4f; }
 /* Usynlig, bred treffsone over sporet (kart → høydeprofil). */
 .leaflet-interactive.nu-track-hit { cursor: crosshair; }
+/* Bratthet-knappen: farger sporet etter stigningsgrad (av/på). */
+.leaflet-bar a.nu-slope-btn {
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    color:           #333;
+    text-decoration: none;
+}
+.leaflet-bar a.nu-slope-btn svg { display: block; }
+.leaflet-bar a.nu-slope-btn.nu-slope-active { background: #e9f7ef; color: #1e7d4f; }

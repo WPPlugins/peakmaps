@@ -531,7 +531,7 @@ class PeakMaps_Peaks_Admin {
             'cluster_mode'=>'yes','cluster_radius'=>'0','show_cluster_btn'=>'yes','show_ruter'=>'yes',
             'show_punkter'=>'yes',
             'graph'=>'no','fullscreen'=>'yes','hires_gpx'=>'no',
-            'show_start_end'=>'yes','graph_time'=>'no','graph_slope'=>'no',
+            'show_start_end'=>'yes','graph_time'=>'no','graph_slope'=>'no','graph_peaks'=>'yes','line_slope'=>'no',
             'stat_min'=>'yes','stat_max'=>'yes','stat_up'=>'yes','stat_down'=>'yes','stat_len'=>'yes',
             'show_hidden_map'=>'yes','show_hidden_table'=>'no',
             'show_branding'=>'no',
@@ -555,7 +555,7 @@ class PeakMaps_Peaks_Admin {
         if ( isset($input['line_color']) ) $c['line_color']   = sanitize_hex_color($input['line_color']) ?: '#d93025';
         if ( isset($input['graph_color']) ) $c['graph_color']  = sanitize_hex_color($input['graph_color']) ?: '#d93025';
         if ( isset($input['line_width']) )  $c['line_width']   = (string) min(12, max(1, absint($input['line_width']) ?: 3));
-        foreach ( array('cluster_mode','show_cluster_btn','show_ruter','show_punkter','graph','fullscreen','hires_gpx','show_hidden_map','show_hidden_table','show_branding','show_start_end','graph_time','graph_slope','stat_min','stat_max','stat_up','stat_down','stat_len') as $k ) {
+        foreach ( array('cluster_mode','show_cluster_btn','show_ruter','show_punkter','graph','fullscreen','hires_gpx','show_hidden_map','show_hidden_table','show_branding','show_start_end','graph_time','graph_slope','graph_peaks','line_slope','stat_min','stat_max','stat_up','stat_down','stat_len') as $k ) {
             $c[$k] = isset($input[$k]) ? 'yes' : 'no';
         }
         $allowed_su = array('hide','metric','imperial','both');
@@ -754,6 +754,7 @@ class PeakMaps_Peaks_Admin {
             'show_ruter'       => __('GPX tracks — show routes on the map','peakmaps'),
             'show_punkter'     => __('Markers — show place markers','peakmaps'),
             'show_start_end'   => __('Start and finish — mark where the track starts and ends (maps with a single track)','peakmaps'),
+            'line_slope'       => __('Steepness button — a button on the map that colours the track by gradient, with a small legend (the map\'s own track)','peakmaps'),
             'fullscreen'       => __('Fullscreen button','peakmaps'),
             'hires_gpx'        => __('High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track maps','peakmaps'),
         );
@@ -793,12 +794,13 @@ class PeakMaps_Peaks_Admin {
         $below = array(
             'graph'       => __('Elevation profile — show below the map','peakmaps'),
             'graph_slope' => __('Steepness — colour the elevation profile by gradient','peakmaps'),
+            'graph_peaks' => __('Peaks — mark the peaks the track passes in the elevation profile','peakmaps'),
         );
         ?>
         <tr><th><?php esc_html_e('Elevation profile','peakmaps'); ?></th><td>
         <?php foreach ( $below as $key => $label ) : ?>
             <label style="display:block;margin-bottom:6px">
-                <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? 'no', 'yes'); ?>>
+                <input type="checkbox" name="peakmaps_kart_defaults[<?php echo esc_attr($key); ?>]" value="yes" <?php checked($s[$key] ?? ( 'graph_peaks' === $key ? 'yes' : 'no' ), 'yes'); ?>>
                 <?php echo esc_html($label); ?>
             </label>
         <?php endforeach; ?>

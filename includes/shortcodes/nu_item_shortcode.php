@@ -127,6 +127,8 @@ class PeakMaps_Item_Shortcode {
             'show_start_end' => 'yes',
             'graph_time'   => 'no',
             'graph_slope'  => 'no',
+            'graph_peaks'  => 'yes',
+            'line_slope'   => 'no',
             'stat_min'     => 'yes',
             'stat_max'     => 'yes',
             'stat_up'      => 'yes',

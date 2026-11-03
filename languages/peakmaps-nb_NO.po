@@ -1292,3 +1292,17 @@ msgstr "Høydeprofilen, fargen og bratthetsfargene, og hvilke tall som vises på
 #, php-format
 msgid "Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of ascent (Naismith’s rule)."
 msgstr "Estimert gangtid uten pauser: %1$s km/t pluss 1 time per %2$s høydemeter (Naismiths regel)."
+
+msgid "Peaks — mark the peaks the track passes in the elevation profile"
+msgstr "Topper – merk toppene sporet passerer i høydeprofilen"
+
+#: assets/src/nu_script.js
+msgid "Show steepness on the track"
+msgstr "Vis bratthet i sporet"
+
+#: assets/src/nu_script.js
+msgid "Hide steepness on the track"
+msgstr "Skjul bratthet i sporet"
+
+msgid "Steepness button — a button on the map that colours the track by gradient, with a small legend (the map's own track)"
+msgstr "Bratthet-knapp – en knapp på kartet som farger sporet etter stigningsgrad, med en liten fargeforklaring (kartets eget spor)"

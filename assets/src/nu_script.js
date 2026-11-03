@@ -717,7 +717,9 @@ jQuery(document).ready(function(e) {
             // already been called during map setup, and "= null" here would wipe the value.
             // pmPeaks: every peak on the map with its registered height and position (for the
             // same add-on: the hike's highest summit may be another peak than the centre one).
-            var pmLoc, pmPeaks;
+            // pmMarks: the peaks shown with a marker (name and position), for marking them in
+            // the elevation profile where the track passes them.
+            var pmLoc, pmPeaks, pmMarks;
 
             function Q(e, t) {
               var n = null;
@@ -740,6 +742,10 @@ jQuery(document).ready(function(e) {
               pmPeaks = e.map(function(p) {
                 var hm = null == p.hoyde_m || "" === p.hoyde_m ? NaN : parseFloat(p.hoyde_m), ll = p.position ? H(p.position) : null;
                 return isFinite(hm) && hm > 0 && ll ? { name: p.name || "", hoyde_m: hm, latlng: ll } : null
+              }).filter(Boolean);
+              pmMarks = e.map(function(p) {
+                var ll = p.position ? H(p.position) : null;
+                return ll && !(p.vis_markor === 0 || p.vis_markor === "0") ? { name: p.name || "", latlng: ll } : null
               }).filter(Boolean);
               // The map's own track: the centre peak's, or — when the map shows a single track
               // that belongs to another of its peaks (or the map has no centre peak) — that
@@ -846,7 +852,7 @@ jQuery(document).ready(function(e) {
                         $(e, i), e.points.forEach(function(e) {
                           p.push([e.lat, e.lon])
                         })
-                      }), n && pmTrackHit(c, i), n && pmTrackDecor(c), n && "no" !== r.show_start_end && !(pmTracks > 1) && pmStartFinish(c, i), p.length && (v[t] = L.latLngBounds(p)), p.length && (pmHike && pmTracks > 1 ? pmFitTrack(pmAllTracks()) : n && pmFitTrack(v[t])), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
+                      }), n && pmTrackHit(c, i), n && pmTrackDecor(c), n && "no" !== r.show_start_end && !(pmTracks > 1) && pmStartFinish(c, i), pmSlopeOn(n) && pmSlopeTrack(c, i, n), p.length && (v[t] = L.latLngBounds(p)), p.length && (pmHike && pmTracks > 1 ? pmFitTrack(pmAllTracks()) : n && pmFitTrack(v[t])), n && (c.tracks.length || c.routes.length) && e("#" + o).length && Y(e("#" + o), c.tracks, r.graph_color || r.line_color || "#e74c3c", r, c.routes), J(l, t)
                     }
                   }
                   // Own name for l(): inside it, "l" is the URL parameter.
@@ -862,6 +868,143 @@ jQuery(document).ready(function(e) {
                   })
                 })
               }
+            }
+
+            // ── The track coloured by steepness (Settings → Map: "Steepness button") ─────
+            // A button among the map's controls on the left switches it on and off (the
+            // visitor's choice is remembered in the browser). On: the map's own track (and
+            // every track of a hike map) in the same six gradient classes as the profile, over
+            // the plain line, with a small legend in the corner. Gradient: the same smoothing
+            // and 100 m window as the profile, so map and profile agree; with an elevation
+            // profile the line is redrawn from the profile's own points (heights calibrated by
+            // an add-on included). Not clickable: the plain line under it keeps the hover link
+            // to the profile.
+            var pmMainSlope, pmSlopeLegend, pmSlopeAll, pmSlopeOnNow, pmSlopeBtn;
+
+            function pmSlopeOn(main) {
+              return "yes" === r.line_slope && (main || pmHike)
+            }
+
+            // Gradient (rise/run) for points {ele, dist}, as in the elevation profile.
+            function pmAddSlopes(e) {
+              var N = e.length;
+              if (N < 2) return e;
+              var sp = [];
+              for (var _i = 1; _i < N; _i++) sp.push(e[_i].dist - e[_i - 1].dist);
+              sp.sort(function(x, y) { return x - y });
+              var half = Math.max(25, (sp[Math.floor(sp.length / 2)] || 0) * 2), sm = new Array(N), lo = 0, hi = -1, sum = 0;
+              for (var _j = 0; _j < N; _j++) {
+                var dd = e[_j].dist;
+                while (hi + 1 < N && e[hi + 1].dist <= dd + half) { hi++; sum += e[hi].ele }
+                while (e[lo].dist < dd - half) { sum -= e[lo].ele; lo++ }
+                sm[_j] = sum / (hi - lo + 1)
+              }
+              var halfS = Math.max(50, half), s0 = 0, s1 = 0;
+              for (var _g = 0; _g < N; _g++) {
+                var dg = e[_g].dist;
+                while (s1 + 1 < N && e[s1 + 1].dist <= dg + halfS) s1++;
+                while (e[s0].dist < dg - halfS) s0++;
+                var run = e[s1].dist - e[s0].dist;
+                e[_g].sl = run > 0 ? (sm[s1] - sm[s0]) / run : 0
+              }
+              return e
+            }
+
+            // Points of parsed tracks with height: {lat, lon, ele, dist, seg}.
+            function pmSlopePoints(list) {
+              var out = [], dist = 0, segNo = 0;
+              (list || []).forEach(function(trk) {
+                (trk.segments && trk.segments.length ? trk.segments : [trk.points || []]).forEach(function(sg) {
+                  var prev = null;
+                  segNo++;
+                  sg.forEach(function(p) {
+                    prev && (dist += ee(prev.lat, prev.lon, p.lat, p.lon)), prev = p;
+                    "number" == typeof p.ele && isFinite(p.ele) && out.push({ lat: p.lat, lon: p.lon, ele: p.ele, dist: dist, seg: segNo })
+                  })
+                })
+              });
+              return out
+            }
+
+            // Draw points that carry `sl` (and `seg`) as coloured runs into `layer`.
+            function pmSlopeDraw(pts, layer) {
+              if (!pts || pts.length < 2 || "number" != typeof pts[1].sl) return;
+              var w = parseInt(r.line_width, 10) || 3, runs = [], from = 0, cls = pmSlopeClass(pts[1].sl);
+              for (var q = 1; q < pts.length; q++) {
+                var cq = pmSlopeClass(pts[q].sl), brk = pts[q].seg !== pts[q - 1].seg;
+                (cq !== cls || brk) && (runs.push([from, brk ? q - 1 : q, cls]), from = brk ? q : q, cls = cq)
+              }
+              runs.push([from, pts.length - 1, cls]);
+              // Runs shorter than 40 m take the class of the run before them (same segment),
+              // so the line doesn't flicker between colours every few metres.
+              for (var rr = 1; rr < runs.length; rr++) {
+                var a = runs[rr], b = runs[rr - 1];
+                pts[a[1]].dist - pts[a[0]].dist < 40 && pts[a[0]].seg === pts[b[1]].seg && (a[2] = b[2])
+              }
+              for (rr = 1; rr < runs.length; rr++) {
+                runs[rr][2] === runs[rr - 1][2] && pts[runs[rr][0]].seg === pts[runs[rr - 1][1]].seg && (runs[rr - 1][1] = runs[rr][1], runs.splice(rr, 1), rr--)
+              }
+              runs.forEach(function(r0) {
+                if (r0[1] <= r0[0]) return;
+                for (var ll = [], _k = r0[0]; _k <= r0[1]; _k++) ll.push([pts[_k].lat, pts[_k].lon]);
+                L.polyline(ll, { color: PM_SLOPE_COLORS[r0[2]], weight: w, opacity: 1, lineCap: "round", lineJoin: "round", interactive: !1 }).addTo(layer)
+              })
+            }
+
+            // Show or hide every coloured track, the legend and the button's state.
+            function pmSlopeSet(on) {
+              pmSlopeOnNow = !!on;
+              (pmSlopeAll || []).forEach(function(x) { on ? x.group.hasLayer(x.layer) || x.group.addLayer(x.layer) : x.group.removeLayer(x.layer) });
+              on ? pmSlopeLegendAdd() : pmSlopeLegend && (C.removeControl(pmSlopeLegend), pmSlopeLegend = null);
+              if (pmSlopeBtn) {
+                var tt = on ? __("Hide steepness on the track", "peakmaps") : __("Show steepness on the track", "peakmaps");
+                pmSlopeBtn.title = tt, pmSlopeBtn.setAttribute("aria-label", tt), pmSlopeBtn.setAttribute("aria-pressed", on ? "true" : "false"), L.DomUtil[on ? "addClass" : "removeClass"](pmSlopeBtn, "nu-slope-active")
+              }
+            }
+
+            // The button, once per map, when the first coloured track is ready.
+            function pmSlopeButton() {
+              if (pmSlopeBtn || "function" != typeof L.Control) return;
+              var on = !1;
+              try { on = "1" === window.localStorage.getItem("peakmaps_slope") } catch (x) {}
+              var Ctl = L.Control.extend({
+                options: { position: "topleft" },
+                onAdd: function() {
+                  var box = L.DomUtil.create("div", "leaflet-bar leaflet-control");
+                  pmSlopeBtn = L.DomUtil.create("a", "nu-slope-btn", box), pmSlopeBtn.href = "#", pmSlopeBtn.setAttribute("role", "button");
+                  pmSlopeBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 17 L18 17 L18 3 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 17 L6 13.5 M10 17 L10 10 M14 17 L14 6.5" stroke="currentColor" stroke-width="1.4"/><path d="M2.6 16.4 L8 12" stroke="' + PM_SLOPE_COLORS[0] + '" stroke-width="2.4" stroke-linecap="round"/><path d="M8 12 L13 7.6" stroke="' + PM_SLOPE_COLORS[3] + '" stroke-width="2.4" stroke-linecap="round"/><path d="M13 7.6 L17.4 3.8" stroke="' + PM_SLOPE_COLORS[5] + '" stroke-width="2.4" stroke-linecap="round"/></svg>';
+                  L.DomEvent.disableClickPropagation(box), L.DomEvent.on(pmSlopeBtn, "click", function(ev) {
+                    L.DomEvent.preventDefault(ev), pmSlopeSet(!pmSlopeOnNow);
+                    try { window.localStorage.setItem("peakmaps_slope", pmSlopeOnNow ? "1" : "0") } catch (x) {}
+                  });
+                  return box
+                }
+              });
+              C.addControl(new Ctl), pmSlopeOnNow = on
+            }
+
+            function pmSlopeLegendAdd() {
+              if (pmSlopeLegend || "function" != typeof L.Control) return;
+              var Lg = L.Control.extend({
+                options: { position: "bottomleft" },
+                onAdd: function() {
+                  var d = L.DomUtil.create("div", "nu-slope-legend"), lb = ["0–5", "5–10", "10–15", "15–25", "25–35", "35+ %"];
+                  d.setAttribute("style", "background:rgba(255,255,255,.88);padding:3px 6px;border-radius:4px;font:10px/1.4 system-ui,sans-serif;color:#444;box-shadow:0 1px 3px rgba(0,0,0,.25)");
+                  d.innerHTML = lb.map(function(t, k) { return '<span style="display:inline-block;margin-right:6px;white-space:nowrap"><i style="display:inline-block;width:10px;height:6px;margin-right:3px;vertical-align:1px;background:' + PM_SLOPE_COLORS[k] + '"></i>' + t + "</span>" }).join("");
+                  return d
+                }
+              });
+              pmSlopeLegend = new Lg, pmSlopeLegend.addTo(C)
+            }
+
+            // A track just drawn: its coloured line, from the GPX file's own heights.
+            // (Kept off the map until the button switches it on.)
+            function pmSlopeTrack(c, group, main) {
+              var pts = pmAddSlopes(pmSlopePoints(c.tracks && c.tracks.length ? c.tracks : c.routes)),
+                layer = L.layerGroup();
+              main && (pmMainSlope = layer), pmSlopeDraw(pts, layer);
+              (pmSlopeAll = pmSlopeAll || []).push({ layer: layer, group: group });
+              pmSlopeButton(), pmSlopeSet(pmSlopeOnNow)
             }
 
             // Draws one track or route. `e` is the parsed track/route object: each <trkseg>
@@ -896,10 +1039,11 @@ jQuery(document).ready(function(e) {
               // it isn't drawn on the map either, and its straight line is not where anyone
               // walked — it used to appear as a long flat stretch in the profile.
               function collect(list) {
-                var out = [], dist = 0, prev = null;
+                var out = [], dist = 0, prev = null, segNo = 0;
                 (list || []).forEach(function(trk) {
                   (trk.segments && trk.segments.length ? trk.segments : [trk.points || []]).forEach(function(sg) {
                    prev = null;
+                   segNo++;
                    sg.forEach(function(p) {
                     if (prev) dist += ee(prev.lat, prev.lon, p.lat, p.lon);
                     prev = p;
@@ -907,7 +1051,8 @@ jQuery(document).ready(function(e) {
                       lat: p.lat,
                       lon: p.lon,
                       ele: p.ele,
-                      dist: dist
+                      dist: dist,
+                      seg: segNo
                     })
                    })
                   })
@@ -1034,7 +1179,34 @@ jQuery(document).ready(function(e) {
                 t.find(".nu-elev-header").toggleClass("nu-elev-nofigs", !figs);
                 var st = t.data("pmElev");
                 st || (st = {}, t.data("pmElev", st), pmElevSetup(st));
-                st.n = n, st.min = r, st.max = l, st.span = i, st.draw();
+                st.n = n, st.min = r, st.max = l, st.span = i, st.marks = pmProfilePeaks(n), st.draw();
+                // The coloured track on the map, redrawn from the profile's points (the same
+                // gradients, heights calibrated by an add-on included).
+                "yes" === mapSettings.line_slope && pmMainSlope && n.length > 1 && "number" == typeof n[1].sl && (pmMainSlope.clearLayers(), pmSlopeDraw(n, pmMainSlope));
+              }
+
+              // The map's peaks that the track passes (within 150 m of the track), each at the
+              // profile point nearest to it — marked in the profile with ▲ and its name. Off
+              // with "Peaks in the elevation profile" under Settings → Below the map.
+              function pmProfilePeaks(n) {
+                if ("no" === mapSettings.graph_peaks || !pmMarks || !pmMarks.length || !n || n.length < 2) return [];
+                var la0 = 90, la1 = -90, lo0 = 180, lo1 = -180, out = [], R = 150;
+                for (var _b = 0; _b < n.length; _b++) {
+                  var pb = n[_b];
+                  pb.lat < la0 && (la0 = pb.lat), pb.lat > la1 && (la1 = pb.lat), pb.lon < lo0 && (lo0 = pb.lon), pb.lon > lo1 && (lo1 = pb.lon)
+                }
+                var dLa = R / 110540, dLo = R / (111320 * Math.cos((la0 + la1) / 2 * Math.PI / 180));
+                pmMarks.forEach(function(pk) {
+                  var y0 = pk.latlng.lat, x0 = pk.latlng.lng;
+                  if (y0 < la0 - dLa || y0 > la1 + dLa || x0 < lo0 - dLo || x0 > lo1 + dLo) return;
+                  var kx = 111320 * Math.cos(y0 * Math.PI / 180), best = 1 / 0, bi = -1;
+                  for (var _p = 0; _p < n.length; _p++) {
+                    var dx = (n[_p].lon - x0) * kx, dy = (n[_p].lat - y0) * 110540, d2 = dx * dx + dy * dy;
+                    d2 < best && (best = d2, bi = _p)
+                  }
+                  bi >= 0 && best <= R * R && !out.some(function(m) { return m.name === pk.name && Math.abs(m.dist - n[bi].dist) < 50 }) && out.push({ name: pk.name, dist: n[bi].dist, ele: n[bi].ele })
+                });
+                return out.sort(function(a, b) { return a.dist - b.dist })
               }
 
               function pmElevSetup(st) {
@@ -1170,6 +1342,28 @@ jQuery(document).ready(function(e) {
                     var grad = ctx.createLinearGradient(0, PT, 0, PT + plotH);
                     grad.addColorStop(0, ne(o, .5)), grad.addColorStop(1, ne(o, .04)), path(), ctx.lineTo(xOf(nDraw[nDraw.length - 1].dist), PT + plotH), ctx.lineTo(xOf(nDraw[0].dist), PT + plotH), ctx.closePath(), ctx.fillStyle = grad, ctx.fill(), path(), ctx.strokeStyle = o, ctx.lineWidth = 2, ctx.lineJoin = "round", ctx.stroke()
                   }
+                  // The peaks the track passes: a ▲ on the line and the name above it. Names
+                  // that would overlap go up a row (at most three rows); one that still has no
+                  // room is left out — its ▲ stays, and hovering there names it.
+                  if (st.marks && st.marks.length) {
+                    var rows = [[], [], []];
+                    ctx.save(), ctx.font = "600 10px system-ui,sans-serif", ctx.textAlign = "center", ctx.lineJoin = "round";
+                    st.marks.forEach(function(m) {
+                      var mx = xOf(m.dist), my = yOf(m.ele);
+                      m.x = mx;
+                      ctx.strokeStyle = "rgba(0,0,0,.18)", ctx.lineWidth = 1, ctx.setLineDash([2, 3]), ctx.beginPath(), ctx.moveTo(Math.round(mx) + .5, my), ctx.lineTo(Math.round(mx) + .5, PT + plotH), ctx.stroke(), ctx.setLineDash([]);
+                      ctx.beginPath(), ctx.moveTo(mx - 5, my - 3), ctx.lineTo(mx + 5, my - 3), ctx.lineTo(mx, my - 12), ctx.closePath(), ctx.fillStyle = "#333", ctx.strokeStyle = "#fff", ctx.lineWidth = 1.5, ctx.stroke(), ctx.fill();
+                      var w = ctx.measureText(m.name).width, cx0 = Math.min(Math.max(mx, PL + w / 2), W - PR - w / 2), a0 = cx0 - w / 2 - 3, a1 = cx0 + w / 2 + 3;
+                      m.labelled = !1;
+                      for (var _r = 0; _r < rows.length; _r++) {
+                        if (rows[_r].some(function(iv) { return a0 < iv[1] && a1 > iv[0] })) continue;
+                        var ly = Math.max(PT + 1, my - 15 - 12 * _r);
+                        rows[_r].push([a0, a1]), ctx.strokeStyle = "rgba(255,255,255,.9)", ctx.lineWidth = 3, ctx.strokeText(m.name, cx0, ly), ctx.fillStyle = "#333", ctx.fillText(m.name, cx0, ly), m.labelled = !0;
+                        break
+                      }
+                    });
+                    ctx.restore()
+                  }
                   // Keep a copy of the finished chart: hover only paints this back and adds
                   // the crosshair, instead of re-running the whole draw on every mouse move.
                   base.width = cv.width, base.height = cv.height, base.getContext("2d").drawImage(cv, 0, 0);
@@ -1232,11 +1426,19 @@ jQuery(document).ready(function(e) {
                   var gx = g.xOf(c.dist),
                     gy = g.yOf(c.ele);
                   h.save(), h.strokeStyle = "rgba(0,0,0,.15)", h.lineWidth = 1, h.setLineDash([4, 4]), h.beginPath(), h.moveTo(gx, g.PT), h.lineTo(gx, g.PT + g.plotH), h.stroke(), h.restore(), h.beginPath(), h.arc(gx, gy, 5, 0, 2 * Math.PI), h.fillStyle = o, h.fill(), h.strokeStyle = "#fff", h.lineWidth = 2, h.stroke();
-                  var bw = 130,
-                    bh = g.slope ? 58 : 44,
+                  // Hovering at a peak's ▲: its name on top of the box.
+                  var pkName = "";
+                  (st.marks || []).forEach(function(m) { !pkName && "number" == typeof m.x && Math.abs(m.x - gx) <= 6 && (pkName = m.name) });
+                  var off = pkName ? 15 : 0,
+                    bw = 130,
+                    bh = (g.slope ? 58 : 44) + off,
                     bx = gx + 10,
                     by = gy - bh / 2;
-                  bx + bw > g.W - g.PR && (bx = gx - bw - 10), by < g.PT && (by = g.PT), by + bh > g.PT + g.plotH && (by = g.PT + g.plotH - bh), h.save(), h.fillStyle = "rgba(255,255,255,.96)", oe(h, bx, by, bw, bh, 5), h.fill(), h.strokeStyle = "#ddd", h.lineWidth = 1, h.stroke(), h.fillStyle = "#222", h.font = "11px system-ui,sans-serif", h.textAlign = "left", h.fillText(c.ele.toFixed(0) + __(" m a.s.l.", "peakmaps"), bx + 8, by + 16), h.fillStyle = "#888", h.font = "10px system-ui,sans-serif", h.fillText(te(c.dist), bx + 8, by + 32), g.slope && (h.fillStyle = PM_SLOPE_COLORS[pmSlopeClass(c.sl)], h.fillText((c.sl >= 0 ? "↗ +" : "↘ −") + Math.round(Math.abs(c.sl) * 100) + " %", bx + 8, by + 47)), h.restore();
+                  if (pkName) {
+                    h.save(), h.font = "600 11px system-ui,sans-serif";
+                    bw = Math.max(bw, Math.ceil(h.measureText("▲ " + pkName).width) + 16), h.restore()
+                  }
+                  bx + bw > g.W - g.PR && (bx = gx - bw - 10), by < g.PT && (by = g.PT), by + bh > g.PT + g.plotH && (by = g.PT + g.plotH - bh), h.save(), h.fillStyle = "rgba(255,255,255,.96)", oe(h, bx, by, bw, bh, 5), h.fill(), h.strokeStyle = "#ddd", h.lineWidth = 1, h.stroke(), h.textAlign = "left", pkName && (h.fillStyle = "#222", h.font = "600 11px system-ui,sans-serif", h.fillText("▲ " + pkName, bx + 8, by + 16)), h.fillStyle = "#222", h.font = "11px system-ui,sans-serif", h.fillText(c.ele.toFixed(0) + __(" m a.s.l.", "peakmaps"), bx + 8, by + 16 + off), h.fillStyle = "#888", h.font = "10px system-ui,sans-serif", h.fillText(te(c.dist), bx + 8, by + 32 + off), g.slope && (h.fillStyle = PM_SLOPE_COLORS[pmSlopeClass(c.sl)], h.fillText((c.sl >= 0 ? "↗ +" : "↘ −") + Math.round(Math.abs(c.sl) * 100) + " %", bx + 8, by + 47 + off)), h.restore();
                   // One marker, moved — not a new Leaflet marker created per mouse move.
                   st.marker || (st.marker = L.marker([c.lat, c.lon], {
                     icon: L.divIcon({

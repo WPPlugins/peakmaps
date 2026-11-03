@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.9.99
+Stable tag: 2.12.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -35,6 +35,8 @@ Add peaks to your own dedicated database, attach GPX tracks, and PeakMaps takes 
 = 🏔️ GPX tracks and elevation profiles =
 
 * Attach a GPX track to any peak and it renders on the map automatically — the map zooms to show the whole track.
+* The peaks the track passes are marked in the elevation profile, with their names.
+* A map button colours the track by steepness, like the elevation profile.
 * Map and profile work together: point at the track on the map to see that spot in the elevation profile, or click the profile to zoom the map there.
 * Optional **distance markers and direction arrows** along the track, switched on and off by visitors with a «km» button on the map.
 * **Elevation profile charts** with interactive hover tooltips — elevation and distance at any point along the track.
@@ -151,6 +153,18 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.12.0 =
+* Steepness on the track is now a button among the map's controls on the left: visitors switch the colouring on and off themselves, and their choice is remembered in the browser. The setting ("Steepness button" under Settings → Map → On the map) decides whether maps have the button; the track starts in its normal colour.
+
+= 2.11.1 =
+* PeakMaps' own scripts and styles keep their version number in the link (`?ver=`), also on sites where a speed plugin or the host removes query strings from static files. Without it, browsers kept the old map script after an update, and new map features did not show until the cache ran out.
+
+= 2.11.0 =
+* The track on the map can be coloured by steepness, in the same six gradient classes as the elevation profile (green 0–5 % to dark red 35 %+), with a small legend in the map's corner. For the map's own track (and every track of a hike map); worked out like the profile, and from the profile's own points when there is one. Off by default — "Steepness" under Settings → Map → On the map.
+
+= 2.10.0 =
+* The elevation profile marks the peaks the track passes: a ▲ on the line and the peak's name above it (names that would overlap go up a row; hovering at a ▲ names the peak too). Every peak on the map within 150 m of the track counts; peaks without a marker do not. On by default — "Peaks" under Settings → Below the map.
+
 = 2.9.99 =
 * Hike maps over several days: a map with `view` counts as a hike map with up to seven GPX tracks (a week, a track per day) instead of four — every peak shown on its own and all tracks shown from the start.
 
@@ -184,12 +198,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 * The settings page is divided into tabs — General, Map, Background maps and Below the map — instead of one long page. All tabs are saved together, the page comes back on the same tab after saving, and a "Settings saved" notice now shows. Add-ons can add their own tabs (`peakmaps_settings_tabs` filter, `peakmaps_settings_tab_{id}` action); sections from older add-ons appear on a "More" tab.
 * The elevation graph colour moved to "Below the map", next to the elevation profile.
 * Shortcode help: the settings overview describes the tabs.
-
-= 2.9.89 =
-* New filter for add-ons: `peakmaps_gpx_stats_store` lets an add-on store its own figures (in its own columns) worked out from the same elevation profile as the peak's ascent and steepness. PeakMaps Pro uses it to describe how steep a hike is in its difficulty box.
-
-= 2.9.88 =
-* New filters for add-ons: `peakmaps_gpx_stats_profile` lets an add-on replace the heights the stored ascent, steepness and high-mountain distance are worked out from (PeakMaps Pro uses it so these numbers match its Kartverket-calibrated elevation profile), and `peakmaps_gpx_stats_key_extra` marks the stored numbers as out of date when such a setting changes.
-
-= 2.9.87 =
-* Saving the settings (or changing peaks) now also empties the page cache of SiteGround Speed Optimizer, WP Fastest Cache, Cache Enabler, Breeze, Hummingbird, Nginx Helper, Comet Cache, WP Engine and Super Page Cache for Cloudflare — besides WP-Optimize, WP Rocket, W3 Total Cache, WP Super Cache and LiteSpeed. Their separate copies for phones are emptied too, so a changed setting (e.g. which figures show above the elevation profile) no longer lingers on mobile.

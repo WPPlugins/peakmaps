@@ -4,6 +4,15 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.89 =
+* New filter for add-ons: `peakmaps_gpx_stats_store` lets an add-on store its own figures (in its own columns) worked out from the same elevation profile as the peak's ascent and steepness. PeakMaps Pro uses it to describe how steep a hike is in its difficulty box.
+
+= 2.9.88 =
+* New filters for add-ons: `peakmaps_gpx_stats_profile` lets an add-on replace the heights the stored ascent, steepness and high-mountain distance are worked out from (PeakMaps Pro uses it so these numbers match its Kartverket-calibrated elevation profile), and `peakmaps_gpx_stats_key_extra` marks the stored numbers as out of date when such a setting changes.
+
+= 2.9.87 =
+* Saving the settings (or changing peaks) now also empties the page cache of SiteGround Speed Optimizer, WP Fastest Cache, Cache Enabler, Breeze, Hummingbird, Nginx Helper, Comet Cache, WP Engine and Super Page Cache for Cloudflare — besides WP-Optimize, WP Rocket, W3 Total Cache, WP Super Cache and LiteSpeed. Their separate copies for phones are emptied too, so a changed setting (e.g. which figures show above the elevation profile) no longer lingers on mobile.
+
 = 2.9.86 =
 * Peaks list: the "Show N peaks" choice is remembered in the browser again (the code for it was there but never called).
 * The GPX proxy now uses wp_safe_remote_get(), so it can never reach addresses on the server's own network, and is capped at the same file size as the track statistics.

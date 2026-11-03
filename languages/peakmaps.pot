@@ -1227,3 +1227,17 @@ msgstr ""
 #, php-format
 msgid "Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of ascent (Naismith’s rule)."
 msgstr ""
+
+msgid "Peaks — mark the peaks the track passes in the elevation profile"
+msgstr ""
+
+#: assets/src/nu_script.js
+msgid "Show steepness on the track"
+msgstr ""
+
+#: assets/src/nu_script.js
+msgid "Hide steepness on the track"
+msgstr ""
+
+msgid "Steepness button — a button on the map that colours the track by gradient, with a small legend (the map's own track)"
+msgstr ""
