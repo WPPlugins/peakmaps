@@ -226,7 +226,9 @@ class PeakMaps_Peaks_Shortcode {
         // shortcode-attributtet, eller det som er valgt i fylke-filteret akkurat nå) —
         // ellers ville den vist alle landets kommuner selv om resultatet er avgrenset
         // til ett fylke.
-        $kommuner_liste = PeakMaps_Database::get_kommuner( $filters['fylke'] );
+        $vis_only       = 1 === $filters['synlig'];   // hidden peaks not shown in this table
+        $kommuner_liste = PeakMaps_Database::get_kommuner( $filters['fylke'], $vis_only );
+        $fylker_liste   = PeakMaps_Database::get_fylker( $vis_only );
         ?>
                 <?php if ( $show_field( 'kommune' ) && $kommuner_liste ) : ?>
                 <label>
@@ -243,12 +245,12 @@ class PeakMaps_Peaks_Shortcode {
                 </label>
                 <?php endif; ?>
 
-                <?php if ( $show_field( 'fylke' ) && PeakMaps_Database::get_fylker() ) : ?>
+                <?php if ( $show_field( 'fylke' ) && $fylker_liste ) : ?>
                 <label>
                     <?php esc_html_e('County','peakmaps'); ?>
                     <select class="nu-f-fylke" data-nu-combobox>
                         <option value=""><?php esc_html_e('All','peakmaps'); ?></option>
-                        <?php foreach ( PeakMaps_Database::get_fylker() as $f ) : ?>
+                        <?php foreach ( $fylker_liste as $f ) : ?>
                             <option value="<?php echo esc_attr( $f ); ?>"
                                 <?php selected( $filters['fylke'], $f ); ?>>
                                 <?php echo esc_html( $f ); ?>
@@ -312,6 +314,7 @@ class PeakMaps_Peaks_Shortcode {
              data-sorter="<?php echo esc_attr( $atts['sorter'] ); ?>"
              data-retning="<?php echo esc_attr( $atts['retning'] ); ?>"
              data-grense="<?php echo esc_attr( $filters['grense'] ); ?>"
+             data-grense0="<?php echo esc_attr( $filters['grense'] ); ?>"
              data-kommune="<?php echo esc_attr( $filters['kommune'] ); ?>"
              data-fylke="<?php echo esc_attr( $filters['fylke'] ); ?>"
              data-min="<?php echo esc_attr( $filters['min_hoyde'] ); ?>"
@@ -333,12 +336,16 @@ class PeakMaps_Peaks_Shortcode {
              data-nonce="<?php echo esc_attr( wp_create_nonce( 'peakmaps_list_peaks' ) ); ?>">
 
             <?php // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- render_table() escapes every value it outputs internally (esc_html/esc_attr/esc_url throughout).
-            echo $this->render_table( $rows, $total, $kolonner, $klasse, 0, intval( $atts['grense'] ), $radnr, $filters['sorter'], $filters['retning'] ); ?>
+            echo $this->render_table( $rows, $total, $kolonner, $klasse, 0, intval( $atts['grense'] ), $radnr, $filters['sorter'], $filters['retning'], intval( $atts['grense'] ) ); ?>
 
         </div>
         </div>
 
         <?php
+        // The script below serves every table on the page: added once, not once per table.
+        static $script_added = false;
+        if ( ! $script_added ) :
+        $script_added = true;
         $nu_ajaxurl_js = esc_js( admin_url( 'admin-ajax.php' ) );
         $nu_resturl_js = esc_js( rest_url( 'peakmaps/v1/list-peaks' ) );
         $nu_nonceurl_js = esc_js( rest_url( 'peakmaps/v1/nonce' ) );
@@ -356,7 +363,10 @@ class PeakMaps_Peaks_Shortcode {
                 var current = wrap.dataset.sorter;
                 var retning = wrap.dataset.retning || 'desc';
                 wrap.dataset.sorter  = col;
-                wrap.dataset.retning = (current === col && retning === 'desc') ? 'asc' : 'desc';
+                // A new column starts A–Å for text (name, municipality, county), highest first for
+                // numbers and dates; a second click on the same column turns it round.
+                var textCol = ['name', 'kommune', 'fylke'].indexOf(col) > -1;
+                wrap.dataset.retning = current === col ? (retning === 'desc' ? 'asc' : 'desc') : (textCol ? 'asc' : 'desc');
                 nuLoadPeaks(wrap, 0);
             });
 
@@ -399,8 +409,29 @@ class PeakMaps_Peaks_Shortcode {
                 var detailId = row.dataset.detail;
                 if (!detailId) return;
                 var detail = document.getElementById(detailId);
+                if (!detail && row.dataset.d) {
+                    // Built at the first click from the row's data (see render_table()).
+                    var tbl = row.closest('table'), labels = [], items = [];
+                    try { labels = JSON.parse(tbl.dataset.dl || '[]'); items = JSON.parse(row.dataset.d); } catch (x) {}
+                    detail = document.createElement('tr');
+                    detail.className = 'nu-detail-row';
+                    detail.id = detailId;
+                    detail.style.display = 'none';
+                    var td = document.createElement('td'), grid = document.createElement('div');
+                    td.colSpan = 99;
+                    grid.className = 'nu-detail-grid';
+                    items.forEach(function(it) {
+                        var dl = document.createElement('dl'), dt = document.createElement('dt'), dd = document.createElement('dd');
+                        dl.className = 'nu-detail-item';
+                        dt.textContent = labels[it[0]] || '';
+                        dd.innerHTML = it[1];
+                        dl.appendChild(dt); dl.appendChild(dd); grid.appendChild(dl);
+                    });
+                    td.appendChild(grid); detail.appendChild(td);
+                    row.parentNode.insertBefore(detail, row.nextSibling);
+                }
                 if (!detail) return;
-                var isOpen = detail.style.display !== 'none' && detail.style.display !== '';
+                var isOpen = detail.style.display === 'table-row';
                 // Lukk alle opne detaljrader i same tabell
                 var table = row.closest('table');
                 if (table) {
@@ -412,15 +443,20 @@ class PeakMaps_Peaks_Shortcode {
                     });
                 }
                 if (!isOpen) {
-                    detail.style.display = '';
+                    // (The stylesheet hides detail rows; '' left it hidden, so a click never
+                    // showed anything.)
+                    detail.style.display = 'table-row';
                     row.classList.add('nu-row-open');
                 }
             });
         }
 
         function nuTopperFilter(id) {
-            clearTimeout(window._nuFilterTimer);
-            window._nuFilterTimer = setTimeout(function(){
+            // One timer per table: a shared one dropped a change made in one table when
+            // another table's filter was changed within the delay.
+            window._nuFilterTimers = window._nuFilterTimers || {};
+            clearTimeout(window._nuFilterTimers[id]);
+            window._nuFilterTimers[id] = setTimeout(function(){
                 var wrap = document.querySelector('#'+id+' .nu-topper-table-wrap');
                 var form = document.querySelector('#'+id+' .nu-topper-filter');
                 if (form) {
@@ -478,6 +514,7 @@ class PeakMaps_Peaks_Shortcode {
                     sorter:    wrap.dataset.sorter  || 'hoyde_m',
                     retning:   wrap.dataset.retning || 'desc',
                     grense:    wrap.dataset.grense  || 100,
+                    grense0:   wrap.dataset.grense0 || '',
                     kolonner:  wrap.dataset.kolonner|| '',
                     offset:    offset,
                     radnr:     wrap.dataset.radnr  || '0',
@@ -490,7 +527,15 @@ class PeakMaps_Peaks_Shortcode {
             if (window.peakmapsProTopperExtraParams) {
                 Object.assign(params, window.peakmapsProTopperExtraParams(wrap));
             }
-            function done(r) { wrap.style.opacity = '1'; if (r && r.success) { wrap.innerHTML = r.data; } }
+            function done(r) {
+                wrap.style.opacity = '1';
+                if (!r || !r.success) return;
+                wrap.innerHTML = r.data;
+                // Paging from the bottom of a long table left the visitor at the bottom of the
+                // new page: bring the table's top back into view when it has scrolled out.
+                var top = wrap.getBoundingClientRect().top;
+                if (top < 0) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
             function get(url, extra) {
                 var q = new URLSearchParams(Object.assign({}, extra || {}, params)).toString();
                 return fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + q, { credentials: 'omit' })
@@ -511,11 +556,12 @@ class PeakMaps_Peaks_Shortcode {
                 .then(done).catch(function() { window._nuRestBlocked = true; viaAjax(); });
         }
         " );
+        endif;
         return ob_get_clean();
     }
 
     /** Rendrer selve tabellen som HTML. */
-    public function render_table( $rows, $total, $kolonner, $klasse = '', $offset = 0, $grense = 100, $radnr = false, $sorter = 'hoyde_m', $retning = 'desc' ) {
+    public function render_table( $rows, $total, $kolonner, $klasse = '', $offset = 0, $grense = 100, $radnr = false, $sorter = 'hoyde_m', $retning = 'desc', $grense0 = 0 ) {
         $labels = $this->column_labels();
 
         if ( ! $rows ) {
@@ -562,29 +608,32 @@ class PeakMaps_Peaks_Shortcode {
         }
         $html .= '</tr></thead><tbody>';
 
-        $all_cols = array_keys( $this->column_labels() );
+        // The detail shown when a row is clicked is built in the browser at the click, from
+        // the row's data-d (its filled-in fields, as [label number, cell HTML]) and the
+        // table's data-dl (the labels, once) — not sent as a hidden row per peak, which made
+        // the page about twice as large.
+        // (Each table its own detail ids — several tables on one page used to share them,
+        // so a click in one could open a row in another — random, as a table reloaded on
+        // its own must not take the ids of another one on the page.)
+        $tid        = (string) wp_rand( 100000, 999999 );
+        $all_cols   = array_keys( $this->column_labels() );
+        $det_labels = array();
+        foreach ( $all_cols as $dcol ) { $det_labels[] = (string) ( $labels[ $dcol ] ?? $dcol ); }
+        $html = str_replace( '<table class="' . $cls . '">', '<table class="' . $cls . '" data-dl="' . esc_attr( wp_json_encode( $det_labels ) ) . '">', $html );
         foreach ( $rows as $i => $r ) {
             $stripe = $i % 2 === 0 ? '' : ' nu-row-odd';
-            $html .= '<tr class="nu-data-row' . $stripe . '" data-detail="nu-det-' . $i . '">';
+            $det    = array();
+            foreach ( $all_cols as $k => $dcol ) {
+                $val = $this->render_cell( $dcol, $r );
+                if ( $val && $val !== '–' ) { $det[] = array( $k, $val ); }
+            }
+            $html .= '<tr class="nu-data-row' . $stripe . '" data-detail="nu-det-' . $tid . '-' . $i . '" data-d="' . esc_attr( wp_json_encode( $det ) ) . '">';
             if ( $radnr ) { $html .= '<td class="nu-radnr-col">' . ( $offset + $i + 1 ) . '</td>'; }
             foreach ( $kolonner as $col ) {
                 $label = esc_attr( $labels[ $col ] ?? $col );
                 $html .= '<td data-label="' . $label . '">' . $this->render_cell( $col, $r ) . '</td>';
             }
             $html .= '</tr>';
-
-            // Skjult detaljrad — vises ved klikk
-            $html .= '<tr class="nu-detail-row" id="nu-det-' . $i . '"><td colspan="99">';
-            $html .= '<div class="nu-detail-grid">';
-            foreach ( $all_cols as $dcol ) {
-                $val = $this->render_cell( $dcol, $r );
-                if ( $val && $val !== '–' ) {
-                    $html .= '<dl class="nu-detail-item"><dt>'
-                           . esc_html( $labels[ $dcol ] ?? $dcol )
-                           . '</dt><dd>' . $val . '</dd></dl>';
-                }
-            }
-            $html .= '</div></td></tr>';
         }
 
         $html .= '</tbody></table></div>';
@@ -656,8 +705,16 @@ class PeakMaps_Peaks_Shortcode {
 
         // Topper per side-velger (høyrejustert) — kun synlig når det faktisk er
         // paginering å styre (dvs. flere elementer enn det som vises nå).
+        // Also shown when the table would page at its own page size ($grense0, the shortcode's
+        // limit) — picking "all" or a size above the total used to remove the selector, with
+        // no way back short of reloading the page.
         $per_page_opts = array( 25, 50, 100, 200, 500, 9999 );
-        if ( $has_pages ) {
+        if ( $grense > 0 && ! in_array( $grense, $per_page_opts, true ) ) {
+            // A limit that isn't in the list (e.g. limit="150") — shown as itself, not as 25.
+            $per_page_opts[] = $grense;
+            sort( $per_page_opts );
+        }
+        if ( $has_pages || ( $grense0 > 0 && $total > $grense0 ) ) {
             $html .= '<div class="nu-per-page">'
                    . '<label style="font-size:12px;color:#888">'
                    . '<select class="nu-per-page-sel" aria-label="' . esc_attr__('Peaks per page','peakmaps') . '" style="height:32px;font-size:13px;border:1px solid #d0ddd0;border-radius:6px;padding:0 26px 0 8px;cursor:pointer">';
@@ -783,7 +840,7 @@ class PeakMaps_Peaks_Shortcode {
 
         $radnr = in_array( (string) ( $params['radnr'] ?? '0' ), array( '1', 'yes', 'ja', 'true', 'on' ), true );
 
-        return $this->render_table( $rows, $total, $kolonner, '', $filters['offset'], $filters['grense'], $radnr, $filters['sorter'], $filters['retning'] );
+        return $this->render_table( $rows, $total, $kolonner, '', $filters['offset'], $filters['grense'], $radnr, $filters['sorter'], $filters['retning'], intval( $params['grense0'] ?? 0 ) );
     }
 
     /** Kilometres from a shortcode attribute / filter field ("7,5" or "7.5") as metres, or ''. */

@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.12.0
+Stable tag: 2.12.3
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -153,6 +153,18 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.12.3 =
+* Peak table: the "peaks per page" selector no longer disappears after choosing "all" (or a size above the number of peaks), which left no way back without reloading the page. A limit that isn't in the list (e.g. `limit="150"`) is shown as itself.
+* Peak table: the municipality and county filters only list places with peaks the table can show; picking one whose peaks were all hidden gave "No peaks found".
+* Peak table: a text column (name, municipality, county) sorts A–Å on the first click. Paging from the bottom of the table brings its top back into view. Filters in two tables on one page no longer cancel each other when changed close together.
+
+= 2.12.2 =
+* The peak table loads faster. The details shown when a row is clicked are built at the click instead of being sent as hidden rows with the page, which makes each table about 30 % smaller. The table script is added once per page instead of once per table, and the municipality and county lists for the filters are cached (cleared whenever peaks change).
+* Clicking a row in the table opens its details again. Several tables on the same page no longer share detail-row ids.
+
+= 2.12.1 =
+* Sharp hand cursor on the map. The browser's own "grab" hand is a small bitmap that Chrome and Edge on Windows enlarge with display scaling, so it looked coarse; the map now uses its own open and closed hand, drawn for normal and high-resolution screens, with the browser's hand as the fallback.
+
 = 2.12.0 =
 * Steepness on the track is now a button among the map's controls on the left: visitors switch the colouring on and off themselves, and their choice is remembered in the browser. The setting ("Steepness button" under Settings → Map → On the map) decides whether maps have the button; the track starts in its normal colour.
 
@@ -183,18 +195,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 = 2.9.94 =
 * Hike maps over several days: a map with `view` and up to four GPX tracks (a track per day) now counts as a hike map too — every peak shown on its own, all tracks shown from the start, and the map zoomed to show them all. Before, the tracks stayed hidden while their peaks sat in a cluster.
 * Fixed: the hike-map setting from 2.9.93 was reset right after the map was set up, so it only partly worked.
-
-= 2.9.93 =
-* A hike map — one GPX track, with the peaks chosen for it (`view`) or only a few peaks — shows every peak on its own from the start instead of gathering them in a cluster that had to be clicked open. The cluster button still gathers them. Overview maps cluster as before.
-* The map shortcode marks maps with `view` (`data-view`), so add-ons can tell a hike map from an overview map.
-
-= 2.9.92 =
-* Peaks list on phones: the ID column no longer breaks the ID letter by letter, which stacked the text down the cell and made every row tall.
-
-= 2.9.91 =
-* A map with several peaks but a single GPX track now treats that track as the map's own, also when it belongs to another of the peaks than the centre peak (loc), or the map has no centre peak: it loads straight away and gets the elevation profile, start and finish — before, it only loaded when its peak was clicked, and the profile never showed.
-
-= 2.9.90 =
-* The settings page is divided into tabs — General, Map, Background maps and Below the map — instead of one long page. All tabs are saved together, the page comes back on the same tab after saving, and a "Settings saved" notice now shows. Add-ons can add their own tabs (`peakmaps_settings_tabs` filter, `peakmaps_settings_tab_{id}` action); sections from older add-ons appear on a "More" tab.
-* The elevation graph colour moved to "Below the map", next to the elevation profile.
-* Shortcode help: the settings overview describes the tabs.

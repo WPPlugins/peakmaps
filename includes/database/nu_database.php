@@ -644,10 +644,13 @@ class PeakMaps_Database {
     }
 
     const CACHE_KEY = 'peakmaps_filter_options';
+    /** The municipality and county lists of the table filters (see distinct_tokens()). */
+    const LISTS_KEY = 'peakmaps_token_lists';
 
     /** Tøm cache for filtervalg + side-cache (kalles ved dataendring). */
     public static function clear_caches() {
         delete_transient( self::CACHE_KEY );
+        delete_transient( self::LISTS_KEY );
         self::purge_page_cache();
     }
 
@@ -699,13 +702,13 @@ class PeakMaps_Database {
     }
 
     /** Returnerer alle unike kommuner i databasen, sortert. */
-    public static function get_kommuner( $scope_fylke = '' ) {
-        return self::distinct_tokens( 'kommune', $scope_fylke ? array( 'fylke', $scope_fylke ) : null );
+    public static function get_kommuner( $scope_fylke = '', $visible_only = false ) {
+        return self::distinct_tokens( 'kommune', $scope_fylke ? array( 'fylke', $scope_fylke ) : null, $visible_only );
     }
 
     /** Returnerer alle unike fylke i databasen, sortert. */
-    public static function get_fylker() {
-        return self::distinct_tokens( 'fylke' );
+    public static function get_fylker( $visible_only = false ) {
+        return self::distinct_tokens( 'fylke', null, $visible_only );
     }
 
     /**
@@ -726,7 +729,25 @@ class PeakMaps_Database {
      *                                bare kommuner som faktisk finnes i et forhåndssatt fylke,
      *                                i stedet for alle kommuner i hele databasen.
      */
-    private static function distinct_tokens( $col, $scope = null ) {
+    private static function distinct_tokens( $col, $scope = null, $visible_only = false ) {
+        // Kept for the rest of the request (a page with three tables asks three times) and in
+        // a transient that clear_caches() empties whenever peaks change.
+        static $memo = array();
+        $key = ( 'fylke' === $col ? 'fylke' : 'kommune' ) . '|' . ( is_array( $scope ) ? $scope[0] . '=' . ( is_array( $scope[1] ) ? implode( ',', $scope[1] ) : (string) $scope[1] ) : '' ) . ( $visible_only ? '|v' : '' );
+        if ( isset( $memo[ $key ] ) ) { return $memo[ $key ]; }
+        $stored = get_transient( self::LISTS_KEY );
+        if ( is_array( $stored ) && isset( $stored[ $key ] ) && is_array( $stored[ $key ] ) ) {
+            return $memo[ $key ] = $stored[ $key ];
+        }
+        $list   = self::distinct_tokens_query( $col, $scope, $visible_only );
+        $stored = is_array( $stored ) && count( $stored ) < 100 ? $stored : array();
+        $stored[ $key ] = $list;
+        set_transient( self::LISTS_KEY, $stored, 12 * HOUR_IN_SECONDS );
+        return $memo[ $key ] = $list;
+    }
+
+    /** distinct_tokens() without the caching. */
+    private static function distinct_tokens_query( $col, $scope = null, $visible_only = false ) {
         global $wpdb;
         $t   = self::table();
         $col = ( $col === 'fylke' ) ? 'fylke' : 'kommune';   // hviteliste kolonnenavn
@@ -738,6 +759,9 @@ class PeakMaps_Database {
             $clause    = self::list_clause( $scope_col, $scope[1] );
             if ( $clause ) { $where = $clause[0]; $params = array_merge( $params, $clause[1] ); }
         }
+        // The table's filters list only what the table can show: a municipality whose peaks
+        // are all hidden gave "No peaks found" when picked.
+        if ( $visible_only ) { $where = '(' . $where . ') AND synlig = 1'; }
         // $col is whitelisted to exactly 'kommune' or 'fylke' above, and $where is either
         // '1=1' or list_clause() output (which binds its values via %s placeholders in
         // $params) — never raw user input. The table name is bound through %i, with $t as the

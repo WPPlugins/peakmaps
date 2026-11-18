@@ -4,6 +4,21 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.93 =
+* A hike map — one GPX track, with the peaks chosen for it (`view`) or only a few peaks — shows every peak on its own from the start instead of gathering them in a cluster that had to be clicked open. The cluster button still gathers them. Overview maps cluster as before.
+* The map shortcode marks maps with `view` (`data-view`), so add-ons can tell a hike map from an overview map.
+
+= 2.9.92 =
+* Peaks list on phones: the ID column no longer breaks the ID letter by letter, which stacked the text down the cell and made every row tall.
+
+= 2.9.91 =
+* A map with several peaks but a single GPX track now treats that track as the map's own, also when it belongs to another of the peaks than the centre peak (loc), or the map has no centre peak: it loads straight away and gets the elevation profile, start and finish — before, it only loaded when its peak was clicked, and the profile never showed.
+
+= 2.9.90 =
+* The settings page is divided into tabs — General, Map, Background maps and Below the map — instead of one long page. All tabs are saved together, the page comes back on the same tab after saving, and a "Settings saved" notice now shows. Add-ons can add their own tabs (`peakmaps_settings_tabs` filter, `peakmaps_settings_tab_{id}` action); sections from older add-ons appear on a "More" tab.
+* The elevation graph colour moved to "Below the map", next to the elevation profile.
+* Shortcode help: the settings overview describes the tabs.
+
 = 2.9.89 =
 * New filter for add-ons: `peakmaps_gpx_stats_store` lets an add-on store its own figures (in its own columns) worked out from the same elevation profile as the peak's ascent and steepness. PeakMaps Pro uses it to describe how steep a hike is in its difficulty box.
 

@@ -238,3 +238,20 @@
 }
 .leaflet-bar a.nu-slope-btn svg { display: block; }
 .leaflet-bar a.nu-slope-btn.nu-slope-active { background: #e9f7ef; color: #1e7d4f; }
+
+/* The hand for moving the map. The browser's own "grab" hand is a small bitmap that Chrome
+   and Edge on Windows blow up with display scaling (125–200 %), so it looks coarse. Our own
+   hand, drawn at 1× and 2×, stays sharp; the browser's is the fallback. Hotspot at the palm. */
+.nu-map-container .leaflet-grab:not(.leaflet-crosshair) {
+    cursor: url(../img/cursor-grab.png) 15 14, grab;
+    cursor: -webkit-image-set(url(../img/cursor-grab.png) 1x, url(../img/cursor-grab-2x.png) 2x) 15 14, grab;
+    cursor: image-set(url(../img/cursor-grab.png) 1x, url(../img/cursor-grab-2x.png) 2x) 15 14, grab;
+}
+/* (Leaflet puts .leaflet-dragging on <body> while dragging.) */
+.leaflet-dragging .nu-map-container .leaflet-grab,
+.leaflet-dragging .nu-map-container .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .nu-map-container .leaflet-marker-draggable {
+    cursor: url(../img/cursor-grabbing.png) 15 16, grabbing;
+    cursor: -webkit-image-set(url(../img/cursor-grabbing.png) 1x, url(../img/cursor-grabbing-2x.png) 2x) 15 16, grabbing;
+    cursor: image-set(url(../img/cursor-grabbing.png) 1x, url(../img/cursor-grabbing-2x.png) 2x) 15 16, grabbing;
+}
