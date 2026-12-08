@@ -4,6 +4,10 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.94 =
+* Hike maps over several days: a map with `view` and up to four GPX tracks (a track per day) now counts as a hike map too — every peak shown on its own, all tracks shown from the start, and the map zoomed to show them all. Before, the tracks stayed hidden while their peaks sat in a cluster.
+* Fixed: the hike-map setting from 2.9.93 was reset right after the map was set up, so it only partly worked.
+
 = 2.9.93 =
 * A hike map — one GPX track, with the peaks chosen for it (`view`) or only a few peaks — shows every peak on its own from the start instead of gathering them in a cluster that had to be clicked open. The cluster button still gathers them. Overview maps cluster as before.
 * The map shortcode marks maps with `view` (`data-view`), so add-ons can tell a hike map from an overview map.

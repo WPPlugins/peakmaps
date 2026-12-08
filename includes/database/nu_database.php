@@ -890,7 +890,8 @@ class PeakMaps_Database {
         $clean = array(
             'name'        => sanitize_text_field(  $data['name']        ?? '' ),
             'link_url'    => esc_url_raw(           $data['link_url']    ?? '' ),
-            'position'    => sanitize_text_field(  $data['position']    ?? '' ),
+            // Decimal degrees ("59.59036, 5.77685", as copied from a map app) become UTM.
+            'position'    => class_exists( 'PeakMaps_Gpx_Stats' ) ? PeakMaps_Gpx_Stats::normalize_position( sanitize_text_field( $data['position'] ?? '' ) ) : sanitize_text_field( $data['position'] ?? '' ),
             'gpx_url'     => esc_url_raw(           $data['gpx_url']     ?? '' ),
             'hoyde_tekst' => sanitize_text_field(  $data['hoyde_tekst'] ?? '' ),
             'hoyde_m'     => self::parse_elevation( $data['hoyde_tekst'] ?? '' ),

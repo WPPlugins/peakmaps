@@ -9,6 +9,7 @@
  *   "32V 355200 6631132"     explicit zone (peakbook style) – band letter ignored
  *   "32 355200 6631132"      explicit zone, no band letter
  *   "33N 355200, 6731132"    explicit zone, comma between the two numbers
+ *   "59.59036, 5.77685"      latitude, longitude in decimal degrees
  *
  * Norway is always northern hemisphere, so only the zone NUMBER affects the
  * projection (the band letter is parsed only to detect/skip the zone token).
@@ -34,6 +35,16 @@
 
 		var s = String(raw == null ? '' : raw).trim();
 		if (!s) { return null; }
+
+		// Latitude, longitude in decimal degrees ("59.59036, 5.77685", as copied from a
+		// map app) — same rule as PeakMaps_Gpx_Stats::degrees_latlon(): both numbers need
+		// a decimal point and must fit as degrees; longitude first is turned round.
+		var dm = s.match(/^(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/);
+		if (dm) {
+			var da = parseFloat(dm[1]), db = parseFloat(dm[2]), dt;
+			if (Math.abs(da) > 90 || (Math.abs(db) > Math.abs(da) && Math.abs(db) <= 90)) { dt = da; da = db; db = dt; }
+			if (Math.abs(da) <= 90 && Math.abs(db) <= 180) { return L.latLng(da, db); }
+		}
 
 		var zone = defaultZone();
 

@@ -716,6 +716,8 @@ class PeakMaps_Gpx_Stats {
     public static function position_latlon( $raw ) {
         $s = trim( (string) $raw );
         if ( '' === $s ) { return null; }
+        $deg = self::degrees_latlon( $s );
+        if ( $deg ) { return $deg; }
         $zone = (int) PeakMaps_Database::setting( 'utm_zone', '33' );
         if ( $zone < 1 || $zone > 60 ) { $zone = 33; }
         if ( preg_match( '/^(\d{1,2})\s*([C-X])?(?=[\s,])[\s,]+(.*)$/i', $s, $m ) ) {
@@ -728,6 +730,86 @@ class PeakMaps_Gpx_Stats {
         ) );
         if ( count( $nums ) < 2 ) { return null; }
         return self::utm_to_latlon( (float) $nums[0], (float) $nums[1], $zone );
+    }
+
+    /**
+     * Latitude and longitude in decimal degrees, as a map app copies them ("59.59036, 5.77685"),
+     * as array( lat, lon ), or null for anything else. Both numbers need a decimal point and
+     * must fit as degrees, so a UTM position is never mistaken for one. Longitude first
+     * ("5.77685, 59.59036") is turned round when only that order fits Norway's side of the
+     * globe (latitude above the longitude).
+     * Read as UTM, such a position put the peak thousands of km away from its track.
+     */
+    public static function degrees_latlon( $raw ) {
+        if ( ! preg_match( '/^\s*(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)\s*$/', (string) $raw, $m ) ) {
+            return null;
+        }
+        $a = (float) $m[1];
+        $b = (float) $m[2];
+        if ( abs( $a ) > 90 || ( abs( $b ) > abs( $a ) && abs( $b ) <= 90 ) ) {
+            $t = $a; $a = $b; $b = $t;
+        }
+        if ( abs( $a ) > 90 || abs( $b ) > 180 ) { return null; }
+        return array( $a, $b );
+    }
+
+    /**
+     * A position typed as decimal degrees, stored as "easting, northing" in the site's UTM
+     * zone like every other position (so it reads the same in the admin list, exports and
+     * imports). Anything else is returned unchanged.
+     */
+    public static function normalize_position( $raw ) {
+        $deg = self::degrees_latlon( $raw );
+        if ( ! $deg || $deg[0] < 0 ) { return $raw; }   // UTM here is northern hemisphere only
+        $zone = (int) PeakMaps_Database::setting( 'utm_zone', '33' );
+        if ( $zone < 1 || $zone > 60 ) { $zone = 33; }
+        $u = self::latlon_to_utm( $deg[0], $deg[1], $zone );
+        return round( $u[0] ) . ', ' . round( $u[1] );
+    }
+
+    /**
+     * Latitude/longitude to UTM easting and northing (WGS84, northern hemisphere) in the
+     * given zone — a direct port of LatLon2UTM in assets/js/L.LatLng.UTM.js, the inverse
+     * of utm_to_latlon() below.
+     */
+    public static function latlon_to_utm( $lat, $lon, $zone ) {
+        $pi  = 3.14159265358979;
+        $a   = 6378137.0;
+        $b   = 6356752.314;
+        $k0  = 0.9996;
+        $phi = $lat / 180 * $pi;
+        $l   = $lon / 180 * $pi - ( 6 * $zone - 183 ) / 180 * $pi;
+
+        $ep2 = ( $a * $a - $b * $b ) / ( $b * $b );
+        $c   = cos( $phi );
+        $nu2 = $ep2 * $c * $c;
+        $n   = $a * $a / ( $b * sqrt( 1 + $nu2 ) );
+        $t   = tan( $phi );
+        $t2  = $t * $t;
+        $l3c = 1 - $t2 + $nu2;
+        $l4c = 5 - $t2 + 9 * $nu2 + 4 * ( $nu2 * $nu2 );
+        $l5c = 5 - 18 * $t2 + ( $t2 * $t2 ) + 14 * $nu2 - 58 * $t2 * $nu2;
+        $l6c = 61 - 58 * $t2 + ( $t2 * $t2 ) + 270 * $nu2 - 330 * $t2 * $nu2;
+        $l7c = 61 - 479 * $t2 + 179 * ( $t2 * $t2 ) - ( $t2 * $t2 * $t2 );
+        $l8c = 1385 - 3111 * $t2 + 543 * ( $t2 * $t2 ) - ( $t2 * $t2 * $t2 );
+
+        $n_  = 0.0016792204056685965;
+        $arc = 6367444.657 * ( 1 + pow( $n_, 2 ) / 4 + pow( $n_, 4 ) / 64 ) * ( $phi
+            + ( -3 * $n_ / 2 + 9 * pow( $n_, 3 ) / 16 - 3 * pow( $n_, 5 ) / 32 ) * sin( 2 * $phi )
+            + ( 15 * pow( $n_, 2 ) / 16 - 15 * pow( $n_, 4 ) / 32 ) * sin( 4 * $phi )
+            + ( -35 * pow( $n_, 3 ) / 48 + 105 * pow( $n_, 5 ) / 256 ) * sin( 6 * $phi )
+            + ( 315 * pow( $n_, 4 ) / 512 ) * sin( 8 * $phi ) );
+
+        $x = $n * $c * $l
+           + $n / 6 * pow( $c, 3 ) * $l3c * pow( $l, 3 )
+           + $n / 120 * pow( $c, 5 ) * $l5c * pow( $l, 5 )
+           + $n / 5040 * pow( $c, 7 ) * $l7c * pow( $l, 7 );
+        $y = $arc
+           + $t / 2 * $n * pow( $c, 2 ) * pow( $l, 2 )
+           + $t / 24 * $n * pow( $c, 4 ) * $l4c * pow( $l, 4 )
+           + $t / 720 * $n * pow( $c, 6 ) * $l6c * pow( $l, 6 )
+           + $t / 40320 * $n * pow( $c, 8 ) * $l8c * pow( $l, 8 );
+        return array( $x * $k0 + 500000, $y * $k0 );
     }
 
     /**

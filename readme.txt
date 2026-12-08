@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.12.3
+Stable tag: 2.12.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -153,6 +153,9 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.12.4 =
+* A peak's position can be given as latitude and longitude in decimal degrees, as copied from a map app ("59.59036, 5.77685"). It is converted to UTM in the site's zone when the peak is saved. Before, such a position was read as UTM, which put the peak thousands of km away from its GPX track; maps and the track checks now also read one already stored that way.
+
 = 2.12.3 =
 * Peak table: the "peaks per page" selector no longer disappears after choosing "all" (or a size above the number of peaks), which left no way back without reloading the page. A limit that isn't in the list (e.g. `limit="150"`) is shown as itself.
 * Peak table: the municipality and county filters only list places with peaks the table can show; picking one whose peaks were all hidden gave "No peaks found".
@@ -191,7 +194,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 = 2.9.95 =
 * The add-on hook for the elevation profile's highest point (`peakmapsProElevSummit`) also gets every peak on the map with its registered height and position, so on a hike over several peaks the right summit can be chosen (PeakMaps Pro: the highest one the track passes, not the centre peak).
-
-= 2.9.94 =
-* Hike maps over several days: a map with `view` and up to four GPX tracks (a track per day) now counts as a hike map too — every peak shown on its own, all tracks shown from the start, and the map zoomed to show them all. Before, the tracks stayed hidden while their peaks sat in a cluster.
-* Fixed: the hike-map setting from 2.9.93 was reset right after the map was set up, so it only partly worked.

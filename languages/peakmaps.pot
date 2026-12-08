@@ -1028,7 +1028,10 @@ msgid "All peaks (no filter set)"
 msgstr ""
 
 #: includes/admin/nu_peaks_admin.php
-msgid "<code>\"no\"</code> hides the peak markers while still drawing the GPX track — use it to show just the route, with no pin. <code>\"yes\"</code> forces markers on."
+msgid ""
+"<code>\"no\"</code> hides the peak markers while still drawing the GPX track"
+" — use it to show just the route, with no pin. <code>\"yes\"</code> forces "
+"markers on."
 msgstr ""
 
 #: includes/admin/nu_peaks_admin.php
@@ -1036,7 +1039,9 @@ msgid "Show a marker where the track is drawn"
 msgstr ""
 
 #: includes/admin/nu_peaks_admin.php
-msgid "On by default. Turn off for tracks that aren't really a peak, to draw the route without a pin."
+msgid ""
+"On by default. Turn off for tracks that aren't really a peak, to draw the "
+"route without a pin."
 msgstr ""
 
 #: includes/admin/nu_peaks_admin.php
@@ -1067,7 +1072,9 @@ msgid "The link does not point to a readable GPX file."
 msgstr ""
 
 #, php-format
-msgid "The track never comes closer to the peak than %s. Check that the right GPX file and position are set."
+msgid ""
+"The track never comes closer to the peak than %s. Check that the right GPX "
+"file and position are set."
 msgstr ""
 
 msgid "Min. length (km)"
@@ -1085,10 +1092,14 @@ msgstr ""
 msgid "Min./max. length"
 msgstr ""
 
-msgid "Only tracks at least X km long (decimals allowed: <code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
+msgid ""
+"Only tracks at least X km long (decimals allowed: "
+"<code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
 msgstr ""
 
-msgid "Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes under 10 km."
+msgid ""
+"Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes"
+" under 10 km."
 msgstr ""
 
 msgid "The file was read from this site's own folder."
@@ -1105,7 +1116,9 @@ msgstr ""
 msgid "The server got HTTP %1$s (%2$s)."
 msgstr ""
 
-msgid "That is a web page, not the file — often a security check or bot protection at the web host."
+msgid ""
+"That is a web page, not the file — often a security check or bot protection "
+"at the web host."
 msgstr ""
 
 #, php-format
@@ -1115,10 +1128,14 @@ msgstr ""
 msgid "Steepness — colour the elevation profile by gradient"
 msgstr ""
 
-msgid "Start and finish — mark where the track starts and ends (maps with a single track)"
+msgid ""
+"Start and finish — mark where the track starts and ends (maps with a single "
+"track)"
 msgstr ""
 
-msgid "Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of ascent (Naismith’s rule)."
+msgid ""
+"Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of "
+"ascent (Naismith’s rule)."
 msgstr ""
 
 msgid "h"
@@ -1139,7 +1156,12 @@ msgstr ""
 msgid "Hide distance markers and direction"
 msgstr ""
 
-msgid "On a map with a single GPX track, the map zooms to show the whole track once it has loaded (unless the visitor has already moved the map). On a map with several tracks the start zoom is kept. <code>\"no\"</code> never zooms to the track; <code>\"yes\"</code> also zooms to the track of the peak in <code>loc</code> on a map with several tracks."
+msgid ""
+"On a map with a single GPX track, the map zooms to show the whole track once"
+" it has loaded (unless the visitor has already moved the map). On a map with"
+" several tracks the start zoom is kept. <code>\"no\"</code> never zooms to "
+"the track; <code>\"yes\"</code> also zooms to the track of the peak in "
+"<code>loc</code> on a map with several tracks."
 msgstr ""
 
 msgid "auto"
@@ -1148,7 +1170,9 @@ msgstr ""
 msgid "Below the map"
 msgstr ""
 
-msgid "What a map with a GPX track shows underneath: the elevation profile, and the figures on the line above it."
+msgid ""
+"What a map with a GPX track shows underneath: the elevation profile, and the"
+" figures on the line above it."
 msgstr ""
 
 msgid "Figures above the profile"
@@ -1169,16 +1193,27 @@ msgstr ""
 msgid "Walking time (estimated: 5 km/h plus 1 hour per 600 m of ascent)"
 msgstr ""
 
-msgid "With everything switched off, the line above the profile is not shown at all."
+msgid ""
+"With everything switched off, the line above the profile is not shown at "
+"all."
 msgstr ""
 
-msgid "Possible: name, elevation, length, ascent, municipality, county, visited, id, position, gpx, link. Length and ascent are worked out from each peak's GPX file when it is saved. The name column already links to the peak, so <code>link</code> (a separate \"Read more\" column) is off by default — add it explicitly if you want it."
+msgid ""
+"Possible: name, elevation, length, ascent, municipality, county, visited, "
+"id, position, gpx, link. Length and ascent are worked out from each peak's "
+"GPX file when it is saved. The name column already links to the peak, so "
+"<code>link</code> (a separate \"Read more\" column) is off by default — add "
+"it explicitly if you want it."
 msgstr ""
 
-msgid "Which individual fields show in the filter row — comma-separated, any subset of: search, municipality, county, height, length. The filter row itself only appears when at least one is set."
+msgid ""
+"Which individual fields show in the filter row — comma-separated, any subset"
+" of: search, municipality, county, height, length. The filter row itself "
+"only appears when at least one is set."
 msgstr ""
 
-msgid "A GPX download link on this line is available with the PeakMaps Pro add-on."
+msgid ""
+"A GPX download link on this line is available with the PeakMaps Pro add-on."
 msgstr ""
 
 msgid "General"
@@ -1214,18 +1249,30 @@ msgstr ""
 msgid "What is there"
 msgstr ""
 
-msgid "Language, UTM zone for positions, date format of the Visited field, whether hidden peaks show on maps and in tables, and the small «Powered by PeakMaps» credit."
+msgid ""
+"Language, UTM zone for positions, date format of the Visited field, whether "
+"hidden peaks show on maps and in tables, and the small «Powered by PeakMaps»"
+" credit."
 msgstr ""
 
-msgid "Size, start zoom and cluster radius; track colour, line width (overridden per map in the block, or in a shortcode with <code>line=\"5\"</code>) and marker; and what the map shows: clusters, GPX tracks, markers, start and finish, the fullscreen button, high-resolution «F» files and the scale bar."
+msgid ""
+"Size, start zoom and cluster radius; track colour, line width (overridden "
+"per map in the block, or in a shortcode with <code>line=\"5\"</code>) and "
+"marker; and what the map shows: clusters, GPX tracks, markers, start and "
+"finish, the fullscreen button, high-resolution «F» files and the scale bar."
 msgstr ""
 
-msgid "The elevation profile, its colour and steepness colours, and which figures show on the line above it: lowest and highest point, ascent, descent, length and estimated walking time."
+msgid ""
+"The elevation profile, its colour and steepness colours, and which figures "
+"show on the line above it: lowest and highest point, ascent, descent, length"
+" and estimated walking time."
 msgstr ""
 
 #: assets/src/nu_script.js
 #, php-format
-msgid "Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of ascent (Naismith’s rule)."
+msgid ""
+"Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of "
+"ascent (Naismith’s rule)."
 msgstr ""
 
 msgid "Peaks — mark the peaks the track passes in the elevation profile"
@@ -1239,5 +1286,12 @@ msgstr ""
 msgid "Hide steepness on the track"
 msgstr ""
 
-msgid "Steepness button — a button on the map that colours the track by gradient, with a small legend (the map's own track)"
+msgid ""
+"Steepness button — a button on the map that colours the track by gradient, "
+"with a small legend (the map's own track)"
+msgstr ""
+
+msgid ""
+"Latitude and longitude in decimal degrees, as copied from a map app (e.g. "
+"«59.59036, 5.77685»), are converted to UTM when saved."
 msgstr ""

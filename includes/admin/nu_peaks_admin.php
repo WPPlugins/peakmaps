@@ -242,7 +242,7 @@ class PeakMaps_Peaks_Admin {
                     <td><input type="text" id="nu-f-fylke" class="regular-text"></td></tr>
                 <tr><th><label for="nu-f-pos"><?php esc_html_e('Position','peakmaps'); ?> (UTM: <strong><?php esc_html_e('East, North','peakmaps'); ?></strong>)</label></th>
                     <td><input type="text" id="nu-f-pos" placeholder="423456, 6732886" class="regular-text">
-                        <p style="margin:3px 0 0;font-size:11px;color:#888"><?php esc_html_e('Order: East (E) first, then North (N), e.g. «423456, 6732886» — in the global default UTM zone. Override per peak with a zone prefix, e.g. «32V 355200 6631132».','peakmaps'); ?></p></td></tr>
+                        <p style="margin:3px 0 0;font-size:11px;color:#888"><?php esc_html_e('Order: East (E) first, then North (N), e.g. «423456, 6732886» — in the global default UTM zone. Override per peak with a zone prefix, e.g. «32V 355200 6631132».','peakmaps'); ?> <?php esc_html_e('Latitude and longitude in decimal degrees, as copied from a map app (e.g. «59.59036, 5.77685»), are converted to UTM when saved.','peakmaps'); ?></p></td></tr>
                 <tr><th><label for="nu-f-link"><?php esc_html_e('Link (URL)','peakmaps'); ?></label></th>
                     <td><input type="url" id="nu-f-link" class="regular-text" placeholder="https://"></td></tr>
                 <tr><th><label for="nu-f-gpx"><?php esc_html_e('GPX file (URL)','peakmaps'); ?></label></th>
