@@ -42,7 +42,14 @@
 		var dm = s.match(/^(-?\d{1,3}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/);
 		if (dm) {
 			var da = parseFloat(dm[1]), db = parseFloat(dm[2]), dt;
-			if (Math.abs(da) > 90 || (Math.abs(db) > Math.abs(da) && Math.abs(db) <= 90)) { dt = da; da = db; db = dt; }
+			if (Math.abs(da) > 90) {
+				dt = da; da = db; db = dt;
+			} else if (Math.abs(db) > Math.abs(da) && Math.abs(db) <= 90) {
+				// Both fit as latitude: turn round only when that puts the point near the
+				// site's UTM zone and the typed order doesn't (zone 33 → within 40° of 15°E).
+				var cm = 6 * defaultZone() - 183;
+				if (Math.abs(db - cm) > 40 && Math.abs(da - cm) <= 40) { dt = da; da = db; db = dt; }
+			}
 			if (Math.abs(da) <= 90 && Math.abs(db) <= 180) { return L.latLng(da, db); }
 		}
 

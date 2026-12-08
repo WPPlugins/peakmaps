@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.12.4
+Stable tag: 2.12.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -153,6 +153,10 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.12.5 =
+* Positions in decimal degrees: longitude-first order is only turned round when it fits the site's UTM zone, so a peak in e.g. Iran or Spain is never "corrected" the wrong way.
+* Uninstall now also removes the cached filter lists.
+
 = 2.12.4 =
 * A peak's position can be given as latitude and longitude in decimal degrees, as copied from a map app ("59.59036, 5.77685"). It is converted to UTM in the site's zone when the peak is saved. Before, such a position was read as UTM, which put the peak thousands of km away from its GPX track; maps and the track checks now also read one already stored that way.
 
@@ -191,6 +195,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 = 2.9.96 =
 * A GPX file on this site that is replaced by a new file with the same name — or gets a detailed «F» file next to it, or loses one — is now noticed by its size and time when the peaks list is opened, and the length, ascent and steepness of its peaks are worked out again automatically. Before, that needed the "Recalculate length and ascent" bulk action, which is still there for GPX files on other sites. (New column `gpx_file_sig`; existing peaks just get their file recorded, with no recalculation of everything at once.)
-
-= 2.9.95 =
-* The add-on hook for the elevation profile's highest point (`peakmapsProElevSummit`) also gets every peak on the map with its registered height and position, so on a hike over several peaks the right summit can be chosen (PeakMaps Pro: the highest one the track passes, not the centre peak).

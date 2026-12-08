@@ -735,9 +735,10 @@ class PeakMaps_Gpx_Stats {
     /**
      * Latitude and longitude in decimal degrees, as a map app copies them ("59.59036, 5.77685"),
      * as array( lat, lon ), or null for anything else. Both numbers need a decimal point and
-     * must fit as degrees, so a UTM position is never mistaken for one. Longitude first
-     * ("5.77685, 59.59036") is turned round when only that order fits Norway's side of the
-     * globe (latitude above the longitude).
+     * must fit as degrees, so a UTM position is never mistaken for one.
+     * Longitude first ("5.77685, 59.59036") is turned round when the first number can't be
+     * a latitude, or when both fit as latitudes and only the turned-round order lies within
+     * 40 degrees of the site's UTM zone (so a peak in Iran or Spain is never "corrected").
      * Read as UTM, such a position put the peak thousands of km away from its track.
      */
     public static function degrees_latlon( $raw ) {
@@ -746,8 +747,15 @@ class PeakMaps_Gpx_Stats {
         }
         $a = (float) $m[1];
         $b = (float) $m[2];
-        if ( abs( $a ) > 90 || ( abs( $b ) > abs( $a ) && abs( $b ) <= 90 ) ) {
+        if ( abs( $a ) > 90 ) {
             $t = $a; $a = $b; $b = $t;
+        } elseif ( abs( $b ) > abs( $a ) && abs( $b ) <= 90 ) {
+            $zone = (int) PeakMaps_Database::setting( 'utm_zone', '33' );
+            if ( $zone < 1 || $zone > 60 ) { $zone = 33; }
+            $cm = 6 * $zone - 183;   // the zone's central meridian
+            if ( abs( $b - $cm ) > 40 && abs( $a - $cm ) <= 40 ) {
+                $t = $a; $a = $b; $b = $t;
+            }
         }
         if ( abs( $a ) > 90 || abs( $b ) > 180 ) { return null; }
         return array( $a, $b );

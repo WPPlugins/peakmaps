@@ -4,6 +4,9 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.95 =
+* The add-on hook for the elevation profile's highest point (`peakmapsProElevSummit`) also gets every peak on the map with its registered height and position, so on a hike over several peaks the right summit can be chosen (PeakMaps Pro: the highest one the track passes, not the centre peak).
+
 = 2.9.94 =
 * Hike maps over several days: a map with `view` and up to four GPX tracks (a track per day) now counts as a hike map too — every peak shown on its own, all tracks shown from the start, and the map zoomed to show them all. Before, the tracks stayed hidden while their peaks sat in a cluster.
 * Fixed: the hike-map setting from 2.9.93 was reset right after the map was set up, so it only partly worked.

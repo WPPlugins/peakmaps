@@ -20,6 +20,8 @@ delete_option( 'peakmaps_license' );
 
 // 2) Cache-transients.
 delete_transient( 'peakmaps_nb_collation' );
+delete_transient( 'peakmaps_filter_options' );
+delete_transient( 'peakmaps_token_lists' );
 
 // GPX-cache: transients med prefiks peakmaps_gpx_ (både verdi og timeout).
 $peakmaps_like_value   = $wpdb->esc_like( '_transient_peakmaps_gpx_' ) . '%';
