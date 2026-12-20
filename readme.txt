@@ -4,7 +4,7 @@ Tags: maps, leaflet, hiking, gpx, peaks
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.12.5
+Stable tag: 2.13.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -62,7 +62,7 @@ Add peaks to your own dedicated database, attach GPX tracks, and PeakMaps takes 
 = 🌍 Built for real-world use =
 
 * Works via **Gutenberg blocks** (with live editor preview) or classic **shortcodes** (`[peakmaps_map]` and `[peakmaps_table]`).
-* **Norwegian Bokmål translation** included; standard WordPress i18n for adding more languages.
+* **Norwegian Bokmål and Spanish translations** included (chosen automatically, or under Settings → General → Language); standard WordPress i18n for adding more languages.
 * Automatic **cache clearing** on settings changes, compatible with WP Rocket, W3 Total Cache, WP Super Cache, LiteSpeed Cache, and WP-Optimize.
 * Assets load only on pages that actually contain a map or table.
 
@@ -153,6 +153,9 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 == Changelog ==
 
+= 2.13.0 =
+* Spanish (español) translation included, and "Spanish" as a choice under Settings → General → Language. The map's own texts, the admin, numbers (decimal comma) and A–Z sorting follow the chosen language; with "Automatic", a Spanish site gets it by itself unless WordPress has a Spanish language pack for PeakMaps.
+
 = 2.12.5 =
 * Positions in decimal degrees: longitude-first order is only turned round when it fits the site's UTM zone, so a peak in e.g. Iran or Spain is never "corrected" the wrong way.
 * Uninstall now also removes the cached filter lists.
@@ -192,6 +195,3 @@ No. PeakMaps is completely free, with no locked features, limits, or license req
 
 = 2.9.97 =
 * The estimated walking time under the elevation profile follows a walking-time rule an add-on sets in the map settings (`walk_kmh`, `walk_climb_m` — PeakMaps Pro's difficulty limits); 5 km/h plus 1 hour per 600 m of ascent as before otherwise.
-
-= 2.9.96 =
-* A GPX file on this site that is replaced by a new file with the same name — or gets a detailed «F» file next to it, or loses one — is now noticed by its size and time when the peaks list is opened, and the length, ascent and steepness of its peaks are worked out again automatically. Before, that needed the "Recalculate length and ascent" bulk action, which is still there for GPX files on other sites. (New column `gpx_file_sig`; existing peaks just get their file recorded, with no recalculation of everything at once.)

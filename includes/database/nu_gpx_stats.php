@@ -877,12 +877,16 @@ class PeakMaps_Gpx_Stats {
 
     /**
      * A number formatted the same way as the elevation profile under the map does it:
-     * Norwegian separators when PeakMaps runs in Norwegian (also when only the plugin's own
-     * language setting says so), otherwise the site locale's.
+     * Norwegian or Spanish separators when PeakMaps runs in that language (also when only the
+     * plugin's own language setting says so), otherwise the site locale's.
      */
     public static function num( $v, $decimals = 0 ) {
-        if ( function_exists( 'peakmaps_js_locale_is_no' ) && peakmaps_js_locale_is_no() ) {
+        $lang = function_exists( 'peakmaps_active_lang' ) ? peakmaps_active_lang() : '';
+        if ( 'nb' === $lang ) {
             return number_format( (float) $v, $decimals, ',', "\u{00A0}" );
+        }
+        if ( 'es' === $lang ) {
+            return number_format( (float) $v, $decimals, ',', '.' );
         }
         return number_format_i18n( (float) $v, $decimals );
     }

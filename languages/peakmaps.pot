@@ -760,6 +760,9 @@ msgstr ""
 msgid "Norwegian (Bokmål)"
 msgstr ""
 
+msgid "Spanish (Español)"
+msgstr ""
+
 msgid "Unique. Used as the <code>loc</code> parameter."
 msgstr ""
 

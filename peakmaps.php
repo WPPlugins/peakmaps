@@ -5,7 +5,7 @@
  * Description: Map plugin with GPX tracks, markers, elevation profile, and its own peak database.
  * Author:      consigno
  * Author URI:  https://consigno.no
- * Version:     2.12.5
+ * Version:     2.13.0
  * Requires at least: 6.2
  * Requires PHP: 7.4
  * Text Domain: peakmaps
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'PEAKMAPS_VERSION',    '2.12.5' );
+define( 'PEAKMAPS_VERSION',    '2.13.0' );
 define( 'PEAKMAPS_URL',        plugin_dir_url( __FILE__ ) );
 define( 'PEAKMAPS_PATH',       plugin_dir_path( __FILE__ ) );
 define( 'PEAKMAPS_ASSETS_URL', PEAKMAPS_URL . 'assets/' );
@@ -26,13 +26,40 @@ define( 'PEAKMAPS_ASSETS_URL', PEAKMAPS_URL . 'assets/' );
 define( 'PEAKMAPS_SETTINGS_TABS', 1 );
 
 /**
- * Forced plugin language from the settings page ('auto' | 'nb_NO' | 'en_US').
+ * Forced plugin language from the settings page ('auto' | 'nb_NO' | 'es_ES' | 'en_US').
  * 'auto' follows the WordPress site/user locale as normal.
  */
 function peakmaps_plugin_lang() {
     $opts = get_option( 'peakmaps_kart_defaults', array() );
     $lang = isset( $opts['plugin_lang'] ) ? $opts['plugin_lang'] : 'auto';
-    return in_array( $lang, array( 'nb_NO', 'en_US' ), true ) ? $lang : 'auto';
+    return in_array( $lang, array( 'nb_NO', 'es_ES', 'en_US' ), true ) ? $lang : 'auto';
+}
+
+/**
+ * The language PeakMaps actually runs in: 'nb' (Norwegian Bokmål), 'es' (Spanish), 'en'
+ * (English, the source language) or 'other' (automatic, and a site language PeakMaps has no
+ * bundled translation for — WordPress's own language packs apply there, if any).
+ */
+function peakmaps_active_lang() {
+    $forced = peakmaps_plugin_lang();
+    if ( 'nb_NO' === $forced ) { return 'nb'; }
+    if ( 'es_ES' === $forced ) { return 'es'; }
+    if ( 'en_US' === $forced ) { return 'en'; }
+    // auto: follow the site (or, in the admin, the user's) language.
+    $loc = determine_locale();
+    if ( 0 === strpos( $loc, 'nb' ) || 0 === strpos( $loc, 'nn' ) || 0 === strpos( $loc, 'no' ) ) { return 'nb'; }
+    if ( 0 === strpos( $loc, 'es' ) ) { return 'es'; }
+    return ( 0 === strpos( $loc, 'en' ) ) ? 'en' : 'other';
+}
+
+/**
+ * True when the bundled Spanish translation should be loaded although the language is only
+ * followed automatically: the site runs in a Spanish locale (es_ES, es_MX …) and WordPress has
+ * no language pack of its own for PeakMaps in that locale.
+ */
+function peakmaps_auto_uses_bundled_es( $domain = 'peakmaps' ) {
+    if ( 'auto' !== peakmaps_plugin_lang() || 'es' !== peakmaps_active_lang() ) { return false; }
+    return ! file_exists( WP_LANG_DIR . '/plugins/' . $domain . '-' . determine_locale() . '.mo' );
 }
 
 // Override the locale for our text domain when a specific language is chosen.
@@ -50,14 +77,16 @@ add_filter( 'plugin_locale', function( $locale, $domain ) {
  * translation loading, which determines the locale from the site language and
  * would otherwise load the Bokmål .mo regardless of the plugin_locale filter.
  *   - en_US (English is the source language): return '' so no .mo loads → source strings.
- *   - nb_NO: force the Bokmål .mo.
- *   - auto: leave WordPress's normal resolution untouched.
+ *   - nb_NO / es_ES: force the bundled Bokmål / Spanish .mo.
+ *   - auto: leave WordPress's normal resolution untouched (except for a Spanish site
+ *     without a WordPress language pack, which gets the bundled Spanish .mo).
  */
 add_filter( 'load_textdomain_mofile', function( $mofile, $domain ) {
     if ( 'peakmaps' === $domain ) {
         $forced = peakmaps_plugin_lang();
         if ( 'en_US' === $forced ) { return ''; }
         if ( 'nb_NO' === $forced ) { return PEAKMAPS_PATH . 'languages/peakmaps-nb_NO.mo'; }
+        if ( 'es_ES' === $forced || peakmaps_auto_uses_bundled_es() ) { return PEAKMAPS_PATH . 'languages/peakmaps-es_ES.mo'; }
     }
     return $mofile;
 }, 10, 2 );
@@ -65,11 +94,25 @@ add_filter( 'load_textdomain_mofile', function( $mofile, $domain ) {
 function peakmaps_load_textdomain() {
     // WordPress loads plugin translations automatically since 4.6 for plugins hosted
     // on wordpress.org (our minimum supported version is 5.8), so load_plugin_textdomain()
-    // is not needed here. The plugin_locale and load_textdomain_mofile filters above already
-    // do the actual work of forcing the right .mo file (or none, for English) regardless of
-    // what triggers the load. We just need to clear a stale translation if English is forced.
+    // is not needed for the normal case. The plugin_locale and load_textdomain_mofile filters
+    // above do the actual work of forcing the right .mo file (or none, for English) regardless
+    // of what triggers the load. We just need to clear a stale translation if English is forced,
+    // and to load the bundled file ourselves when a language is forced (or Spanish is followed
+    // without a language pack): WordPress would not look for it by itself, e.g. on a site whose
+    // own language is English.
     if ( 'en_US' === peakmaps_plugin_lang() ) {
         unload_textdomain( 'peakmaps' );
+        return;
+    }
+    $file = '';
+    if ( 'es_ES' === peakmaps_plugin_lang() || peakmaps_auto_uses_bundled_es() ) {
+        $file = PEAKMAPS_PATH . 'languages/peakmaps-es_ES.mo';
+    } elseif ( 'nb_NO' === peakmaps_plugin_lang() ) {
+        $file = PEAKMAPS_PATH . 'languages/peakmaps-nb_NO.mo';
+    }
+    if ( '' !== $file && is_readable( $file ) ) {
+        unload_textdomain( 'peakmaps' );
+        load_textdomain( 'peakmaps', $file );
     }
 }
 add_action( 'init', 'peakmaps_load_textdomain' );
@@ -103,16 +146,20 @@ add_filter( 'determine_locale', function( $locale ) {
 } );
 
 /**
- * Inject Norwegian Bokmål translations for JavaScript strings (block editors + admin)
- * via wp.i18n.setLocaleData. More robust than md5-named .json files.
+ * Which bundled JavaScript translation to use: 'nb_NO', 'es_ES' or '' (English / none).
+ */
+function peakmaps_js_lang() {
+    $active = peakmaps_active_lang();
+    if ( 'nb' === $active ) { return 'nb_NO'; }
+    if ( 'es' === $active ) { return 'es_ES'; }
+    return '';
+}
+
+/**
+ * Backward compatible: true when PeakMaps runs in Norwegian (also used by PeakMaps Pro).
  */
 function peakmaps_js_locale_is_no() {
-    $forced = peakmaps_plugin_lang();
-    if ( 'nb_NO' === $forced ) { return true; }
-    if ( 'en_US' === $forced ) { return false; }
-    // auto: follow site locale
-    $loc = get_locale();
-    return ( strpos( $loc, 'nb' ) === 0 || strpos( $loc, 'nn' ) === 0 || strpos( $loc, 'no' ) === 0 );
+    return 'nb' === peakmaps_active_lang();
 }
 
 /**
@@ -139,9 +186,14 @@ function peakmaps_keep_asset_version( $src, $handle ) {
 add_filter( 'script_loader_src', 'peakmaps_keep_asset_version', PHP_INT_MAX, 2 );
 add_filter( 'style_loader_src', 'peakmaps_keep_asset_version', PHP_INT_MAX, 2 );
 
+/**
+ * Inject Norwegian Bokmål / Spanish translations for JavaScript strings (block editors + admin
+ * + the map) via wp.i18n.setLocaleData. More robust than md5-named .json files.
+ */
 function peakmaps_add_js_translations( $handle ) {
-    if ( ! peakmaps_js_locale_is_no() ) { return; }
-    $file = PEAKMAPS_PATH . 'languages/nu-jed-nb_NO.json';
+    $jslang = peakmaps_js_lang();
+    if ( '' === $jslang ) { return; }
+    $file = PEAKMAPS_PATH . 'languages/nu-jed-' . $jslang . '.json';
     if ( ! is_readable( $file ) ) {
         // Don't fail silently: an unreadable translation file (wrong file permissions after
         // an upload, for instance) would otherwise just leave the whole frontend in English

@@ -1,0 +1,1432 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PeakMaps\n"
+"Language-Team: Spanish\n"
+"Language: es_ES\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: manual\n"
+
+msgid "Peak database"
+msgstr "Base de datos de cimas"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Shortcode help"
+msgstr "Ayuda de shortcodes"
+
+msgid "Map width"
+msgstr "Ancho del mapa"
+
+msgid "Map height"
+msgstr "Alto del mapa"
+
+msgid "Track colour"
+msgstr "Color del track"
+
+msgid "Line width"
+msgstr "Grosor de línea"
+
+msgid "Show / hide"
+msgstr "Mostrar / ocultar"
+
+msgid ""
+"Default values for shortcodes in older posts. Gutenberg blocks have their "
+"own settings."
+msgstr ""
+"Valores predeterminados para los shortcodes de entradas antiguas. Los "
+"bloques de Gutenberg tienen sus propios ajustes."
+
+msgid "Default zoom"
+msgstr "Zoom predeterminado"
+
+msgid "e.g. %1$s or %2$s"
+msgstr "p. ej. %1$s o %2$s"
+
+msgid "1–18. Recommended 7–10."
+msgstr "1–18. Recomendado: 7–10."
+
+msgid "Thickness of the GPX track line (1–12). Default: 3."
+msgstr "Grosor de la línea del track GPX (1–12). Predeterminado: 3."
+
+msgid "Cluster mode — group nearby markers"
+msgstr "Modo de agrupación: agrupa los marcadores cercanos"
+
+msgid "Cluster button — show «Show all/Cluster» button"
+msgstr "Botón de agrupación: muestra el botón «Mostrar todo / Agrupar»"
+
+msgid "GPX tracks — show routes on the map"
+msgstr "Tracks GPX: muestra las rutas en el mapa"
+
+msgid "Markers — show place markers"
+msgstr "Marcadores: muestra marcadores de lugares"
+
+msgid "Elevation profile — show below the map"
+msgstr "Perfil de elevación: se muestra debajo del mapa"
+
+msgid "Fullscreen button"
+msgstr "Botón de pantalla completa"
+
+msgid "Save settings"
+msgstr "Guardar ajustes"
+
+msgid "Map with peaks from the database — filters and settings built in."
+msgstr "Mapa con cimas de la base de datos: filtros y ajustes integrados."
+
+msgid "— All municipalities —"
+msgstr "— Todos los municipios —"
+
+msgid "— All counties —"
+msgstr "— Todos los condados —"
+
+msgid "— No centering —"
+msgstr "— Sin centrar —"
+
+msgid "Visited only"
+msgstr "Solo visitadas"
+
+msgid "Not visited only"
+msgstr "Solo no visitadas"
+
+msgid "All peaks"
+msgstr "Todas las cimas"
+
+msgid "Set filters in the side panel to choose which peaks the map shows."
+msgstr ""
+"Define los filtros en el panel lateral para elegir qué cimas muestra el "
+"mapa."
+
+msgid "Map filter"
+msgstr "Filtro del mapa"
+
+msgid "Municipality"
+msgstr "Municipio"
+
+msgid "Several municipalities (comma-separated)"
+msgstr "Varios municipios (separados por comas)"
+
+msgid "Overrides the dropdown above for several municipalities."
+msgstr ""
+"Sustituye al desplegable de arriba cuando se quieren varios municipios."
+
+msgid "County"
+msgstr "Condado"
+
+msgid "Min. height (m)"
+msgstr "Altura mín. (m)"
+
+msgid "Max. height (m)"
+msgstr "Altura máx. (m)"
+
+msgid "Visited peaks"
+msgstr "Cimas visitadas"
+
+msgid "No peaks match the filter."
+msgstr "Ninguna cima coincide con el filtro."
+
+msgid "Set a filter to load the center-peak list."
+msgstr "Define un filtro para cargar la lista de cimas centrales."
+
+msgid "Center the map on peak"
+msgstr "Centrar el mapa en la cima"
+
+msgid "Map settings"
+msgstr "Ajustes del mapa"
+
+msgid "Width"
+msgstr "Ancho"
+
+msgid "Height"
+msgstr "Alto"
+
+msgid "Default zoom (1–18)"
+msgstr "Zoom predeterminado (1–18)"
+
+msgid "Track colour (hex)"
+msgstr "Color del track (hex)"
+
+msgid "Line width (px)"
+msgstr "Grosor de línea (px)"
+
+msgid "Cluster mode"
+msgstr "Modo de agrupación"
+
+msgid "Cluster button"
+msgstr "Botón de agrupación"
+
+msgid "Show «Show all / Cluster» button"
+msgstr "Mostrar el botón «Mostrar todo / Agrupar»"
+
+msgid "Elevation profile"
+msgstr "Perfil de elevación"
+
+msgid "Shown below the map for the active peak"
+msgstr "Se muestra debajo del mapa para la cima activa"
+
+msgid "Markers"
+msgstr "Marcadores"
+
+msgid "Loading…"
+msgstr "Cargando…"
+
+msgid "Updating peak list…"
+msgstr "Actualizando la lista de cimas…"
+
+msgid "Municipality: "
+msgstr "Municipio: "
+
+msgid "County: "
+msgstr "Condado: "
+
+msgid "Min: "
+msgstr "Mín.: "
+
+msgid "Max: "
+msgstr "Máx.: "
+
+msgid "Bergen, Voss, …"
+msgstr "Bergen, Voss, …"
+
+msgid "Filter"
+msgstr "Filtrar"
+
+msgid "Visited"
+msgstr "Visitada"
+
+msgid "Sorting and display"
+msgstr "Orden y visualización"
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Name A–Å"
+msgstr "Nombre A–Z"
+
+msgid "Height (number)"
+msgstr "Altura (número)"
+
+msgid "Sort direction"
+msgstr "Sentido del orden"
+
+msgid "Highest / latest first"
+msgstr "Más alta / más reciente primero"
+
+msgid "Lowest / earliest first"
+msgstr "Más baja / más antigua primero"
+
+msgid "Columns"
+msgstr "Columnas"
+
+msgid "Check which columns to show in the table."
+msgstr "Marca las columnas que se mostrarán en la tabla."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Height (text)"
+msgstr "Altura (texto)"
+
+msgid "Position (UTM)"
+msgstr "Posición (UTM)"
+
+msgid "Max. number of peaks"
+msgstr "Número máx. de cimas"
+
+msgid "Peaks per page (1–1000)"
+msgstr "Cimas por página (1–1000)"
+
+msgid "The table is shown on the front end"
+msgstr "La tabla se muestra en el sitio público"
+
+msgid "All peaks — set filters in the side panel"
+msgstr "Todas las cimas: define los filtros en el panel lateral"
+
+msgid "Shortcode (generated)"
+msgstr "Shortcode (generado)"
+
+msgid "Used automatically — you do not need to copy this."
+msgstr "Se usa automáticamente; no necesitas copiarlo."
+
+msgid "Link (URL)"
+msgstr "Enlace (URL)"
+
+msgid "Add new peak"
+msgstr "Añadir cima nueva"
+
+msgid "Edit peak"
+msgstr "Editar cima"
+
+msgid "Saving…"
+msgstr "Guardando…"
+
+msgid "Updating…"
+msgstr "Actualizando…"
+
+msgid "Network error"
+msgstr "Error de red"
+
+msgid "Unknown error"
+msgstr "Error desconocido"
+
+msgid "Error: "
+msgstr "Error: "
+
+msgid "Error ("
+msgstr "Error ("
+
+msgid "No peaks selected"
+msgstr "No hay cimas seleccionadas"
+
+msgid "Choose an action from the dropdown"
+msgstr "Elige una acción en el desplegable"
+
+msgid "Enter a value (municipality or county name)"
+msgstr "Introduce un valor (nombre de municipio o condado)"
+
+msgid "Height (m)"
+msgstr "Altura (m)"
+
+msgid "Position"
+msgstr "Posición"
+
+msgid "GPX track"
+msgstr "Track GPX"
+
+#: assets/js/nu-topper-block.js
+msgid "Read more (link)"
+msgstr "Leer más (enlace)"
+
+msgid "Read more"
+msgstr "Leer más"
+
+msgid "No peaks found with these filters."
+msgstr "No se han encontrado cimas con estos filtros."
+
+msgid "Page %1$d of %2$d"
+msgstr "Página %1$d de %2$d"
+
+msgid "Page %d"
+msgstr "Página %d"
+
+msgid "Peaks per page"
+msgstr "Cimas por página"
+
+msgid "— No municipality —"
+msgstr "— Sin municipio —"
+
+msgid "— No county —"
+msgstr "— Sin condado —"
+
+msgid "Search peak (name, municipality, county, ID)…"
+msgstr "Buscar cima (nombre, municipio, condado, ID)…"
+
+msgid "or click"
+msgstr "o haz clic"
+
+msgid "in a column"
+msgstr "en una columna"
+
+msgid "Clear all filters"
+msgstr "Borrar todos los filtros"
+
+msgid "New peak"
+msgstr "Cima nueva"
+
+msgid "Showing %1$d of %2$d peaks."
+msgstr "Mostrando %1$d de %2$d cimas."
+
+msgid "– Choose action –"
+msgstr "– Elegir acción –"
+
+msgid "Delete selected"
+msgstr "Eliminar seleccionadas"
+
+msgid "Set municipality"
+msgstr "Asignar municipio"
+
+msgid "Set county"
+msgstr "Asignar condado"
+
+msgid "Municipality or county name"
+msgstr "Nombre del municipio o del condado"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "Visible"
+msgstr "Visible"
+
+msgid "Filter %s"
+msgstr "Filtro %s"
+
+msgid "Parameter"
+msgstr "Parámetro"
+
+msgid "Default"
+msgstr "Predeterminado"
+
+msgid "Description"
+msgstr "Descripción"
+
+msgid "Filters"
+msgstr "Filtros"
+
+msgid "Display"
+msgstr "Visualización"
+
+msgid "Slug or name of the center peak. Only its GPX is loaded automatically."
+msgstr ""
+"Slug o nombre de la cima central. Solo se carga automáticamente su GPX."
+
+msgid "Comma-separated list of markers to show. Each can be a slug or a name."
+msgstr ""
+"Lista de marcadores que se mostrarán, separados por comas. Cada uno puede "
+"ser un slug o un nombre."
+
+msgid ""
+"<code>\"yes\"</code> or <code>\"no\"</code> — overrides the elevation "
+"profile setting."
+msgstr ""
+"<code>\"yes\"</code> o <code>\"no\"</code>: sustituye el ajuste del perfil "
+"de elevación."
+
+msgid "The start zoom (1–18)."
+msgstr "El zoom inicial (1–18)."
+
+msgid "Line width of the GPX track in pixels (1–12)."
+msgstr "Grosor de la línea del track GPX en píxeles (1–12)."
+
+msgid "Only peaks above X metres"
+msgstr "Solo cimas por encima de X metros"
+
+msgid "Only peaks below X metres"
+msgstr "Solo cimas por debajo de X metros"
+
+msgid "Free-text search in name"
+msgstr "Búsqueda de texto libre en el nombre"
+
+msgid "Max rows per page (1–1000)"
+msgstr "Máx. de filas por página (1–1000)"
+
+msgid "Extra CSS class added to the table wrapper, for custom styling."
+msgstr ""
+"Clase CSS adicional que se añade al contenedor de la tabla, para estilos "
+"propios."
+
+msgid ""
+"These options set defaults for all maps. The map block can override most of "
+"them per map."
+msgstr ""
+"Estas opciones definen los valores predeterminados de todos los mapas. El "
+"bloque de mapa puede sustituir la mayoría de ellas en cada mapa."
+
+msgid ""
+"Click a column heading in the table to sort. The filter row lets visitors "
+"filter further."
+msgstr ""
+"Haz clic en el encabezado de una columna para ordenar. La fila de filtros "
+"permite a los visitantes filtrar más."
+
+msgid ""
+"International background maps are free and require no API key. Choose "
+"several layers to let visitors switch between them."
+msgstr ""
+"Los mapas de fondo internacionales son gratuitos y no requieren clave de "
+"API. Elige varias capas para que los visitantes puedan cambiar entre ellas."
+
+msgid "No access"
+msgstr "Sin acceso"
+
+msgid "Invalid ID"
+msgstr "ID no válido"
+
+msgid "Peak not found"
+msgstr "Cima no encontrada"
+
+msgid "Name is required"
+msgstr "El nombre es obligatorio"
+
+msgid "Slug is required"
+msgstr "El slug es obligatorio"
+
+msgid "Could not save"
+msgstr "No se pudo guardar"
+
+msgid "DB error: "
+msgstr "Error de base de datos: "
+
+msgid "Unknown action: "
+msgstr "Acción desconocida: "
+
+#: assets/src/nu_script.js
+msgid "Zoom in"
+msgstr "Acercar"
+
+#: assets/src/nu_script.js
+msgid "Zoom out"
+msgstr "Alejar"
+
+msgid "Fullscreen"
+msgstr "Pantalla completa"
+
+msgid "peaks"
+msgstr "cimas"
+
+msgid "PeakMaps — Map settings"
+msgstr "PeakMaps — Ajustes del mapa"
+
+msgid "PeakMaps — Shortcode help"
+msgstr "PeakMaps — Ayuda de shortcodes"
+
+msgid "Show a filtered overview of peaks from the database."
+msgstr "Muestra una vista general filtrada de las cimas de la base de datos."
+
+msgid "PeakMaps — Peaks"
+msgstr "PeakMaps — Cimas"
+
+msgid "Settings (PeakMaps → Settings)"
+msgstr "Ajustes (PeakMaps → Ajustes)"
+
+msgid "— All —"
+msgstr "— Todos —"
+
+msgid "Search (wildcard: * and ?)"
+msgstr "Buscar (comodín: * y ?)"
+
+msgid "Partial match"
+msgstr "Coincidencia parcial"
+
+msgid "Visited status"
+msgstr "Estado de visita"
+
+msgid "Visible status"
+msgstr "Estado de visibilidad"
+
+msgid "Visible only"
+msgstr "Solo visibles"
+
+msgid "Hidden only"
+msgstr "Solo ocultas"
+
+msgid "Clear"
+msgstr "Borrar"
+
+msgid "Group nearby markers"
+msgstr "Agrupar marcadores cercanos"
+
+msgid "Slug (ID)"
+msgstr "Slug (ID)"
+
+msgid "East, North"
+msgstr "Este, Norte"
+
+msgid "GPX file (URL)"
+msgstr "Archivo GPX (URL)"
+
+msgid "Yes / date"
+msgstr "Sí / fecha"
+
+msgid "Show on front end"
+msgstr "Mostrar en el sitio público"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Delete peak"
+msgstr "Eliminar cima"
+
+msgid "peaks in the database."
+msgstr "cimas en la base de datos."
+
+msgid "No peaks found (total: %d)."
+msgstr "No se han encontrado cimas (total: %d)."
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "all"
+msgstr "todas"
+
+msgid "Background maps"
+msgstr "Mapas de fondo"
+
+msgid "empty = all"
+msgstr "vacío = todos"
+
+msgid "from settings (3)"
+msgstr "de los ajustes (3)"
+
+msgid "from settings"
+msgstr "de los ajustes"
+
+msgid "empty"
+msgstr "vacío"
+
+msgid "Showing %1$s–%2$s of %3$d peaks"
+msgstr "Mostrando %1$s–%2$s de %3$d cimas"
+
+msgid "Previous page"
+msgstr "Página anterior"
+
+msgid "Next page"
+msgstr "Página siguiente"
+
+msgid "Page navigation"
+msgstr "Navegación de páginas"
+
+msgid "Min. height"
+msgstr "Altura mín."
+
+msgid "Max. height"
+msgstr "Altura máx."
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "e.g. 1000"
+msgstr "p. ej. 1000"
+
+msgid "e.g. 2000"
+msgstr "p. ej. 2000"
+
+msgid "Name…"
+msgstr "Nombre…"
+
+msgid "All"
+msgstr "Todas"
+
+msgid "per page"
+msgstr "por página"
+
+msgid "Download GPX"
+msgstr "Descargar GPX"
+
+msgid "Return to cluster mode"
+msgstr "Volver al modo de agrupación"
+
+msgid "Show all peaks and GPX tracks"
+msgstr "Mostrar todas las cimas y los tracks GPX"
+
+msgid "Find position"
+msgstr "Buscar mi posición"
+
+msgid "Use Ctrl + scroll to zoom"
+msgstr "Usa Ctrl + rueda del ratón para hacer zoom"
+
+msgid "Use two fingers to move the map"
+msgstr "Usa dos dedos para mover el mapa"
+
+msgid "Satellite"
+msgstr "Satélite"
+
+msgid "Esri Topographic"
+msgstr "Esri Topográfico"
+
+msgid "Light (CARTO)"
+msgstr "Claro (CARTO)"
+
+msgid "Dark (CARTO)"
+msgstr "Oscuro (CARTO)"
+
+msgid "OpenTopoMap"
+msgstr "OpenTopoMap"
+
+msgid "OpenStreetMap"
+msgstr "OpenStreetMap"
+
+msgid " peaks"
+msgstr " cimas"
+
+msgid " · Center: "
+msgstr " · Centro: "
+
+msgid " peaks available."
+msgstr " cimas disponibles."
+
+msgid "GPX tracks"
+msgstr "Tracks GPX"
+
+msgid "GPX track (download)"
+msgstr "Track GPX (descarga)"
+
+msgid "map"
+msgstr "mapa"
+
+msgid "peak"
+msgstr "cima"
+
+msgid "mountain"
+msgstr "montaña"
+
+msgid "table"
+msgstr "tabla"
+
+msgid "Exit fullscreen"
+msgstr "Salir de pantalla completa"
+
+msgid " m a.s.l."
+msgstr " m s. n. m."
+
+msgid ""
+"Map data: &copy; OpenStreetMap contributors, SRTM | &copy; OpenTopoMap (CC-"
+"BY-SA)"
+msgstr ""
+"Datos del mapa: &copy; colaboradores de OpenStreetMap, SRTM | &copy; "
+"OpenTopoMap (CC-BY-SA)"
+
+msgid ""
+"&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+" contributors"
+msgstr ""
+"&copy; colaboradores de <a "
+"href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
+
+msgid "Hidden"
+msgstr "Oculta"
+
+msgid "[peakmaps_map] — Map display"
+msgstr "[peakmaps_map] — Visualización del mapa"
+
+msgid "[peakmaps_table] — Peak overview"
+msgstr "[peakmaps_table] — Vista general de cimas"
+
+msgid ""
+"<code>visited=\"yes\"</code> visited only, <code>visited=\"no\"</code> not "
+"visited only"
+msgstr ""
+"<code>visited=\"yes\"</code> solo visitadas, <code>visited=\"no\"</code> "
+"solo no visitadas"
+
+msgid ""
+"Comma-separate for several: <code>municipality=\"Bergen,Voss\"</code>. "
+"Prefix with <code>!</code> to exclude: "
+"<code>municipality=\"!Bergen\"</code>."
+msgstr ""
+"Separa con comas para varios: <code>municipality=\"Bergen,Voss\"</code>. "
+"Añade <code>!</code> delante para excluir: "
+"<code>municipality=\"!Bergen\"</code>."
+
+msgid ""
+"Comma-separate for several; prefix with <code>!</code> to exclude: "
+"<code>county=\"!Vestland\"</code>."
+msgstr ""
+"Separa con comas para varios; añade <code>!</code> delante para excluir: "
+"<code>county=\"!Vestland\"</code>."
+
+msgid ""
+"Combine several municipalities with a comma in a single value: "
+"<code>municipality=\"Vindafjord,Etne\"</code> shows peaks from both. "
+"Repeating the attribute does not work (the last one wins). This works the "
+"same way in the map block and the map shortcode. Prefix a value with "
+"<code>!</code> to exclude, e.g. <code>municipality=\"!Bergen\"</code>. "
+"<code>county</code> works the same way."
+msgstr ""
+"Combina varios municipios con una coma en un solo valor: "
+"<code>municipality=\"Vindafjord,Etne\"</code> muestra las cimas de ambos. "
+"Repetir el atributo no funciona (se usa el último). Funciona igual en el "
+"bloque de mapa y en el shortcode del mapa. Añade <code>!</code> delante de "
+"un valor para excluirlo, p. ej. <code>municipality=\"!Bergen\"</code>. "
+"<code>county</code> funciona de la misma manera."
+
+msgid ""
+"High-resolution GPX — use the «F» variant (e.g. trackF.gpx) on single-track "
+"maps"
+msgstr ""
+"GPX de alta resolución: usa la variante «F» (p. ej. trackF.gpx) en mapas de "
+"un solo track"
+
+msgid "Downloads"
+msgstr "Descargas"
+
+msgid "GPX downloads"
+msgstr "Descargas de GPX"
+
+msgid "PeakMaps Map"
+msgstr "Mapa de PeakMaps"
+
+msgid "PeakMaps Peaks"
+msgstr "Cimas de PeakMaps"
+
+msgid "Hidden peaks"
+msgstr "Cimas ocultas"
+
+msgid "Show hidden peaks on maps (default: on)"
+msgstr "Mostrar las cimas ocultas en los mapas (predeterminado: sí)"
+
+msgid "Show hidden peaks in tables (default: off)"
+msgstr "Mostrar las cimas ocultas en las tablas (predeterminado: no)"
+
+msgid "Branding"
+msgstr "Créditos"
+
+msgid ""
+"Show a small «Powered by PeakMaps» credit link below maps and peak tables "
+"(off by default)"
+msgstr ""
+"Mostrar un pequeño enlace de crédito «Powered by PeakMaps» debajo de los "
+"mapas y las tablas de cimas (desactivado por defecto)"
+
+msgid "Powered by %s."
+msgstr "Powered by %s."
+
+msgid "PeakMaps WordPress plugin"
+msgstr "Plugin PeakMaps para WordPress"
+
+msgid "Copy selected"
+msgstr "Copiar seleccionadas"
+
+msgid "Automatic (follow WordPress)"
+msgstr "Automático (seguir WordPress)"
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid ""
+"Language for this plugin. «Automatic» uses the WordPress site language."
+msgstr ""
+"Idioma de este plugin. «Automático» usa el idioma del sitio de WordPress."
+
+msgid "Norwegian (Bokmål)"
+msgstr "Noruego (bokmål)"
+
+msgid "Spanish (Español)"
+msgstr "Español"
+
+msgid "Unique. Used as the <code>loc</code> parameter."
+msgstr "Único. Se usa como parámetro <code>loc</code>."
+
+msgid "e.g. 1022 m"
+msgstr "p. ej. 1022 m"
+
+msgid "e.g. gaustatoppen"
+msgstr "p. ej. gaustatoppen"
+
+msgid "Scale units"
+msgstr "Unidades de la escala"
+
+msgid "Metric (m / km)"
+msgstr "Métricas (m / km)"
+
+msgid "Imperial (ft / mi)"
+msgstr "Imperiales (ft / mi)"
+
+msgid "Both"
+msgstr "Ambas"
+
+msgid "Unit shown on the scale bar at the bottom-left of the map."
+msgstr ""
+"Unidad que se muestra en la barra de escala, abajo a la izquierda del mapa."
+
+msgid "Hide"
+msgstr "Ocultar"
+
+msgid "Date format (Visited field)"
+msgstr "Formato de fecha (campo Visitada)"
+
+msgid "Day first — dd.mm.yyyy"
+msgstr "Día primero — dd.mm.aaaa"
+
+msgid "Day first, 2-digit year — dd.mm.yy"
+msgstr "Día primero, año de 2 cifras — dd.mm.aa"
+
+msgid "Day first, slash — dd/mm/yyyy"
+msgstr "Día primero, con barras — dd/mm/aaaa"
+
+msgid "Month first — mm/dd/yyyy"
+msgstr "Mes primero — mm/dd/aaaa"
+
+msgid "ISO — yyyy-mm-dd"
+msgstr "ISO — aaaa-mm-dd"
+
+msgid ""
+"Controls how the Visited field is sorted by date. Use one consistent format "
+"in all fields. The field may also contain other text — then date sorting is "
+"not meaningful, which is fine."
+msgstr ""
+"Controla cómo se ordena por fecha el campo Visitada. Usa un único formato en"
+" todos los campos. El campo también puede contener otro texto; en ese caso "
+"la ordenación por fecha no tiene sentido, y no pasa nada."
+
+msgid "Elevation graph colour"
+msgstr "Color del gráfico de elevación"
+
+msgid ""
+"Main colour of the elevation profile — the line and the gradient area under "
+"it."
+msgstr ""
+"Color principal del perfil de elevación: la línea y el área degradada bajo "
+"ella."
+
+msgid "Leave blank to use the global default zoom from settings."
+msgstr "Déjalo vacío para usar el zoom predeterminado global de los ajustes."
+
+msgid "Default UTM zone"
+msgstr "Zona UTM predeterminada"
+
+msgid ""
+"Zone for positions stored as «East, North» (Norway: 32–35; the rest of the "
+"country uses 33). Individual peaks can override this by prefixing the "
+"position with a zone, e.g. «32V 355200 6631132»."
+msgstr ""
+"Zona de las posiciones guardadas como «Este, Norte» (Noruega: 32–35; el "
+"resto del país usa la 33). Cada cima puede sustituirla anteponiendo una zona"
+" a la posición, p. ej. «32V 355200 6631132»."
+
+msgid ""
+"Order: East (E) first, then North (N), e.g. «423456, 6732886» — in the "
+"global default UTM zone. Override per peak with a zone prefix, e.g. «32V "
+"355200 6631132»."
+msgstr ""
+"Orden: primero Este (E) y luego Norte (N), p. ej. «423456, 6732886», en la "
+"zona UTM predeterminada global. Se puede sustituir por cima anteponiendo una"
+" zona, p. ej. «32V 355200 6631132»."
+
+msgid "Several counties (comma-separated)"
+msgstr "Varios condados (separados por comas)"
+
+msgid "Overrides the dropdown above for several counties."
+msgstr "Sustituye al desplegable de arriba cuando se quieren varios condados."
+
+msgid "Sort by this column"
+msgstr "Ordenar por esta columna"
+
+msgid "Cluster radius (px)"
+msgstr "Radio de agrupación (px)"
+
+msgid ""
+"How close markers must be (in screen pixels) to be grouped into a cluster. "
+"Higher = peaks cluster together from farther apart, so fewer end up as lone "
+"markers. 0 = automatic (adapts to zoom level). Try 80–120 if single markers "
+"appear next to clusters."
+msgstr ""
+"Distancia máxima (en píxeles de pantalla) a la que deben estar los "
+"marcadores para agruparse. Más alto = las cimas se agrupan desde más lejos y"
+" quedan menos marcadores sueltos. 0 = automático (se adapta al nivel de "
+"zoom). Prueba entre 80 y 120 si aparecen marcadores sueltos junto a "
+"agrupaciones."
+
+msgid "How peaks are matched: slug vs. name"
+msgstr "Cómo se identifican las cimas: slug o nombre"
+
+msgid ""
+"Both <code>loc</code> and <code>view</code> look a peak up by either its "
+"<strong>slug</strong> or its <strong>name</strong> (case is ignored). The "
+"lookup follows a fixed order:"
+msgstr ""
+"Tanto <code>loc</code> como <code>view</code> buscan una cima por su "
+"<strong>slug</strong> o por su <strong>nombre</strong> (sin distinguir "
+"mayúsculas). La búsqueda sigue un orden fijo:"
+
+msgid ""
+"An exact <strong>slug</strong> match always wins. A slug is unique, so it "
+"points to exactly one peak."
+msgstr ""
+"Una coincidencia exacta de <strong>slug</strong> siempre gana. Un slug es "
+"único, así que apunta exactamente a una cima."
+
+msgid "Otherwise an exact <strong>name</strong> match is used."
+msgstr "Si no, se usa una coincidencia exacta de <strong>nombre</strong>."
+
+msgid "Show row numbers"
+msgstr "Mostrar números de fila"
+
+msgid "Continuous numbering on the far left, regardless of sorting"
+msgstr ""
+"Numeración continua en el extremo izquierdo, independiente de la ordenación"
+
+msgid ""
+"<code>\"yes\"</code> shows a column of continuous row numbers on the far "
+"left, independent of sorting"
+msgstr ""
+"<code>\"yes\"</code> muestra una columna de números de fila continuos en el "
+"extremo izquierdo, independiente de la ordenación"
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Edit"
+msgstr "Editar"
+
+#: assets/js/nu-admin.js
+msgid "Delete «%s»?"
+msgstr "¿Eliminar «%s»?"
+
+#: assets/js/nu-admin.js
+msgid "Delete %d peaks? This cannot be undone."
+msgstr "¿Eliminar %d cimas? Esta acción no se puede deshacer."
+
+#: includes/admin/nu_peaks_admin.php
+msgid "%d selected"
+msgstr "%d seleccionadas"
+
+#: assets/js/nu-combobox.js
+msgid "No matches"
+msgstr "Sin coincidencias"
+
+#: assets/js/nu-admin.js
+msgid "Copy %d peak?"
+msgstr "¿Copiar %d cima?"
+
+#: assets/js/nu-admin.js
+msgid "Copy %d peaks?"
+msgstr "¿Copiar %d cimas?"
+
+#: assets/js/nu-admin.js
+msgid "AJAX error (%s): %s"
+msgstr "Error de AJAX (%s): %s"
+
+#: assets/js/nu-admin.js
+msgid "Error: %s"
+msgstr "Error: %s"
+
+#: assets/js/nu-admin.js
+msgid "(empty)"
+msgstr "(vacío)"
+
+msgid ""
+"<strong>When several peaks share the same name:</strong> a name on its own "
+"is ambiguous. If the value matches no slug, the oldest peak (the lowest "
+"internal ID) with that name is chosen. In a <code>view</code> list the same "
+"name repeated picks the next not-yet-used peak with that name — but you "
+"cannot choose <em>which</em> one by name. To target a specific peak "
+"reliably, use its <strong>slug</strong>, shown on the peak's edit page. It "
+"is unique and is exactly what the <code>loc</code> parameter expects."
+msgstr ""
+"<strong>Cuando varias cimas tienen el mismo nombre:</strong> un nombre por "
+"sí solo es ambiguo. Si el valor no coincide con ningún slug, se elige la "
+"cima más antigua (la de ID interno más bajo) con ese nombre. En una lista "
+"<code>view</code>, repetir el mismo nombre elige la siguiente cima con ese "
+"nombre que aún no se haya usado, pero no puedes elegir <em>cuál</em> por "
+"nombre. Para apuntar a una cima concreta de forma fiable, usa su "
+"<strong>slug</strong>, que aparece en la página de edición de la cima. Es "
+"único y es exactamente lo que espera el parámetro <code>loc</code>."
+
+msgid "Click to hide"
+msgstr "Clic para ocultar"
+
+msgid "Click to show"
+msgstr "Clic para mostrar"
+
+msgid "Marker"
+msgstr "Marcador"
+
+msgid "Peak overview"
+msgstr "Vista general de cimas"
+
+msgid "PeakMaps map"
+msgstr "Mapa de PeakMaps"
+
+msgid ""
+"The free version always offers OpenTopoMap and OpenStreetMap, with a layer "
+"switcher in the top-right of the map. Norwegian Kartverket maps are a Pro "
+"feature."
+msgstr ""
+"La versión gratuita siempre ofrece OpenTopoMap y OpenStreetMap, con un "
+"selector de capas arriba a la derecha del mapa. Los mapas noruegos de "
+"Kartverket son una función Pro."
+
+msgid ""
+"The free version uses a single standard marker (green pin). Choosing a "
+"marker style, colour, or custom image is a Pro feature."
+msgstr ""
+"La versión gratuita usa un único marcador estándar (chincheta verde). Elegir"
+" estilo de marcador, color o imagen propia es una función Pro."
+
+msgid "total"
+msgstr "total"
+
+msgid "Legs"
+msgstr "Tramos"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Click = point · Drag = move · Right-click = delete"
+msgstr "Clic = punto · Arrastrar = mover · Clic derecho = eliminar"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Save GPX"
+msgstr "Guardar GPX"
+
+msgid "No legs yet"
+msgstr "Aún no hay tramos"
+
+msgid "point"
+msgstr "punto"
+
+msgid "points"
+msgstr "puntos"
+
+msgid "Point"
+msgstr "Punto"
+
+msgid "Remove point"
+msgstr "Quitar punto"
+
+msgid "Drawn track"
+msgstr "Track dibujado"
+
+msgid "Draw / measure distance"
+msgstr "Dibujar / medir distancia"
+
+msgid "Extra fields (Pro)"
+msgstr "Campos adicionales (Pro)"
+
+msgid "Requires PeakMaps Pro."
+msgstr "Requiere PeakMaps Pro."
+
+msgid "Security check failed — please reload the page."
+msgstr "Falló la comprobación de seguridad: recarga la página."
+
+msgid "Min./max. height"
+msgstr "Altura mín./máx."
+
+msgid "Which fields to show in the filter row"
+msgstr "Qué campos se muestran en la fila de filtros"
+
+msgid ""
+"The filter row itself only appears once at least one field below is checked."
+msgstr ""
+"La propia fila de filtros solo aparece cuando hay al menos un campo marcado "
+"abajo."
+
+msgid "Filter: "
+msgstr "Filtro: "
+
+msgid "All peaks (no filter set)"
+msgstr "Todas las cimas (sin filtro)"
+
+#: includes/admin/nu_peaks_admin.php
+msgid ""
+"<code>\"no\"</code> hides the peak markers while still drawing the GPX track"
+" — use it to show just the route, with no pin. <code>\"yes\"</code> forces "
+"markers on."
+msgstr ""
+"<code>\"no\"</code> oculta los marcadores de las cimas pero sigue dibujando "
+"el track GPX; úsalo para mostrar solo la ruta, sin chincheta. "
+"<code>\"yes\"</code> fuerza los marcadores."
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Show a marker where the track is drawn"
+msgstr "Mostrar un marcador donde se dibuja el track"
+
+#: includes/admin/nu_peaks_admin.php
+msgid ""
+"On by default. Turn off for tracks that aren't really a peak, to draw the "
+"route without a pin."
+msgstr ""
+"Activado por defecto. Desactívalo en los tracks que no son realmente una "
+"cima, para dibujar la ruta sin chincheta."
+
+#: includes/admin/nu_peaks_admin.php
+msgid "Open the post in a new tab"
+msgstr "Abrir la entrada en una pestaña nueva"
+
+msgid "Length"
+msgstr "Longitud"
+
+msgid "Ascent"
+msgstr "Desnivel positivo"
+
+msgid "Recalculate length and ascent"
+msgstr "Recalcular longitud y desnivel"
+
+msgid "%1$s: %2$s"
+msgstr "%1$s: %2$s"
+
+msgid "Working out length and ascent from the GPX files… (%d left)"
+msgstr ""
+"Calculando longitud y desnivel a partir de los archivos GPX… (faltan %d)"
+
+msgid "The GPX file could not be downloaded. Check the link."
+msgstr "No se pudo descargar el archivo GPX. Comprueba el enlace."
+
+msgid "The link does not point to a readable GPX file."
+msgstr "El enlace no apunta a un archivo GPX legible."
+
+msgid ""
+"The track never comes closer to the peak than %s. Check that the right GPX "
+"file and position are set."
+msgstr ""
+"El track nunca se acerca a la cima a menos de %s. Comprueba que el archivo "
+"GPX y la posición sean los correctos."
+
+msgid "Min. length (km)"
+msgstr "Long. mín. (km)"
+
+msgid "Max. length (km)"
+msgstr "Long. máx. (km)"
+
+msgid "e.g. 5"
+msgstr "p. ej. 5"
+
+msgid "e.g. 10"
+msgstr "p. ej. 10"
+
+msgid "Min./max. length"
+msgstr "Long. mín./máx."
+
+msgid ""
+"Only tracks at least X km long (decimals allowed: "
+"<code>min_length=\"7.5\"</code>). Peaks without a GPX track are left out."
+msgstr ""
+"Solo tracks de al menos X km (se admiten decimales: "
+"<code>min_length=\"7.5\"</code>). Las cimas sin track GPX quedan fuera."
+
+msgid ""
+"Only tracks at most X km long, e.g. <code>max_length=\"10\"</code> for hikes"
+" under 10 km."
+msgstr ""
+"Solo tracks de como máximo X km, p. ej. <code>max_length=\"10\"</code> para "
+"rutas de menos de 10 km."
+
+msgid "The file was read from this site's own folder."
+msgstr "El archivo se leyó de la carpeta de este sitio."
+
+msgid "The file is not in the uploads folder."
+msgstr "El archivo no está en la carpeta de subidas."
+
+msgid "The server could not reach it: %s"
+msgstr "El servidor no pudo acceder a él: %s"
+
+msgid "The server got HTTP %1$s (%2$s)."
+msgstr "El servidor recibió HTTP %1$s (%2$s)."
+
+msgid ""
+"That is a web page, not the file — often a security check or bot protection "
+"at the web host."
+msgstr ""
+"Eso es una página web, no el archivo; a menudo se trata de una comprobación "
+"de seguridad o una protección contra bots del alojamiento web."
+
+msgid "It begins: “%s”"
+msgstr "Empieza así: «%s»"
+
+msgid "Steepness — colour the elevation profile by gradient"
+msgstr "Pendiente: colorea el perfil de elevación según el gradiente"
+
+msgid ""
+"Start and finish — mark where the track starts and ends (maps with a single "
+"track)"
+msgstr ""
+"Salida y llegada: marca dónde empieza y termina el track (mapas con un solo "
+"track)"
+
+msgid ""
+"Estimated walking time without breaks: 5 km/h plus 1 hour per 600 m of "
+"ascent (Naismith’s rule)."
+msgstr ""
+"Tiempo de marcha estimado sin descansos: 5 km/h más 1 hora por cada 600 m de"
+" desnivel positivo (regla de Naismith)."
+
+msgid "h"
+msgstr "h"
+
+msgid "Start and finish"
+msgstr "Salida y llegada"
+
+msgid "Finish"
+msgstr "Llegada"
+
+msgid "Start"
+msgstr "Salida"
+
+msgid "Show distance markers and direction"
+msgstr "Mostrar marcadores de distancia y dirección"
+
+msgid "Hide distance markers and direction"
+msgstr "Ocultar marcadores de distancia y dirección"
+
+msgid ""
+"On a map with a single GPX track, the map zooms to show the whole track once"
+" it has loaded (unless the visitor has already moved the map). On a map with"
+" several tracks the start zoom is kept. <code>\"no\"</code> never zooms to "
+"the track; <code>\"yes\"</code> also zooms to the track of the peak in "
+"<code>loc</code> on a map with several tracks."
+msgstr ""
+"En un mapa con un solo track GPX, el mapa hace zoom para mostrar el track "
+"completo una vez cargado (salvo que el visitante ya haya movido el mapa). En"
+" un mapa con varios tracks se mantiene el zoom inicial. <code>\"no\"</code> "
+"nunca hace zoom al track; <code>\"yes\"</code> también hace zoom al track de"
+" la cima indicada en <code>loc</code> en un mapa con varios tracks."
+
+msgid "auto"
+msgstr "auto"
+
+msgid "Below the map"
+msgstr "Debajo del mapa"
+
+msgid ""
+"What a map with a GPX track shows underneath: the elevation profile, and the"
+" figures on the line above it."
+msgstr ""
+"Lo que muestra un mapa con un track GPX por debajo: el perfil de elevación y"
+" las cifras de la línea que hay encima."
+
+msgid "Figures above the profile"
+msgstr "Cifras sobre el perfil"
+
+msgid "Lowest point"
+msgstr "Punto más bajo"
+
+msgid "Highest point"
+msgstr "Punto más alto"
+
+msgid "Total ascent"
+msgstr "Desnivel positivo total"
+
+msgid "Total descent"
+msgstr "Desnivel negativo total"
+
+msgid "Walking time (estimated: 5 km/h plus 1 hour per 600 m of ascent)"
+msgstr ""
+"Tiempo de marcha (estimado: 5 km/h más 1 hora por cada 600 m de desnivel "
+"positivo)"
+
+msgid ""
+"With everything switched off, the line above the profile is not shown at "
+"all."
+msgstr ""
+"Con todo desactivado, la línea sobre el perfil no se muestra en absoluto."
+
+msgid ""
+"Possible: name, elevation, length, ascent, municipality, county, visited, "
+"id, position, gpx, link. Length and ascent are worked out from each peak's "
+"GPX file when it is saved. The name column already links to the peak, so "
+"<code>link</code> (a separate \"Read more\" column) is off by default — add "
+"it explicitly if you want it."
+msgstr ""
+"Posibles: name, elevation, length, ascent, municipality, county, visited, "
+"id, position, gpx, link. La longitud y el desnivel se calculan a partir del "
+"archivo GPX de cada cima al guardarla. La columna del nombre ya enlaza con "
+"la cima, así que <code>link</code> (una columna «Leer más» aparte) está "
+"desactivada por defecto; añádela explícitamente si la quieres."
+
+msgid ""
+"Which individual fields show in the filter row — comma-separated, any subset"
+" of: search, municipality, county, height, length. The filter row itself "
+"only appears when at least one is set."
+msgstr ""
+"Qué campos individuales se muestran en la fila de filtros, separados por "
+"comas, cualquier subconjunto de: search, municipality, county, height, "
+"length. La propia fila de filtros solo aparece cuando se indica al menos "
+"uno."
+
+msgid ""
+"A GPX download link on this line is available with the PeakMaps Pro add-on."
+msgstr ""
+"Un enlace de descarga de GPX en esta línea está disponible con el "
+"complemento PeakMaps Pro."
+
+msgid "General"
+msgstr "General"
+
+msgid "Map"
+msgstr "Mapa"
+
+msgid "More"
+msgstr "Más"
+
+msgid "Settings sections"
+msgstr "Secciones de ajustes"
+
+msgid "Size and start view"
+msgstr "Tamaño y vista inicial"
+
+msgid "Track and markers"
+msgstr "Track y marcadores"
+
+msgid "On the map"
+msgstr "En el mapa"
+
+msgid "Elevation profile and figures"
+msgstr "Perfil de elevación y cifras"
+
+msgid "The settings page is divided into tabs:"
+msgstr "La página de ajustes se divide en pestañas:"
+
+msgid "Tab"
+msgstr "Pestaña"
+
+msgid "What is there"
+msgstr "Qué contiene"
+
+msgid ""
+"Language, UTM zone for positions, date format of the Visited field, whether "
+"hidden peaks show on maps and in tables, and the small «Powered by PeakMaps»"
+" credit."
+msgstr ""
+"Idioma, zona UTM de las posiciones, formato de fecha del campo Visitada, si "
+"las cimas ocultas aparecen en los mapas y en las tablas, y el pequeño "
+"crédito «Powered by PeakMaps»."
+
+msgid ""
+"Size, start zoom and cluster radius; track colour, line width (overridden "
+"per map in the block, or in a shortcode with <code>line=\"5\"</code>) and "
+"marker; and what the map shows: clusters, GPX tracks, markers, start and "
+"finish, the fullscreen button, high-resolution «F» files and the scale bar."
+msgstr ""
+"Tamaño, zoom inicial y radio de agrupación; color y grosor del track "
+"(sustituibles por mapa en el bloque, o en un shortcode con "
+"<code>line=\"5\"</code>) y marcador; y lo que muestra el mapa: agrupaciones,"
+" tracks GPX, marcadores, salida y llegada, el botón de pantalla completa, "
+"los archivos «F» de alta resolución y la barra de escala."
+
+msgid ""
+"The elevation profile, its colour and steepness colours, and which figures "
+"show on the line above it: lowest and highest point, ascent, descent, length"
+" and estimated walking time."
+msgstr ""
+"El perfil de elevación, su color y los colores de pendiente, y qué cifras se"
+" muestran en la línea sobre él: punto más bajo y más alto, desnivel positivo"
+" y negativo, longitud y tiempo de marcha estimado."
+
+#: assets/src/nu_script.js
+msgid ""
+"Estimated walking time without breaks: %1$s km/h plus 1 hour per %2$s m of "
+"ascent (Naismith’s rule)."
+msgstr ""
+"Tiempo de marcha estimado sin descansos: %1$s km/h más 1 hora por cada %2$s "
+"m de desnivel positivo (regla de Naismith)."
+
+msgid "Peaks — mark the peaks the track passes in the elevation profile"
+msgstr ""
+"Cimas: marca en el perfil de elevación las cimas por las que pasa el track"
+
+#: assets/src/nu_script.js
+msgid "Show steepness on the track"
+msgstr "Mostrar la pendiente en el track"
+
+#: assets/src/nu_script.js
+msgid "Hide steepness on the track"
+msgstr "Ocultar la pendiente en el track"
+
+msgid ""
+"Steepness button — a button on the map that colours the track by gradient, "
+"with a small legend (the map's own track)"
+msgstr ""
+"Botón de pendiente: un botón en el mapa que colorea el track según el "
+"gradiente, con una pequeña leyenda (el track propio del mapa)"
+
+msgid ""
+"Latitude and longitude in decimal degrees, as copied from a map app (e.g. "
+"«59.59036, 5.77685»), are converted to UTM when saved."
+msgstr ""
+"Latitud y longitud en grados decimales, tal como se copian de una aplicación"
+" de mapas (p. ej. «59.59036, 5.77685»), se convierten a UTM al guardar."

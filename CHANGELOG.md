@@ -4,6 +4,9 @@
 WordPress.org's readme parser truncates that section at 5000 characters. This
 file keeps the complete history.
 
+= 2.9.96 =
+* A GPX file on this site that is replaced by a new file with the same name — or gets a detailed «F» file next to it, or loses one — is now noticed by its size and time when the peaks list is opened, and the length, ascent and steepness of its peaks are worked out again automatically. Before, that needed the "Recalculate length and ascent" bulk action, which is still there for GPX files on other sites. (New column `gpx_file_sig`; existing peaks just get their file recorded, with no recalculation of everything at once.)
+
 = 2.9.95 =
 * The add-on hook for the elevation profile's highest point (`peakmapsProElevSummit`) also gets every peak on the map with its registered height and position, so on a hike over several peaks the right summit can be chosen (PeakMaps Pro: the highest one the track passes, not the centre peak).
 

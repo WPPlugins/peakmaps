@@ -794,6 +794,9 @@ msgstr ""
 msgid "Norwegian (Bokmål)"
 msgstr "Norsk (bokmål)"
 
+msgid "Spanish (Español)"
+msgstr "Spansk (español)"
+
 msgid "Unique. Used as the <code>loc</code> parameter."
 msgstr "Unik. Brukes som <code>loc</code>-parameter."
 

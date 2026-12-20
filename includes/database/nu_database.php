@@ -787,7 +787,7 @@ class PeakMaps_Database {
 
         $filled = array_values( $tokens );
         // Sorter alfabetisk – locale-riktig (æ/ø/å) når intl er tilgjengelig, ellers enkel fallback.
-        $collator = class_exists( 'Collator' ) ? collator_create( 'nb_NO' ) : null;
+        $collator = class_exists( 'Collator' ) ? collator_create( ( function_exists( 'peakmaps_active_lang' ) && 'es' === peakmaps_active_lang() ) ? 'es_ES' : 'nb_NO' ) : null;
         if ( $collator ) {
             collator_sort( $collator, $filled );
         } else {

@@ -563,7 +563,7 @@ class PeakMaps_Peaks_Admin {
         $allowed_df = array('dd.mm.yyyy','dd.mm.yy','dd/mm/yyyy','mm/dd/yyyy','yyyy-mm-dd');
         $c['date_format'] = ( isset($input['date_format']) && in_array($input['date_format'], $allowed_df, true) ) ? $input['date_format'] : 'dd.mm.yyyy';
         $lang = $input['plugin_lang'] ?? 'auto';
-        $c['plugin_lang'] = in_array($lang, array('auto','nb_NO','en_US'), true) ? $lang : 'auto';
+        $c['plugin_lang'] = in_array($lang, array('auto','nb_NO','es_ES','en_US'), true) ? $lang : 'auto';
         // Utvidelsespunkt for PeakMaps Pro: rens og legg til ekstra innstillingsfelt
         // (markørstil, egen markør, bakgrunnskart, GPX-nedlasting o.l.).
         $c = apply_filters( 'peakmaps_sanitize_settings', $c, $input );
@@ -679,6 +679,7 @@ class PeakMaps_Peaks_Admin {
                 <select id="nu-s-lang" name="peakmaps_kart_defaults[plugin_lang]">
                     <option value="auto"  <?php selected($pl,'auto');  ?>><?php esc_html_e('Automatic (follow WordPress)', 'peakmaps'); ?></option>
                     <option value="nb_NO" <?php selected($pl,'nb_NO'); ?>><?php esc_html_e('Norwegian (Bokmål)', 'peakmaps'); ?></option>
+                    <option value="es_ES" <?php selected($pl,'es_ES'); ?>><?php esc_html_e('Spanish (Español)', 'peakmaps'); ?></option>
                     <option value="en_US" <?php selected($pl,'en_US'); ?>><?php esc_html_e('English', 'peakmaps'); ?></option>
                 </select>
                 <p class="description"><?php esc_html_e('Language for this plugin. «Automatic» uses the WordPress site language.', 'peakmaps'); ?></p></td></tr>
